@@ -341,6 +341,9 @@ export interface HarnessConfig {
   /** Anonymous product analytics (default ON, opt-out; see TELEMETRY.md).
    *  Mirrors main + renderer HarnessConfig. */
   telemetryEnabled?: boolean;
+  /** SkillFloor HQ: team step of the setup. */
+  teamMode?: 'boss' | 'manual';
+  teamPicks?: string[];
   slackEnabled?: boolean;
   slackSigningSecret?: string;
   slackBotToken?: string;

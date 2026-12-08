@@ -202,7 +202,7 @@
       "waitingDesc": "A temp, or an agent hired by voice, tried to start in these folders. It has no screen to ask you on, so it did not start. Allow a folder only if you trust its repository.",
       "allow": "allow"
     },
-    "title": "SETTINGS",
+    "title": "Settings",
     "changeHomeTitle": "CHANGE HOME FOLDER",
     "resetTitle": "RESET EVERYTHING?",
     "close": "Close",
@@ -215,11 +215,11 @@
     "eraseEverything": "erase everything & restart",
     "nav": {
       "general": "General",
-      "prerequisites": "Prerequisites",
-      "agentsModels": "Agents & Models",
-      "autonomyBudgets": "Autonomy & Budgets",
+      "prerequisites": "Tools on this computer",
+      "agentsModels": "Team",
+      "autonomyBudgets": "Tokens & limits",
       "voice": "Orchestrator's voice",
-      "memoryKnowledge": "Memory & Knowledge"
+      "memoryKnowledge": "Memory"
     },
     "changeHome": {
       "newHome": "New home folder",
@@ -753,17 +753,17 @@
     "ideTitle": "Open the IDE: browse and edit files in the selected agent's workspace, and see uncommitted changes as a diff.",
     "ide": "IDE",
     "tabs": {
-      "terminal": "terminal",
-      "floor": "monitor",
-      "tasks": "tasks",
-      "human": "ask me",
+      "terminal": "Terminal",
+      "floor": "Monitor",
+      "tasks": "Tasks",
+      "human": "Needs you",
       "triggers": "triggers",
       "history": "history",
       "memory": "memory",
       "graph": "graph",
       "activity": "activity",
       "skills": "skills",
-      "workers": "temps"
+      "workers": "Team"
     },
     "terminalFullscreen": "Terminal is open in fullscreen. Press Esc to bring it back.",
     "noTerminal": "{{name}} has no live terminal.",
@@ -1826,7 +1826,7 @@
     "clearAllTitle": "Clear all queued messages",
     "clearAll": "clear all",
     "removeAttachment": "Remove attachment",
-    "messagePlaceholder": "Message {{name}}",
+    "messagePlaceholder": "Tell {{name}} what to build…",
     "busyPlaceholder": "{{name}} is busy — queue a message",
     "files": "files",
     "folder": "folder",

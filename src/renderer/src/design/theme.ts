@@ -15,16 +15,14 @@ import { useSyncExternalStore } from 'react';
 
 export type AppTheme = 'light' | 'dark';
 
-const LS_KEY = 'cth.theme';
-/** Pre-0.3.4 the terminal had its own theme key — honor it once as the seed. */
-const LEGACY_LS_KEY = 'cth.ptyTheme';
+const LS_KEY = 'sfhq.theme'; // SkillFloor HQ: night theme is the default
 
 function load(): AppTheme {
   try {
-    const v = window.localStorage.getItem(LS_KEY) ?? window.localStorage.getItem(LEGACY_LS_KEY);
+    const v = window.localStorage.getItem(LS_KEY);
     if (v === 'dark' || v === 'light') return v;
   } catch { /* noop */ }
-  return 'light';
+  return 'dark';
 }
 
 let theme: AppTheme = load();

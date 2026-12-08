@@ -85,7 +85,13 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
   useEffect(() => {
     if (!showHistory && tab === 'trigger-history') setTab('terminal');
   }, [showHistory, tab]);
-  const visibleTabs = TABS.filter((t) => t.key !== 'trigger-history' || showHistory);
+  // SkillFloor HQ: docked, the panel shows only Terminal, Tasks, Team and Needs you.
+  // Focus mode still shows every tab.
+  const DOCKED: CCTab[] = ['terminal', 'tasks', 'workers', 'human'];
+  const visibleTabs = TABS
+    .filter((t) => t.key !== 'trigger-history' || showHistory)
+    .filter((t) => fullscreen || DOCKED.includes(t.key))
+    .sort((a, b) => fullscreen ? 0 : DOCKED.indexOf(a.key) - DOCKED.indexOf(b.key));
 
   // External tab requests (the office task board → 'tasks', the boss-room
   // calendar → 'triggers'). seq-keyed so clicking again re-opens the tab even
@@ -238,43 +244,25 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
           and the grid's own reason for existing (keeping wrapped rows aligned)
           stops applying the moment there is only ever one row. */}
       <div className="cth-tabbar" style={{
-        display: 'flex', gap: 4,
-        // Docked in the sidebar the panel is narrow, so tabs WRAP: a second row
-        // costs a few pixels of a tall column, while a horizontal scroll there
-        // would hide half the tabs behind a gesture with no affordance.
-        // In focus mode the panel is wide and vertical space is the scarce
-        // resource, so it stays ONE row and scrolls instead. `.cth-tabbar` in
-        // global.css already hides that scrollbar.
-        flexWrap: fullscreen ? 'nowrap' : 'wrap',
-        overflowX: fullscreen ? 'auto' : 'visible',
-        padding: '6px 8px', background: 'var(--cth-cream-100)',
-        borderBottom: '1px solid var(--cth-ink-700)', flexShrink: 0
+        display: 'flex', overflowX: 'auto', flexShrink: 0,
+        background: 'var(--cth-cream-200)', borderBottom: '2px solid var(--cth-cream-300)'
       }}>
         {visibleTabs.map((tabDef) => (
           <button
             key={tabDef.key}
+            role="tab"
+            aria-selected={tab === tabDef.key}
             onClick={() => setTab(tabDef.key)}
             style={{
-              whiteSpace: 'nowrap',
-              // grow to share any spare width (so the strip still spans the panel
-              // exactly as the old grid did), never shrink below the label (a
-              // squashed tab is unreadable — overflow into the scroll instead).
-              flex: '1 0 auto',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
-              padding: '4px 8px 3px', border: 'none', cursor: 'pointer',
-              background: tab === tabDef.key ? `var(--cth-${agent.accent})` : 'var(--cth-cream-200)',
-              // The selected tab is filled with the agent's accent, which is a
-              // LIGHT colour in both themes. ink-900 flips to near-white in dark
-              // mode, so the active tab's label was pale-on-pale — the one tab
-              // you most need to read. On-accent text is dark in both themes.
-              color: tab === tabDef.key ? 'var(--cth-on-accent)' : 'var(--cth-ink-900)',
-              boxShadow: tab === tabDef.key
-                ? 'inset 0 0 0 1px var(--cth-ink-300)'
-                : 'inset 0 0 0 1px var(--cth-ink-100)',
-              fontFamily: 'var(--cth-font-ui)', fontSize: 13
+              flex: '1 0 auto', whiteSpace: 'nowrap',
+              background: 'transparent', border: 0, cursor: 'pointer',
+              padding: '11px 10px 8px',
+              borderBottom: tab === tabDef.key ? '3px solid var(--cth-lemon)' : '3px solid transparent',
+              color: tab === tabDef.key ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)',
+              fontFamily: 'var(--cth-font-ui)', fontWeight: 600, fontSize: 13
             }}
           >
-            <Icon name={tabDef.icon} /> {t(tabDef.labelKey)}
+            {t(tabDef.labelKey)}
           </button>
         ))}
       </div>
@@ -304,7 +292,8 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
                   embedded={!fullscreen}
                 />
               </div>
-              <MessageQueueComposer agent={agent} />
+              {/* Docked, the Boss box sits under the map instead. */}
+              {fullscreen && <MessageQueueComposer agent={agent} />}
             </>
           ) : (
             <Centered>{t('commandCenter.noTerminal', { name: agent.name })}</Centered>

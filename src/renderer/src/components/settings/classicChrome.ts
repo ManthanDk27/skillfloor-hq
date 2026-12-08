@@ -55,9 +55,10 @@ export interface SettingsChrome {
  * is thicker than the others. `paddingLeft` carries the 3px the border used
  * to occupy, so the rows sit exactly where they always did.
  */
+// SkillFloor HQ: plain sentence-case headings in the body face.
 const CLASSIC_HEAD: CSSProperties = {
-  fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
-  color: 'var(--cth-ink-500)', textTransform: 'uppercase', marginBottom: 10
+  fontFamily: 'var(--cth-font-ui)', fontSize: 15, lineHeight: '20px', fontWeight: 700,
+  color: 'var(--cth-ink-900)', marginBottom: 10
 };
 
 export const settingsKit: SettingsChrome = {
@@ -84,24 +85,20 @@ export const settingsKit: SettingsChrome = {
     textTransform: 'uppercase'
   },
   navColumn: {
-    width: 160, flexShrink: 0,
-    display: 'flex', flexDirection: 'column',
-    borderRight: '1px solid var(--cth-ink-300)',
-    paddingTop: 8, paddingBottom: 8,
+    width: 210, flexShrink: 0,
+    display: 'flex', flexDirection: 'column', gap: 2,
+    borderRight: '2px solid var(--cth-cream-300)',
+    padding: 12,
     background: 'var(--cth-cream-200)'
   },
   navRow: (active) => ({
     display: 'block', width: '100%', textAlign: 'left',
-    padding: '10px 16px 8px 19px',
-    border: 'none',
+    padding: '9px 12px', border: 'none', borderRadius: 6,
+    background: active ? 'var(--cth-cream-300)' : 'transparent',
     boxShadow: active ? 'inset 3px 0 0 var(--cth-lemon)' : 'none',
-    background: active ? 'var(--cth-ink-900)' : 'transparent',
-    color: active ? 'var(--cth-cream-50)' : 'var(--cth-ink-700)',
-    fontFamily: 'var(--cth-font-display)',
-    fontSize: 8,
-    lineHeight: '12px',
-    cursor: 'pointer',
-    letterSpacing: 0
+    color: active ? 'var(--cth-ink-900)' : 'var(--cth-ink-700)',
+    fontFamily: 'var(--cth-font-ui)', fontWeight: 600, fontSize: 14,
+    cursor: 'pointer'
   }),
   pane: {
     flex: 1, minWidth: 0, overflowY: 'auto', overflowX: 'hidden',

@@ -13,21 +13,24 @@
          mainland China. The CSP above no longer allows either Google font host. -->
     <style>
       #cth-splash {
-        position: fixed; inset: 0; display: flex; flex-direction: column;
-        align-items: center; justify-content: center; gap: 14px;
-        background: #9fd3f2; color: #1A1320;
+        position: fixed; inset: 0; overflow: hidden;
+        background: radial-gradient(ellipse at 50% 30%, #2c3a6b 0%, #1d2540 70%); color: #eef3f6;
         font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
       }
-      #cth-splash .tower { position: relative; width: min(560px, 80vw); }
-      #cth-splash .tower img { display: block; width: 100%; image-rendering: auto; border: 4px solid #1A1320; box-shadow: 6px 6px 0 rgba(26,19,32,0.25); }
-      /* the name sign on the roof banner */
+      #cth-splash .tower { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(58vw, 72vh); }
+      #cth-splash .tower img { display: block; width: 100%; filter: brightness(.55) saturate(.8); }
+      #cth-splash .glow { position: absolute; left: 22%; right: 22%; top: 46%; height: 11%; background: #ffc54d; mix-blend-mode: overlay; animation: cth-glow 2.4s ease-in-out infinite; }
       #cth-splash .sign {
-        position: absolute; left: 50%; top: 4.2%; transform: translateX(-50%);
+        position: absolute; left: 50%; top: 4%; transform: translateX(-50%);
         width: 34%; height: 11%; display: grid; place-items: center;
-        font-family: "Press Start 2P", monospace; font-size: clamp(8px, 1.5vw, 12px); color: #6E1423;
+        font-family: "Press Start 2P", monospace; font-size: clamp(8px, 1.2vw, 14px); color: #6E1423; text-shadow: 0 0 6px #ffd98a;
       }
-      #cth-splash .hint { font-family: "Press Start 2P", monospace; font-size: 10px; color: #1A1320; animation: cth-blink 1.2s steps(2) infinite; }
-      @keyframes cth-blink { 50% { opacity: 0.35; } }
+      #cth-splash .load { position: absolute; top: 9vh; left: 0; right: 0; text-align: center; font-size: 14px; color: #c3cbe0; }
+      #cth-splash .bar { width: 220px; height: 8px; margin: 12px auto 0; background: #283257; border: 2px solid #3a4672; }
+      #cth-splash .bar i { display: block; height: 100%; width: 0; background: #ffc54d; animation: cth-fill 3.2s linear forwards; }
+      @keyframes cth-glow { 50% { opacity: .35; } }
+      @keyframes cth-fill { to { width: 100%; } }
+      @media (prefers-reduced-motion: reduce) { #cth-splash .glow, #cth-splash .bar i { animation: none; width: 100%; } }
     </style>
   </head>
   <body>
@@ -35,9 +38,10 @@
       <div id="cth-splash">
         <div class="tower">
           <img src="./src/assets/building/tower.webp" alt="" />
+          <div class="glow"></div>
           <div class="sign">SKILLFLOOR HQ</div>
         </div>
-        <div class="hint">opening the office…</div>
+        <div class="load">Turning on the lights…<div class="bar"><i></i></div></div>
       </div>
     </div>
     <script type="module" src="./src/main.tsx"></script>

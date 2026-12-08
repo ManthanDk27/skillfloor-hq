@@ -4,6 +4,8 @@ import { PixelPanel } from './PixelPanel';
 import { PixelButton } from './PixelButton';
 import { Icon, type IconName } from './Icon';
 import bossPortraitUrl from '@/assets/people/boss-portrait.png?url';
+import { SpritePortrait } from './SpritePortrait';
+import { OFFICE_CAST } from '@/scene/office/castRoster';
 import { ProviderLogo } from './ProviderLogo';
 import { modelsForProvider, onboardingEngineChoices, type AgentProvider, type HarnessConfig } from '@/store/config';
 import { providerPreset } from '@shared/agentProvider';
@@ -29,7 +31,20 @@ function systemLanguage(): string {
 }
 
 type Audience = 'technical' | 'non-technical';
-type Step = 'persona' | 'welcome' | 'home' | 'orchestrator' | 'repos' | 'permissions' | 'done';
+type Step = 'persona' | 'welcome' | 'home' | 'orchestrator' | 'team' | 'repos' | 'permissions' | 'done';
+
+// SkillFloor HQ: the setup reads as moving into the tower, one floor per step.
+const STEP_LABELS: [Step, string][] = [
+  ['persona', 'About you'],
+  ['welcome', 'Meet the Boss'],
+  ['home', 'Office folder'],
+  ['orchestrator', "The Boss's engine"],
+  ['team', 'Your team'],
+  ['repos', 'Your projects'],
+  ['permissions', 'Alerts and permissions']
+];
+const ALWAYS_IN = ['michael', 'angela', 'toby'];
+const SUGGESTED = ['kelly', 'ryan', 'jim', 'pam', 'dwight', 'kevin'];
 
 // First-run showcase "— the highest-value features a brand-new user should grasp
 // before any setup. Labels and copy live in i18n (two registers: `desc` for the
@@ -113,7 +128,10 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
   const [autoMode, setAutoMode] = useState<boolean>(true);
   // Anonymous usage stats (TELEMETRY.md). Default ON (opt-out); persisted by
   // finish() so unchecking before finishing means nothing is ever sent.
-  const [shareStats, setShareStats] = useState<boolean>(true);
+  // SkillFloor HQ: no usage stats are sent, so the toggle is gone.
+  const shareStats = false;
+  const [teamMode, setTeamMode] = useState<'boss' | 'manual'>('boss');
+  const [teamPicks, setTeamPicks] = useState<string[]>(SUGGESTED);
   const [godProvider, setGodProvider] = useState<AgentProvider>('claude');
   const [godModel, setGodModel] = useState<string | undefined>(
     providerPreset('claude').recommendedOrchestratorModel
@@ -241,35 +259,16 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
       autoMode,
       godProvider,
       godModel,
-      telemetryEnabled: shareStats
+      telemetryEnabled: shareStats,
+      teamMode,
+      teamPicks
     });
     setBusy(false);
     onComplete(next);
   };
 
-  return (
-    <div style={{
-      position: 'fixed', inset: 0,
-      background: 'var(--cth-cream-200)',
-      backgroundImage:
-        `repeating-linear-gradient(45deg, rgba(232, 217, 160, 0.4) 0 1px, transparent 1px 8px)`,
-      // Scroll the overlay rather than clip the wizard. Step 2 lists every
-      // installed CLI engine (8 rows + a model select), which is taller than a
-      // 1080p-class window once the OS chrome is subtracted "— the panel was
-      // being cut off at BOTH edges with no way to reach the buttons.
-      display: 'flex',
-      overflowY: 'auto',
-      zIndex: 200,
-      padding: 32
-    }}>
-      {/* `margin: auto` centers, NOT `align-items: center`. A centered flex item
-          that overflows its container is clipped at the TOP and unreachable by
-          scrolling (the overflow spills past the scroll origin); auto margins
-          center while it fits and collapse to a normal scroll once it doesn't. */}
-      <div style={{ width: 640, maxWidth: '94vw', margin: 'auto' }}>
-        <PixelPanel
-          variant="dialog"
-          title={
+  const stepIndex = STEP_LABELS.findIndex(([k]) => k === step);
+  const stepTitle = (
             step === 'persona' ? t('onboarding.titles.persona')
             : step === 'welcome' ? t('onboarding.titles.welcome')
             : step === 'home' ? (plain ? t('onboarding.titles.homePlain') : t('onboarding.titles.home'))
@@ -277,10 +276,53 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
             : step === 'repos' ? (plain ? t('onboarding.titles.reposPlain') : t('onboarding.titles.repos'))
             : step === 'permissions' ? t('onboarding.titles.permissions')
             : t('onboarding.titles.done')
-          }
-          noPadding
-        >
-          <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16, maxHeight: '86vh', overflowY: 'auto' }}>
+  );
+  return (
+    <div style={{
+      position: 'fixed', inset: 0, zIndex: 200,
+      display: 'grid', gridTemplateColumns: '280px 1fr',
+      background: 'var(--cth-cream-50)', color: 'var(--cth-ink-900)'
+    }}>
+      {/* SkillFloor HQ: the floors of the tower, bottom floor first. */}
+      <aside style={{ background: 'var(--cth-cream-200)', padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto' }}>
+        <h2 style={{ margin: 0, fontFamily: 'var(--cth-font-display)', fontSize: 11, color: 'var(--cth-lemon)' }}>Moving in</h2>
+        <ol aria-label="Setup steps" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {STEP_LABELS.map(([k, label], i) => {
+            const done = i < stepIndex;
+            const now = i === stepIndex;
+            return (
+              <li key={k} aria-current={now ? 'step' : undefined} style={{
+                display: 'grid', gridTemplateColumns: '26px 1fr', alignItems: 'center', gap: 10,
+                padding: '9px 10px', borderRadius: 4, fontSize: 14,
+                border: `2px solid ${now ? 'var(--cth-lemon)' : 'var(--cth-cream-300)'}`,
+                color: now || done ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)'
+              }}>
+                <span style={{
+                  width: 22, height: 14, border: '2px solid var(--cth-cream-300)',
+                  background: now ? 'var(--cth-lemon)' : done ? 'var(--cth-lemon-light)' : '#141a30',
+                  boxShadow: now ? '0 0 8px var(--cth-lemon)' : 'none'
+                }} />
+                {label}
+              </li>
+            );
+          })}
+        </ol>
+        <p style={{ marginTop: 'auto', fontSize: 12, lineHeight: '18px', color: 'var(--cth-ink-500)' }}>
+          SkillFloor HQ uses your own Claude Code login. No API key, nothing leaves this computer.
+        </p>
+      </aside>
+      <main style={{ overflowY: 'auto', display: 'flex' }}>
+        <div style={{ width: 720, maxWidth: '100%', margin: 'auto', padding: '32px 40px' }}>
+          <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end', marginBottom: 20 }}>
+            <img src={bossPortraitUrl} alt="The Boss" style={{ width: 72, height: 72, objectFit: 'contain', flexShrink: 0 }} />
+            <div style={{
+              position: 'relative', background: '#eef3f6', color: '#1A1320',
+              borderRadius: 10, padding: '12px 16px', fontFamily: 'var(--cth-font-display)', fontSize: 11, lineHeight: '18px'
+            }}>
+              {stepTitle}
+            </div>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
             {step === 'persona' && (
               <>
@@ -591,6 +633,67 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
               </>
             )}
 
+            {step === 'team' && (
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  {([
+                    ['boss', 'The Boss picks the team', 'For each task I call the workers it needs. Idle workers wait in the break room.'],
+                    ['manual', 'Let me choose', 'You see my suggested team already ticked, and change it. I remember your choice.']
+                  ] as const).map(([mode, title, desc]) => (
+                    <button
+                      key={mode}
+                      aria-pressed={teamMode === mode}
+                      onClick={() => setTeamMode(mode)}
+                      style={{
+                        textAlign: 'left', background: 'var(--cth-cream-200)', color: 'var(--cth-ink-900)',
+                        border: `2px solid ${teamMode === mode ? 'var(--cth-lemon)' : 'var(--cth-cream-300)'}`,
+                        borderRadius: 8, padding: 16, cursor: 'pointer', fontFamily: 'var(--cth-font-ui)',
+                        display: 'flex', flexDirection: 'column', gap: 6
+                      }}
+                    >
+                      <b style={{ fontSize: 14 }}>{title}</b>
+                      <span style={{ fontSize: 13, color: 'var(--cth-ink-700)', lineHeight: '19px' }}>{desc}</span>
+                    </button>
+                  ))}
+                </div>
+                <div>
+                  <p style={{ margin: '0 0 10px', color: 'var(--cth-ink-500)', fontSize: 14 }}>Always in the office</p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {OFFICE_CAST.filter((c) => ALWAYS_IN.includes(c.name)).map((c) => (
+                      <span key={c.name} style={TEAM_CHIP} title={c.blurb}>
+                        <SpritePortrait character={c.name} size={26} />
+                        {c.displayName}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p style={{ margin: '0 0 10px', color: 'var(--cth-ink-500)', fontSize: 14 }}>
+                    {teamMode === 'boss' ? 'Workers the Boss can call' : 'Tick the workers you want'}
+                  </p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {OFFICE_CAST.filter((c) => !ALWAYS_IN.includes(c.name)).map((c) => {
+                      const on = teamMode === 'boss' || teamPicks.includes(c.name);
+                      return (
+                        <label key={c.name} style={{ ...TEAM_CHIP, cursor: teamMode === 'manual' ? 'pointer' : 'default', opacity: on ? 1 : 0.55 }} title={c.blurb}>
+                          {teamMode === 'manual' && (
+                            <input
+                              type="checkbox"
+                              checked={on}
+                              onChange={() => setTeamPicks(on ? teamPicks.filter((n) => n !== c.name) : [...teamPicks, c.name])}
+                              style={{ accentColor: 'var(--cth-lemon)' }}
+                            />
+                          )}
+                          <SpritePortrait character={c.name} size={26} />
+                          {c.displayName}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            )}
+
             {step === 'repos' && (
               <>
                 <p style={{ margin: 0, lineHeight: '22px' }}>
@@ -715,16 +818,6 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                   onChange={toggleOpenAtLogin}
                 />
 
-                <ToggleRow
-                  icon="info"
-                  label={t('onboarding.permissions.shareStats', 'SHARE ANONYMOUS USAGE STATS')}
-                  desc={t('onboarding.permissions.shareStatsDesc', 'A few anonymous events (app opened, agent spawned, feature used) that help improve SkillFloor HQ. Never prompts, code, file paths or agent output. The full list is in TELEMETRY.md; change it any time in Settings.')}
-                  on={shareStats}
-                  tint="var(--cth-lemon-light)"
-                  edge="var(--cth-lemon)"
-                  onChange={() => setShareStats(!shareStats)}
-                />
-
                 {/* LEVER 4 "— instruction-only: the OS won't let the app flip its sleep setting itself, so we deep-link the pane where one exists (macOS/Windows) and fall back to text-only guidance on Linux. */}
                 <div style={{
                   display: 'flex', gap: 10, alignItems: 'flex-start', padding: 10,
@@ -773,7 +866,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
 
             {/* Footer / nav */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
-              <Dots step={step} />
+              <small style={{ color: 'var(--cth-ink-500)' }}>Step {stepIndex + 1} of {STEP_LABELS.length}</small>
               <div style={{ display: 'flex', gap: 8 }}>
                 {step !== 'persona' && step !== 'welcome' && (
                   <PixelButton variant="ghost" size="md" onClick={() => setStep(prevStep(step))} disabled={busy}>
@@ -820,8 +913,8 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
               </div>
             </div>
           </div>
-        </PixelPanel>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }
@@ -919,18 +1012,26 @@ function nextStep(s: Step): Step {
   return s === 'persona' ? 'welcome'
     : s === 'welcome' ? 'home'
     : s === 'home' ? 'orchestrator'
-    : s === 'orchestrator' ? 'repos'
+    : s === 'orchestrator' ? 'team'
+    : s === 'team' ? 'repos'
     : s === 'repos' ? 'permissions'
     : 'done';
 }
 function prevStep(s: Step): Step {
   return s === 'permissions' ? 'repos'
-    : s === 'repos' ? 'orchestrator'
+    : s === 'repos' ? 'team'
+    : s === 'team' ? 'orchestrator'
     : s === 'orchestrator' ? 'home'
     : s === 'home' ? 'welcome'
     : s === 'welcome' ? 'persona'
     : 'persona';
 }
+
+const TEAM_CHIP: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', gap: 8, background: 'var(--cth-cream-200)',
+  border: '2px solid var(--cth-cream-300)', borderRadius: 6, padding: '4px 10px 4px 6px',
+  fontSize: 13, color: 'var(--cth-ink-900)', fontFamily: 'var(--cth-font-ui)'
+};
 
 const inputStyle: React.CSSProperties = {
   flex: 1,

@@ -30,6 +30,8 @@ import { useAppTheme, toggleAppTheme } from '@/design/theme';
 import { normalizeSeason, setSeason } from '@/design/season';
 import { GlyphSprite } from '@/components/RoleGlyph';
 import { LimitsChip } from '@/components/limits/LimitsChip';
+import { MessageQueueComposer } from '@/components/MessageQueueComposer';
+import { BuildingScreen } from '@/components/BuildingScreen';
 import { SettingsModal, type Section as SettingsSection } from '@/components/SettingsModal';
 import { INTEGRATIONS_EVENT } from '@/components/integrations/integrationsNav';
 import { PixelPanel } from '@/components/PixelPanel';
@@ -136,6 +138,12 @@ const TOP_BUTTON: CSSProperties = {
   color: 'var(--cth-ink-900)'
 };
 
+const TOP_TEXT_BUTTON: CSSProperties = {
+  background: 'transparent', border: '2px solid var(--cth-cream-300)', borderRadius: 6,
+  color: 'var(--cth-ink-900)', padding: '5px 10px', cursor: 'pointer',
+  fontFamily: 'var(--cth-font-ui)', fontWeight: 600, fontSize: 12
+};
+
 export function App() {
   // Point every {{godName}} string at the orchestrator's real, renameable name.
   useGodNameSync();
@@ -146,6 +154,7 @@ export function App() {
   const agent = useStore(selectedAgent);
   const agents = useStore(s => s.agents);
   const agentCount = agents.length;
+  const godAgent = agents.find((a) => a.isGod);
   const bootingGodName = useResolvedGodName();
   const addAgentOpen = useStore(s => s.addAgentOpen);
   const setAddAgentOpen = useStore(s => s.setAddAgentOpen);
@@ -275,6 +284,7 @@ export function App() {
   // 0.5.3, B21: "New Floor" (the File menu, Cmd/Ctrl+Shift+N) asks where to
   // start. Main pushes the ask to the focused window; the modal does the rest.
   const [newFloorOpen, setNewFloorOpen] = useState(false);
+  const [buildingOpen, setBuildingOpen] = useState(false);
   useEffect(() => window.cth.onFloorPickerOpen(() => setNewFloorOpen(true)), []);
 
   // Shareable hires: a validated manifest arriving via the skillfloorhq://
@@ -426,63 +436,46 @@ export function App() {
         className="cth-titlebar-drag cth-window-bar cth-window-bar-flat"
         data-window-bar-color="var(--cth-cream-200)"
         style={{
-          height: 36, minHeight: 36,
-          background: 'linear-gradient(180deg, var(--cth-cream-100) 0%, var(--cth-cream-200) 100%)',
-          borderBottom: '1px solid var(--cth-ink-300)',
+          height: 46, minHeight: 46,
+          background: 'var(--cth-cream-200)',
+          borderBottom: '2px solid var(--cth-cream-300)',
           display: 'flex',
           alignItems: 'center',
           paddingLeft: 96,
           paddingRight: 12,
-          gap: 12,
+          gap: 14,
+          fontSize: 13,
           userSelect: 'none'
         }}
       >
-        {/* Off the Mac the menu button takes the logo's place. */}
+        {/* SkillFloor HQ: the night-tower top bar (floor, project, Penny, Building, Settings). */}
         <WindowMenuButton />
-        {!OWN_FRAME && (
-          <img
-            src={brandLogo}
-            alt="SkillFloor HQ"
-            style={{ height: 20, width: 'auto', display: 'block' }}
-          />
-        )}
-        {/* v0.3.7: the version is no longer inert text. It doubles as the
-            update control (check, or open the page of a newer release). */}
-        <UpdateBadge />
-        <span style={{
-          fontFamily: 'var(--cth-font-ui)',
-          fontSize: 13,
-          color: 'var(--cth-ink-500)'
-        }}>
-          {config.autoMode ? 'auto mode on' : 'auto mode off'}
+        <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 10, color: 'var(--cth-lemon)' }}>
+          Claude Code floor
         </span>
-        {/* Usage limits: 28 px to match the buttons beside it. It takes the
-            right hand push. */}
-        <LimitsChip />
-        {/* v0.3.4: theme + fullscreen live HERE (top right), not buried in the
-            terminal header — and the theme darkens the whole app, terminals
-            included (design/theme.ts + tokens.css dark block). */}
+        {godAgent?.cwd && (
+          <span style={{ color: 'var(--cth-ink-500)' }}>
+            Project: {godAgent.cwd.split(/[\/]/).filter(Boolean).pop()}
+          </span>
+        )}
+        <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ color: 'var(--cth-ink-700)' }}>Penny</span>
+          <LimitsChip />
+        </span>
         <button
-          className="cth-titlebar-nodrag cth-tip"
-          onClick={flipTheme}
-          data-tip={appThemeNow === 'dark' ? 'Light theme' : 'Dark theme'}
-          aria-label="Toggle dark mode"
-          style={{ ...TOP_BUTTON, fontSize: 13, lineHeight: 1 }}
+          className="cth-titlebar-nodrag"
+          onClick={() => setBuildingOpen(true)}
+          style={TOP_TEXT_BUTTON}
         >
-          {appThemeNow === 'dark' ? '☀' : '☾'}
+          Building
         </button>
-        {/* v0.3.4: the IDE button moved to agent level — every agent's header
-            (sidebar detail, god Command Center, fullscreen) carries it. */}
         <button
-          className="cth-titlebar-nodrag cth-settings-btn cth-tip"
+          className="cth-titlebar-nodrag cth-settings-btn"
           onClick={() => window.dispatchEvent(new CustomEvent('cth:open-settings'))}
-          data-tip="Settings"
-          aria-label="Settings"
-          style={TOP_BUTTON}
+          style={TOP_TEXT_BUTTON}
         >
-          <GearGlyph />
+          Settings
         </button>
-        {/* Focus mode: the one keystroke way into the fullscreen terminal (Esc leaves it). */}
         <button
           className="cth-titlebar-nodrag cth-tip"
           onClick={toggleFocusMode}
@@ -505,10 +498,11 @@ export function App() {
       <div style={{
         flex: 1, minHeight: 0,
         display: 'flex',
-        padding: 16,
+        padding: 0,
         gap: 0
       }}>
-        <div style={{ flex: 1, minHeight: 0, minWidth: 0, position: 'relative' }}>
+        <div style={{ flex: 1, minHeight: 0, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1, minHeight: 0, minWidth: 0, position: 'relative', background: '#0f1428' }}>
           <Suspense fallback={<div style={{ width: '100%', height: '100%', background: 'var(--cth-cream-50)' }} />}>
             <OfficeFloor />
           </Suspense>
@@ -536,6 +530,13 @@ export function App() {
               </div>
             </div>
           )}
+        </div>
+        {/* SkillFloor HQ: "Tell the Boss" box under the map. */}
+        {godAgent?.ptyId && (
+          <div className="sfhq-ask" style={{ flexShrink: 0, borderTop: '2px solid var(--cth-cream-300)', background: 'var(--cth-cream-200)' }}>
+            <MessageQueueComposer agent={godAgent} />
+          </div>
+        )}
         </div>
 
         <SidebarSplitter
@@ -642,6 +643,13 @@ export function App() {
       />
 
       {/* 0.5.3, B21: the New Floor picker; the ask comes from the app menu. */}
+      {buildingOpen && (
+        <BuildingScreen
+          onClose={() => setBuildingOpen(false)}
+          onAddFloor={() => { setBuildingOpen(false); setAddAgentOpen(true); }}
+          onOpenOtherOffice={() => { setBuildingOpen(false); setNewFloorOpen(true); }}
+        />
+      )}
       {newFloorOpen && <NewFloorPicker config={config} onClose={() => setNewFloorOpen(false)} />}
     </div>
   );

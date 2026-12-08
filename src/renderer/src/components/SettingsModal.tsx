@@ -70,7 +70,8 @@ function clearLocalState(): void {
 export type Section = 'General' | 'Prerequisites' | 'Agents & Models' | 'Autonomy & Budgets' | 'Integrations' | 'MCP Servers' | 'Voice' | 'Memory & Knowledge';
 /* Integrations is ONE section of Settings: the Integrations screen, with its
    own draft and its own Save. */
-const NAV_SECTIONS: Section[] = ['General', 'Prerequisites', 'Agents & Models', 'Autonomy & Budgets', 'Integrations', 'MCP Servers', 'Memory & Knowledge'];
+// SkillFloor HQ: tokens first, then the team.
+const NAV_SECTIONS: Section[] = ['Autonomy & Budgets', 'Agents & Models', 'General', 'Integrations', 'MCP Servers', 'Memory & Knowledge', 'Prerequisites'];
 /** i18n key for each nav section's label — the Section values themselves stay
  *  as stable identifiers (tab state, deep links). */
 const NAV_SECTION_KEYS: Record<Section, string> = {
@@ -97,7 +98,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
   const godName = useStore((s) => s.agents.find((a) => a.isGod)?.name) ?? 'the orchestrator';
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [activeSection, setActiveSection] = useState<Section>(initialSection && NAV_SECTIONS.includes(initialSection) ? initialSection : 'General');
+  const [activeSection, setActiveSection] = useState<Section>(initialSection && NAV_SECTIONS.includes(initialSection) ? initialSection : 'Autonomy & Budgets');
   /** The one draft every section file stages into (settings/draftStore.ts). */
   const [draft] = useState(createSettingsDraft);
   useSyncExternalStore(draft.subscribe, draft.version);
@@ -794,20 +795,6 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                             {autoUpdateOn ? t('common.on') : t('common.off')}
                           </PixelButton>
                         </div>
-                        <div style={{ height: 10 }} />
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
-                              {t('settings.general.telemetry')}
-                            </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
-                              {t('settings.general.telemetryDesc', 'A few anonymous events (app opened, agent spawned, feature used) that help improve SkillFloor HQ. Never prompts, code, file paths or agent output. The full list is in TELEMETRY.md.')}
-                            </span>
-                          </div>
-                          <PixelButton variant={telemetryOn ? 'primary' : 'secondary'} size="sm" onClick={toggleTelemetry}>
-                            {telemetryOn ? t('common.on') : t('common.off')}
-                          </PixelButton>
-                        </div>
                       </div>
                     </>
                   )}
@@ -1197,7 +1184,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
       onClick={busy ? undefined : () => guardedLeave(onClose)}
       style={{
         position: 'fixed', inset: 0,
-        background: 'rgba(26, 19, 32, 0.7)',
+        background: 'rgba(10, 13, 28, 0.75)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         zIndex: 300
       }}
@@ -1210,9 +1197,24 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
           filter: 'drop-shadow(4px 4px 0 rgba(26, 19, 32, 0.25))'
         }}
       >
-        <PixelPanel variant="dialog" title={modalTitle} noPadding style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', maxHeight: '88vh' }}>
+        <div role="dialog" aria-label={modalTitle} style={{
+          display: 'flex', flexDirection: 'column', overflow: 'hidden', maxHeight: '88vh',
+          background: 'var(--cth-cream-100)', border: '2px solid var(--cth-cream-300)', borderRadius: 10
+        }}>
+          <div style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            padding: '12px 16px', background: 'var(--cth-cream-200)', borderBottom: '2px solid var(--cth-cream-300)'
+          }}>
+            <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 11, color: 'var(--cth-lemon)' }}>{modalTitle}</span>
+            <button
+              type="button"
+              aria-label="Close settings"
+              onClick={busy ? undefined : () => guardedLeave(onClose)}
+              style={{ background: 'transparent', border: 0, color: 'var(--cth-ink-700)', fontSize: 18, cursor: 'pointer', lineHeight: 1 }}
+            >×</button>
+          </div>
           {body}
-        </PixelPanel>
+        </div>
       </div>
     </div>
   );

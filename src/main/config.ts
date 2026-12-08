@@ -378,6 +378,11 @@ export interface HarnessConfig {
    *  without an injected key and environments with DO_NOT_TRACK set never send
    *  regardless of this flag. (Mirrored in preload + renderer config.) */
   telemetryEnabled?: boolean;
+  /** SkillFloor HQ: who picks the workers for a task. 'boss' = the Boss calls
+   *  who each task needs; 'manual' = only the workers in `teamPicks`. */
+  teamMode?: 'boss' | 'manual';
+  /** SkillFloor HQ: the cast names the user ticked on the setup team step. */
+  teamPicks?: string[];
   /** Settings, Graphics: 'auto' (absent), 'gpu' or 'cpu'. Read once before the
    *  window opens (src/main/graphics.ts), so a change applies on the next start. */
   graphicsMode?: GraphicsMode;

@@ -60,6 +60,10 @@ export interface KnowledgeGraphConfig {
 }
 
 export interface HarnessConfig {
+  /** SkillFloor HQ: who picks the workers ('boss') or only the ticked ones ('manual'). */
+  teamMode?: 'boss' | 'manual';
+  /** SkillFloor HQ: the cast names ticked on the setup team step. */
+  teamPicks?: string[];
   onboardingComplete: boolean;
   /** Self-identified audience from the first onboarding screen ('technical' vs
    *  'non-technical') — drives the copy register across onboarding. Mirrors

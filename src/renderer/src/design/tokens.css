@@ -154,40 +154,40 @@
 :root[data-cth-theme='dark'] {
   /* Base surfaces — a graded elevation ramp, darkest where light mode was
      lightest. Neutral with a whisper of the brand's violet warmth. */
-  --cth-cream-50:  #17171B;   /* app ground — dark, deliberately NOT black */
-  --cth-cream-100: #1D1D22;
-  --cth-cream-200: #26262C;
-  --cth-cream-300: #313139;
-  --cth-paper-100: #1A1A1F;   /* cards, inputs, terminals */
-  --cth-paper-200: #222229;
+  --cth-cream-50:  #1D2540;   /* app ground — dark, deliberately NOT black */
+  --cth-cream-100: #222B4A;
+  --cth-cream-200: #283257;
+  --cth-cream-300: #3A4672;
+  --cth-paper-100: #222B4A;   /* cards, inputs, terminals */
+  --cth-paper-200: #2C3760;
 
   /* Ink → off-white text ramp (never #FFF — glare) */
-  --cth-ink-900: #DEDBD6;   /* 10.9-13.0:1 — primary text, warm off-white */
-  --cth-ink-700: #B3B0AC;   /*  7.0-8.3:1  — secondary text */
-  --cth-ink-500: #96919F;   /*  4.9-5.8:1  — tertiary / hints */
-  --cth-ink-300: #787684;   /*  3.4-4.0:1  — BORDERS. must stay >= 3.0 */
-  --cth-ink-100: #3E3D46;   /*  1.4-1.7:1  — dividers, meant to recede */
+  --cth-ink-900: #EEF3F6;   /* 10.9-13.0:1 — primary text, warm off-white */
+  --cth-ink-700: #C3CBE0;   /*  7.0-8.3:1  — secondary text */
+  --cth-ink-500: #9AA4C4;   /*  4.9-5.8:1  — tertiary / hints */
+  --cth-ink-300: #6E7AA6;   /*  3.4-4.0:1  — BORDERS. must stay >= 3.0 */
+  --cth-ink-100: #3A4672;   /*  1.4-1.7:1  — dividers, meant to recede */
 
   /* Accents — one step lighter/softer than the light set so they read on dark
      without fluorescing */
   --cth-coral: #E08C82;       --cth-mint:  #74C096;
-  --cth-sky:   #6FB3C4;       --cth-lemon: #CFAA57;
+  --cth-sky:   #8FCBEA;       --cth-lemon: #FFC54D;
   --cth-lilac: #A896E3;       --cth-peach: #DFA57F;
 
   /* Accent "-light" fills double as chip/selection backgrounds — deep muted
      versions so light text (ink-900) stays readable on top. */
   --cth-coral-light: #3B2724;
   --cth-mint-light:  #1E3227;
-  --cth-sky-light:   #1F3238;
-  --cth-lemon-light: #332C1D;
+  --cth-sky-light:   #24385A;
+  --cth-lemon-light: #3D3622;
   --cth-lilac-light: #2B2740;
   --cth-peach-light: #352822;
 
   /* Status — dark-tuned counterparts (same hue language) */
   --cth-status-idle:     #6F6C77;
   --cth-dot-idle:        var(--cth-status-idle);
-  --cth-status-thinking: #64ACBB;
-  --cth-status-working:  #D8B052;
+  --cth-status-thinking: #8FCBEA;
+  --cth-status-working:  #FFC54D;
   --cth-dot-working:     var(--cth-status-working);
   --cth-status-waiting:  #8095DC;
   --cth-status-blocked:  #DF8078;
