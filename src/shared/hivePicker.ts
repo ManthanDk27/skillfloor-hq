@@ -20,7 +20,7 @@ export interface HivePickerConfig {
  *  nothing to skip to, so the picker (or onboarding) is the only way forward. */
 export function shouldAutoOpenHive(cfg: HivePickerConfig): boolean {
   return cfg.onboardingComplete
-    && cfg.openLastHiveOnLaunch === true
+    && cfg.openLastHiveOnLaunch !== false
     && typeof cfg.harnessHome === 'string'
     && cfg.harnessHome.trim() !== '';
 }

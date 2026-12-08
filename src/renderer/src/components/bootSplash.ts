@@ -30,6 +30,9 @@
 export const SPLASH_CEILING_MS = 10_000;
 /** How long the fade takes. */
 export const SPLASH_FADE_MS = 220;
+/** SkillFloor HQ: the night tower stays up at least this long (its bar fills in 3.2s). */
+export const SPLASH_MIN_MS = 2600;
+let heldAt = 0;
 /** Above every layer the app draws (the highest is 1000). */
 const SPLASH_Z = '100000';
 
@@ -54,6 +57,7 @@ export function holdBootSplash(doc: Document = document, ceilingMs = SPLASH_CEIL
   const splash = doc.getElementById('cth-splash');
   if (!splash) return;
   el = splash;
+  heldAt = typeof performance !== 'undefined' ? performance.now() : 0;
   splash.style.zIndex = SPLASH_Z;
   doc.body.appendChild(splash);
   ceiling = setTimeout(() => releaseBootSplash('ceiling'), ceilingMs);
@@ -81,13 +85,16 @@ export function releaseBootSplash(why: SplashRelease): void {
     else setTimeout(fn, 16);
   };
   const still = !!win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  frame(() => frame(() => {
+  // A crash box must not wait; anything else lets the loading bar finish.
+  const since = typeof performance !== 'undefined' ? performance.now() - heldAt : SPLASH_MIN_MS;
+  const wait = why === 'error' ? 0 : Math.max(0, SPLASH_MIN_MS - since);
+  setTimeout(() => frame(() => frame(() => {
     splash.style.pointerEvents = 'none';
     if (still) { splash.remove(); return; }
     splash.style.transition = `opacity ${SPLASH_FADE_MS}ms ease-out`;
     splash.style.opacity = '0';
     setTimeout(() => splash.remove(), SPLASH_FADE_MS + 40);
-  }));
+  })), wait);
 }
 
 /** Why the loader left; null while it is up (or was never held). */

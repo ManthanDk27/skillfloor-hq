@@ -12,22 +12,26 @@
          rather than fetched from fonts.googleapis.com, which is blocked in
          mainland China. The CSP above no longer allows either Google font host. -->
     <style>
+      html, body { background: #1d2540; }
       #cth-splash {
         position: fixed; inset: 0; overflow: hidden;
         background: radial-gradient(ellipse at 50% 30%, #2c3a6b 0%, #1d2540 70%); color: #eef3f6;
         font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
       }
-      #cth-splash .tower { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(58vw, 72vh); }
-      #cth-splash .tower img { display: block; width: 100%; filter: brightness(.55) saturate(.8); }
-      #cth-splash .glow { position: absolute; left: 22%; right: 22%; top: 46%; height: 11%; background: #ffc54d; mix-blend-mode: overlay; animation: cth-glow 2.4s ease-in-out infinite; }
+      #cth-splash .tower { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(62vw, 78vh); }
+      #cth-splash .tower img { display: block; width: 100%; filter: brightness(.42) saturate(.7) hue-rotate(-10deg); }
+      /* night wash over the daytime art: a navy sky that fades out toward the street */
+      #cth-splash .tower::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+        background: linear-gradient(rgba(29,37,64,.75), rgba(29,37,64,.25) 45%, rgba(29,37,64,.1)); }
+      #cth-splash .glow { position: absolute; left: 22%; right: 22%; top: 46%; height: 11%; background: #ffc54d; mix-blend-mode: screen; opacity: .55; z-index: 1; animation: cth-glow 2.4s ease-in-out infinite; }
       #cth-splash .sign {
         position: absolute; left: 50%; top: 4%; transform: translateX(-50%);
         width: 34%; height: 11%; display: grid; place-items: center;
-        font-family: "Press Start 2P", monospace; font-size: clamp(8px, 1.2vw, 14px); color: #6E1423; text-shadow: 0 0 6px #ffd98a;
+        font-family: "Press Start 2P", monospace; font-size: clamp(8px, 1.2vw, 14px); color: #6E1423; text-shadow: 0 0 6px #ffd98a; z-index: 1;
       }
-      #cth-splash .load { position: absolute; top: 9vh; left: 0; right: 0; text-align: center; font-size: 14px; color: #c3cbe0; }
+      #cth-splash .load { position: absolute; top: 9vh; z-index: 2; font-weight: 600; left: 0; right: 0; text-align: center; font-size: 14px; color: #c3cbe0; }
       #cth-splash .bar { width: 220px; height: 8px; margin: 12px auto 0; background: #283257; border: 2px solid #3a4672; }
-      #cth-splash .bar i { display: block; height: 100%; width: 0; background: #ffc54d; animation: cth-fill 3.2s linear forwards; }
+      #cth-splash .bar i { display: block; height: 100%; width: 0; background: #ffc54d; animation: cth-fill 2.6s linear forwards; }
       @keyframes cth-glow { 50% { opacity: .35; } }
       @keyframes cth-fill { to { width: 100%; } }
       @media (prefers-reduced-motion: reduce) { #cth-splash .glow, #cth-splash .bar i { animation: none; width: 100%; } }

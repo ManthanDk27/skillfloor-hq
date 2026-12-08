@@ -168,7 +168,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
   };
   // Skip the launch picker (#605, issue #595): default OFF, on the same draft,
   // so it takes effect on Save.
-  const openLastHiveSaved = cfgX.openLastHiveOnLaunch === true;
+  const openLastHiveSaved = cfgX.openLastHiveOnLaunch !== false;
   const openLastHive = draft.value<boolean>('openLastHiveOnLaunch', openLastHiveSaved);
   const toggleOpenLastHive = () => {
     const next = !openLastHive;

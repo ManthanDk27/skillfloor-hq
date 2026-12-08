@@ -18,7 +18,7 @@ export const OFFICE_FLOOR = { x: 0, y: 0, w: 560, h: 315 } as const;
  * a 2 px dark line, in The Office's map px, the same in both app themes. One of those map px is
  * `edgeUnit` CSS px: the scale The Office's whole wall would have, fitted in the box.
  */
-export const OFFICE_EDGE = { line: 2, band: 6, lineColour: '#302a28', bandColour: '#ffffff' } as const;
+export const OFFICE_EDGE = { line: 2, band: 6, lineColour: '#3a4672', bandColour: '#0f1428' } as const;
 
 /** One Office map pixel in CSS px, for a floor box `w`×`h`: the scale The Office's wall has in that box. */
 function edgeUnit(w: number, h: number): number {

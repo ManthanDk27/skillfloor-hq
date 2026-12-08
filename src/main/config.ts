@@ -196,7 +196,7 @@ export interface HarnessConfig {
    *  set (onboarding finish, changeHome). Capped to a handful. */
   recentHives?: string[];
   /** Skip the launch-time hive picker and open `harnessHome` straight away.
-   *  Default false (the picker shows on every launch). Meant for unattended
+   *  SkillFloor HQ: default true (the office opens straight away). Was meant for unattended
    *  hosts — a headless floor under systemd/Xvfb has nobody to click "open", so
    *  without this every restart leaves the floor up but dead (#595). Ignored when
    *  harnessHome is unset: there is nothing to reopen, so the picker shows. */

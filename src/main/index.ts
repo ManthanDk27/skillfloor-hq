@@ -4235,7 +4235,7 @@ function createWindow(opts: { floor?: boolean } = {}): BrowserWindow {
     minWidth: MIN_WIN.width,
     minHeight: MIN_WIN.height,
     title: officeTitle(),
-    backgroundColor: '#FFF8E7',
+    backgroundColor: '#1D2540', // SkillFloor HQ: night, so no white flash before the page
     ...windowFrame(),
     show: false,
     webPreferences: {

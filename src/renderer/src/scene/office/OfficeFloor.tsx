@@ -1486,7 +1486,8 @@ export function OfficeFloor() {
           mapRenderer,
           frames,
           seatTile,
-          seatDirection: facingForSeat(seatTile),
+          // SkillFloor HQ: the Boss sits behind his desk facing the room.
+          seatDirection: agent.isGod ? 'down' : facingForSeat(seatTile),
           spawnTile: agent.isGod ? seatTile : entrance, // captain starts at the reserved chair; others walk in
           glowColor: colors.accent[agent.accent] ?? hexToNumber(member.shirt),
           onClick: (id) => useStore.getState().select(id),

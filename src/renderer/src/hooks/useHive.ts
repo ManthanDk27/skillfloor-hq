@@ -1454,6 +1454,19 @@ export function useHive(config: HarnessConfig | null): void {
     });
   }, [config?.onboardingComplete]);
 
+  // SkillFloor HQ: the orchestrator's card must always be the Boss's. A card saved
+  // while main announced it early (a reload race) said isGod: false and seated him
+  // at a worker desk with the plain agent panel. Repair it wherever it comes from.
+  useEffect(() => {
+    const fix = () => {
+      const st = useStore.getState();
+      const bad = st.agents.find((a) => a.id === GOD_ID && !a.isGod);
+      if (bad) st.updateAgent(GOD_ID, { isGod: true, character: 'michael' });
+    };
+    fix();
+    return useStore.subscribe(fix);
+  }, []);
+
   // 5b) MAIN-initiated roster changes (rt-5 voice spawn/kill). The renderer store is
   //     only mutated by renderer-initiated hires (AddAgentModal); a voice hire/kill
   //     runs in MAIN (spawnAgentCore / teardownPty, owner=null) and would otherwise
@@ -1477,7 +1490,10 @@ export function useHive(config: HarnessConfig | null): void {
       // than breaking the card.
       const castMember = (q?: string) =>
         q ? OFFICE_CAST.find((m) => m.name === q || m.displayName.toLowerCase() === q)?.name : undefined;
-      const character =
+      // SkillFloor HQ: on a reload main can announce the orchestrator before this
+      // window has carded it; it is still the Boss, not a worker.
+      const isGodRec = rec.id === GOD_ID;
+      const character = isGodRec ? 'michael' :
         castMember(rec.character?.trim().toLowerCase()) ??
         castMember((rec.name || rec.id).toLowerCase()) ??
         DEFAULT_CHARACTER;
@@ -1506,7 +1522,7 @@ export function useHive(config: HarnessConfig | null): void {
         // the row reads "CLI default" for a worker running a named model.
         model: rec.model,
         provider: rec.provider as Agent['provider'],
-        isGod: false,
+        isGod: isGodRec,
         recentTextTs: Date.now()
       };
       useStore.getState().addAgent(agent, { keepSelection: true });
