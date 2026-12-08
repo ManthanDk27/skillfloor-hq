@@ -753,6 +753,7 @@
     "ideTitle": "打开 IDE：浏览并编辑所选智能体工作区中的文件，并将未提交的更改作为差异查看。",
     "ide": "IDE",
     "tabs": {
+      "chat": "Boss chat",
       "terminal": "终端",
       "floor": "监控",
       "tasks": "任务",
@@ -945,6 +946,7 @@
       "homePlain": "第 1 步，共 4 步 · 为应用找一个家",
       "orchestrator": "第 2 步，共 4 步 · 你的克隆引擎",
       "orchestratorPlain": "第 2 步，共 4 步 · 你的克隆",
+      "team": "Who should work on your projects?",
       "repos": "第 3 步，共 4 步 · 你的仓库",
       "reposPlain": "第 3 步，共 4 步 · 你的项目",
       "permissions": "第 4 步，共 4 步 · 权限与可靠性",

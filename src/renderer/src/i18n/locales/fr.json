@@ -753,6 +753,7 @@
     "ideTitle": "Ouvrir l'IDE : parcourir et modifier les fichiers de l'espace de travail de l'agent sélectionné, et voir les modifications non commitées sous forme de diff.",
     "ide": "IDE",
     "tabs": {
+      "chat": "Boss chat",
       "terminal": "terminal",
       "floor": "supervision",
       "tasks": "tâches",
@@ -945,6 +946,7 @@
       "homePlain": "ÉTAPE 1 SUR 4 · UN CHEZ-SOI POUR L'APP",
       "orchestrator": "ÉTAPE 2 SUR 4 · LE MOTEUR DE VOTRE CLONE",
       "orchestratorPlain": "ÉTAPE 2 SUR 4 · VOTRE CLONE",
+      "team": "Who should work on your projects?",
       "repos": "ÉTAPE 3 SUR 4 · VOS DÉPÔTS",
       "reposPlain": "ÉTAPE 3 SUR 4 · VOS PROJETS",
       "permissions": "ÉTAPE 4 SUR 4 · AUTORISATIONS ET FIABILITÉ",

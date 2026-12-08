@@ -753,6 +753,7 @@
     "ideTitle": "IDE'yi açın: seçili ajanın çalışma alanındaki dosyalara göz atın ve onları düzenleyin, commit edilmemiş değişiklikleri fark olarak görün.",
     "ide": "IDE",
     "tabs": {
+      "chat": "Boss chat",
       "terminal": "terminal",
       "floor": "izleme",
       "tasks": "görevler",
@@ -945,6 +946,7 @@
       "homePlain": "ADIM 1/4 · UYGULAMANIN ANA KLASÖRÜ",
       "orchestrator": "ADIM 2/4 · KLONUNUZUN MOTORU",
       "orchestratorPlain": "ADIM 2/4 · KLONUNUZ",
+      "team": "Who should work on your projects?",
       "repos": "ADIM 3/4 · DEPOLARINIZ",
       "reposPlain": "ADIM 3/4 · PROJELERİNİZ",
       "permissions": "ADIM 4/4 · İZİNLER VE GÜVENİLİRLİK",

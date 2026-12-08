@@ -6,6 +6,7 @@ import { Icon, type IconName } from './Icon';
 import bossPortraitUrl from '@/assets/people/boss-portrait.png?url';
 import { SpritePortrait } from './SpritePortrait';
 import { OFFICE_CAST } from '@/scene/office/castRoster';
+import { NewProjectForm } from './NewProjectForm';
 import { ProviderLogo } from './ProviderLogo';
 import { modelsForProvider, onboardingEngineChoices, type AgentProvider, type HarnessConfig } from '@/store/config';
 import { providerPreset } from '@shared/agentProvider';
@@ -132,6 +133,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
   const shareStats = false;
   const [teamMode, setTeamMode] = useState<'boss' | 'manual'>('boss');
   const [teamPicks, setTeamPicks] = useState<string[]>(SUGGESTED);
+  const [projectMode, setProjectMode] = useState<'new' | 'existing'>('new');
   const [godProvider, setGodProvider] = useState<AgentProvider>('claude');
   const [godModel, setGodModel] = useState<string | undefined>(
     providerPreset('claude').recommendedOrchestratorModel
@@ -273,6 +275,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
             : step === 'welcome' ? t('onboarding.titles.welcome')
             : step === 'home' ? (plain ? t('onboarding.titles.homePlain') : t('onboarding.titles.home'))
             : step === 'orchestrator' ? (plain ? t('onboarding.titles.orchestratorPlain') : t('onboarding.titles.orchestrator'))
+            : step === 'team' ? t('onboarding.titles.team')
             : step === 'repos' ? (plain ? t('onboarding.titles.reposPlain') : t('onboarding.titles.repos'))
             : step === 'permissions' ? t('onboarding.titles.permissions')
             : t('onboarding.titles.done')
@@ -317,7 +320,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
             <img src={bossPortraitUrl} alt="The Boss" style={{ width: 72, height: 72, objectFit: 'contain', flexShrink: 0 }} />
             <div style={{
               position: 'relative', background: '#eef3f6', color: '#1A1320',
-              borderRadius: 10, padding: '12px 16px', fontFamily: 'var(--cth-font-display)', fontSize: 11, lineHeight: '18px'
+              borderRadius: 10, padding: '12px 16px', fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 16, lineHeight: '22px'
             }}>
               {stepTitle}
             </div>
@@ -696,9 +699,36 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
 
             {step === 'repos' && (
               <>
-                <p style={{ margin: 0, lineHeight: '22px' }}>
-                  {plain ? t('onboarding.repos.descPlain') : t('onboarding.repos.desc')}
-                </p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                  {([
+                    ['new', '+', 'Start a new project', "Nothing to pick. I make the folder and we start building."],
+                    ['existing', '▤', 'Use a folder I already have', "Pick a project that's already on this computer."]
+                  ] as const).map(([mode, ico, title, desc]) => (
+                    <button
+                      key={mode}
+                      aria-pressed={projectMode === mode}
+                      onClick={() => setProjectMode(mode)}
+                      style={{
+                        textAlign: 'left', background: 'var(--cth-cream-200)', color: 'var(--cth-ink-900)',
+                        border: `2px solid ${projectMode === mode ? 'var(--cth-lemon)' : 'var(--cth-cream-300)'}`,
+                        borderRadius: 10, padding: 20, cursor: 'pointer', fontFamily: 'var(--cth-font-ui)',
+                        display: 'flex', flexDirection: 'column', gap: 8
+                      }}
+                    >
+                      <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 16, color: 'var(--cth-lemon)' }}>{ico}</span>
+                      <b style={{ fontSize: 16 }}>{title}</b>
+                      <span style={{ fontSize: 13, color: 'var(--cth-ink-700)', lineHeight: '19px' }}>{desc}</span>
+                    </button>
+                  ))}
+                </div>
+                {projectMode === 'new' && (
+                  <NewProjectForm
+                    createLabel="Create project"
+                    onCreated={(path) => { if (!repos.includes(path)) setRepos([...repos, path]); setProjectMode('existing'); }}
+                  />
+                )}
+                {projectMode === 'existing' && (
+                  <>
                 <div style={{
                   display: 'flex', flexDirection: 'column', gap: 6,
                   maxHeight: 200, overflowY: 'auto'
@@ -738,6 +768,11 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                     <Icon name="plus" /> {plain ? t('onboarding.repos.addProject') : t('onboarding.repos.addRepo')}
                   </span>
                 </PixelButton>
+                  </>
+                )}
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--cth-ink-500)' }}>
+                  No project yet? You can skip this and start one later from the top bar.
+                </p>
               </>
             )}
 

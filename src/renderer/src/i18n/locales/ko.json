@@ -753,6 +753,7 @@
     "ideTitle": "IDE 열기: 선택한 에이전트의 작업 공간에서 파일을 탐색하고 편집하며, 커밋하지 않은 변경 사항을 확인합니다.",
     "ide": "IDE",
     "tabs": {
+      "chat": "Boss chat",
       "terminal": "터미널",
       "floor": "모니터",
       "tasks": "작업",
@@ -945,6 +946,7 @@
       "homePlain": "4단계 중 1단계 · 앱의 홈 폴더",
       "orchestrator": "4단계 중 2단계 · 클론의 엔진",
       "orchestratorPlain": "4단계 중 2단계 · 나의 클론",
+      "team": "Who should work on your projects?",
       "repos": "4단계 중 3단계 · 저장소",
       "reposPlain": "4단계 중 3단계 · 프로젝트",
       "permissions": "4단계 중 4단계 · 권한 및 안정성",

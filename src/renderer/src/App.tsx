@@ -30,8 +30,9 @@ import { useAppTheme, toggleAppTheme } from '@/design/theme';
 import { normalizeSeason, setSeason } from '@/design/season';
 import { GlyphSprite } from '@/components/RoleGlyph';
 import { LimitsChip } from '@/components/limits/LimitsChip';
-import { MessageQueueComposer } from '@/components/MessageQueueComposer';
 import { BuildingScreen } from '@/components/BuildingScreen';
+import { NewProjectForm } from '@/components/NewProjectForm';
+import { showToast } from '@/components/toast';
 import { SettingsModal, type Section as SettingsSection } from '@/components/SettingsModal';
 import { INTEGRATIONS_EVENT } from '@/components/integrations/integrationsNav';
 import { PixelPanel } from '@/components/PixelPanel';
@@ -285,6 +286,7 @@ export function App() {
   // start. Main pushes the ask to the focused window; the modal does the rest.
   const [newFloorOpen, setNewFloorOpen] = useState(false);
   const [buildingOpen, setBuildingOpen] = useState(false);
+  const [newProjectOpen, setNewProjectOpen] = useState(false);
   useEffect(() => window.cth.onFloorPickerOpen(() => setNewFloorOpen(true)), []);
 
   // Shareable hires: a validated manifest arriving via the skillfloorhq://
@@ -455,10 +457,17 @@ export function App() {
         </span>
         {godAgent?.cwd && (
           <span style={{ color: 'var(--cth-ink-500)' }}>
-            Project: {godAgent.cwd.split(/[\/]/).filter(Boolean).pop()}
+            Project: {godAgent.cwd.split(/[\\/]/).filter(Boolean).pop()}
           </span>
         )}
-        <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <button
+          className="cth-titlebar-nodrag"
+          onClick={() => setNewProjectOpen(true)}
+          style={{ ...TOP_TEXT_BUTTON, marginLeft: 'auto' }}
+        >
+          + New project
+        </button>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ color: 'var(--cth-ink-700)' }}>Penny</span>
           <LimitsChip />
         </span>
@@ -531,12 +540,6 @@ export function App() {
             </div>
           )}
         </div>
-        {/* SkillFloor HQ: "Tell the Boss" box under the map. */}
-        {godAgent?.ptyId && (
-          <div className="sfhq-ask" style={{ flexShrink: 0, borderTop: '2px solid var(--cth-cream-300)', background: 'var(--cth-cream-200)' }}>
-            <MessageQueueComposer agent={godAgent} />
-          </div>
-        )}
         </div>
 
         <SidebarSplitter
@@ -643,6 +646,30 @@ export function App() {
       />
 
       {/* 0.5.3, B21: the New Floor picker; the ask comes from the app menu. */}
+      {newProjectOpen && (
+        <div
+          onClick={() => setNewProjectOpen(false)}
+          style={{ position: 'fixed', inset: 0, zIndex: 950, background: 'rgba(10, 13, 28, 0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <div
+            role="dialog"
+            aria-label="Start a new project"
+            onClick={(e) => e.stopPropagation()}
+            style={{ width: 520, maxWidth: '92vw', background: 'var(--cth-cream-100)', border: '2px solid var(--cth-cream-300)', borderRadius: 10, padding: 22, display: 'flex', flexDirection: 'column', gap: 14 }}
+          >
+            <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 11, color: 'var(--cth-lemon)' }}>Start a new project</div>
+            <p style={{ margin: 0, fontSize: 14, color: 'var(--cth-ink-700)' }}>Give it a name. The app makes an empty folder for it and adds it to your projects.</p>
+            <NewProjectForm
+              onCancel={() => setNewProjectOpen(false)}
+              onCreated={(path, next) => {
+                setConfig(next);
+                setNewProjectOpen(false);
+                showToast(`Project ready: ${path}. Tell the Boss what to build in it.`, { wrap: true });
+              }}
+            />
+          </div>
+        </div>
+      )}
       {buildingOpen && (
         <BuildingScreen
           onClose={() => setBuildingOpen(false)}

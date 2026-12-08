@@ -753,6 +753,7 @@
     "ideTitle": "IDE を開きます：選択したエージェントのワークスペースのファイルを閲覧・編集し、未コミットの変更を差分で確認できます。",
     "ide": "IDE",
     "tabs": {
+      "chat": "Boss chat",
       "terminal": "ターミナル",
       "floor": "モニター",
       "tasks": "タスク",
@@ -945,6 +946,7 @@
       "homePlain": "ステップ 1/4 · アプリのホーム",
       "orchestrator": "ステップ 2/4 · クローンのエンジン",
       "orchestratorPlain": "ステップ 2/4 · あなたのクローン",
+      "team": "Who should work on your projects?",
       "repos": "ステップ 3/4 · リポジトリ",
       "reposPlain": "ステップ 3/4 · プロジェクト",
       "permissions": "ステップ 4/4 · 権限と安定稼働",

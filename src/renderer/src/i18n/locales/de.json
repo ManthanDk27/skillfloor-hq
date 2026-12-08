@@ -753,6 +753,7 @@
     "ideTitle": "IDE öffnen: Dateien im Arbeitsbereich des ausgewählten Agenten durchsuchen und bearbeiten und nicht committete Änderungen als Diff sehen.",
     "ide": "IDE",
     "tabs": {
+      "chat": "Boss chat",
       "terminal": "terminal",
       "floor": "monitor",
       "tasks": "aufgaben",
@@ -945,6 +946,7 @@
       "homePlain": "SCHRITT 1 VON 4 · EIN ZUHAUSE FÜR DIE APP",
       "orchestrator": "SCHRITT 2 VON 4 · DIE ENGINE DEINES KLONS",
       "orchestratorPlain": "SCHRITT 2 VON 4 · DEIN KLON",
+      "team": "Who should work on your projects?",
       "repos": "SCHRITT 3 VON 4 · DEINE REPOS",
       "reposPlain": "SCHRITT 3 VON 4 · DEINE PROJEKTE",
       "permissions": "SCHRITT 4 VON 4 · BERECHTIGUNGEN & ZUVERLÄSSIGKEIT",

@@ -5076,6 +5076,48 @@ ipcMain.handle('dialog:chooseFolder', async (evt) => {
   return { ok: true as const, path: res.filePaths[0] };
 });
 
+// ─── IPC: SkillFloor HQ, start a new project from scratch ───────────────────
+// The person types a name; the app makes an empty folder under the parent they
+// see (Documents\SkillFloor Projects by default), optionally runs `git init`,
+// and adds it to the registered projects.
+function defaultProjectsParent(): string {
+  return join(app.getPath('documents'), 'SkillFloor Projects');
+}
+ipcMain.handle('project:defaultParent', () => defaultProjectsParent());
+ipcMain.handle('project:create', async (_evt, req: unknown) => {
+  const r = (req ?? {}) as { name?: unknown; parent?: unknown; git?: unknown };
+  const name = typeof r.name === 'string'
+    ? r.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim().replace(/[. ]+$/, '')
+    : '';
+  if (!name || name === '.' || name === '..' || name.length > 80) {
+    return { ok: false as const, error: 'Give the project a name (letters, numbers, dashes).' };
+  }
+  const parent = typeof r.parent === 'string' && r.parent.trim() ? r.parent.trim() : defaultProjectsParent();
+  if (!isAbsolute(parent)) return { ok: false as const, error: 'That place is not a full folder path.' };
+  const path = join(parent, name);
+  try {
+    if (existsSync(path) && readdirSync(path).length > 0) {
+      return { ok: false as const, error: `There is already a folder called "${name}" with files in it. Pick another name.` };
+    }
+    mkdirSync(path, { recursive: true });
+  } catch (e) {
+    return { ok: false as const, error: `Could not make the folder: ${(e as Error).message}` };
+  }
+  let git = false;
+  if (r.git === true) {
+    git = await new Promise<boolean>((done) => {
+      try {
+        const p = spawn('git', ['init', '-q'], { cwd: path, windowsHide: true });
+        p.on('error', () => done(false));
+        p.on('exit', (code) => done(code === 0));
+      } catch { done(false); }
+    });
+  }
+  const current = readConfig().registeredRepos ?? [];
+  const config = writeConfig({ registeredRepos: current.includes(path) ? current : [...current, path] });
+  return { ok: true as const, path, git, config };
+});
+
 // ─── IPC: Terminal.app at a folder ──────────────────────────────────────────
 ipcMain.handle('terminal:openAtFolder', async (_evt, cwd: unknown) => {
   if (typeof cwd !== 'string' || cwd.length === 0) return { ok: false, error: 'invalid cwd' };

@@ -5,6 +5,7 @@ import { PixelBadge } from './PixelBadge';
 import { PixelButton } from './PixelButton';
 import { SpritePortrait } from './SpritePortrait';
 import { PtyTerminalView } from './PtyTerminalView';
+import { BossChat } from './BossChat';
 import { MessageQueueComposer } from './MessageQueueComposer';
 import { TasksKanban } from './TasksKanban';
 import { AskMeTab } from './AskMeTab';
@@ -39,7 +40,7 @@ import { applyFloorDelivery } from './floorDelivery';
 // Both the AskMe (#human) tab and the Triggers tab live here. Triggers replaced
 // the old Schedules tab: schedules are now one of four trigger types, and the
 // whole surface lives in ./triggers (see src/shared/triggers.ts for the contract).
-type CCTab = 'terminal' | 'floor' | 'tasks' | 'human' | 'triggers' | 'trigger-history'
+type CCTab = 'chat' | 'terminal' | 'floor' | 'tasks' | 'human' | 'triggers' | 'trigger-history'
   | 'memory' | 'graph' | 'activity' | 'skills' | 'workers';
 
 /** A GitHub issue as returned by `window.cth.githubIssues` (labels/assignees flattened). */
@@ -54,6 +55,7 @@ interface GHIssue {
 
 /** Canonical tab order. Not every entry is always shown — see `visibleTabs`. */
 const TABS: { key: CCTab; labelKey: string; icon: Parameters<typeof Icon>[0]['name'] }[] = [
+  { key: 'chat', labelKey: 'commandCenter.tabs.chat', icon: 'bell' },
   { key: 'terminal', labelKey: 'commandCenter.tabs.terminal', icon: 'terminal' },
   { key: 'floor', labelKey: 'commandCenter.tabs.floor', icon: 'mcp' },
   { key: 'tasks', labelKey: 'commandCenter.tabs.tasks', icon: 'check' },
@@ -73,7 +75,7 @@ const TABS: { key: CCTab; labelKey: string; icon: Parameters<typeof Icon>[0]['na
  *  cols/rows and corrupt the display. */
 export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent; fullscreen?: boolean }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<CCTab>('terminal');
+  const [tab, setTab] = useState<CCTab>('chat');
   // The trigger-history ledger has nothing to say until an outside party can
   // reach us, so its tab appears only once an org key or a webhook exists. This
   // is the first config-gated tab in the panel: TABS stays the canonical order
@@ -87,7 +89,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
   }, [showHistory, tab]);
   // SkillFloor HQ: docked, the panel shows only Terminal, Tasks, Team and Needs you.
   // Focus mode still shows every tab.
-  const DOCKED: CCTab[] = ['terminal', 'tasks', 'workers', 'human'];
+  const DOCKED: CCTab[] = ['chat', 'terminal', 'tasks', 'workers', 'human'];
   const visibleTabs = TABS
     .filter((t) => t.key !== 'trigger-history' || showHistory)
     .filter((t) => fullscreen || DOCKED.includes(t.key))
@@ -258,7 +260,9 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
               background: 'transparent', border: 0, cursor: 'pointer',
               padding: '11px 10px 8px',
               borderBottom: tab === tabDef.key ? '3px solid var(--cth-lemon)' : '3px solid transparent',
-              color: tab === tabDef.key ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)',
+              // SkillFloor HQ: Boss chat is the highlighted tab.
+              ...(tabDef.key === 'chat' && tab === 'chat' ? { background: 'var(--cth-lemon)' } : {}),
+              color: tabDef.key === 'chat' && tab === 'chat' ? 'var(--cth-on-accent)' : tab === tabDef.key ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)',
               fontFamily: 'var(--cth-font-ui)', fontWeight: 600, fontSize: 13
             }}
           >
@@ -269,6 +273,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
 
       {/* Body */}
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        {tab === 'chat' && <BossChat agent={agent} />}
         {tab === 'terminal' && (
           isFullscreenedHere ? (
             <Centered>{t('commandCenter.terminalFullscreen')}</Centered>
@@ -293,7 +298,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
                 />
               </div>
               {/* Docked, the Boss box sits under the map instead. */}
-              {fullscreen && <MessageQueueComposer agent={agent} />}
+              <MessageQueueComposer agent={agent} />
             </>
           ) : (
             <Centered>{t('commandCenter.noTerminal', { name: agent.name })}</Centered>

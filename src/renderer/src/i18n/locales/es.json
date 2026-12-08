@@ -753,6 +753,7 @@
     "ideTitle": "Abrir el IDE: explora y edita archivos en el espacio de trabajo del agente seleccionado y ve los cambios sin commit como diff.",
     "ide": "IDE",
     "tabs": {
+      "chat": "Boss chat",
       "terminal": "terminal",
       "floor": "monitor",
       "tasks": "tareas",
@@ -945,6 +946,7 @@
       "homePlain": "PASO 1 DE 4 · UNA CASA PARA LA APP",
       "orchestrator": "PASO 2 DE 4 · EL MOTOR DE TU CLON",
       "orchestratorPlain": "PASO 2 DE 4 · TU CLON",
+      "team": "Who should work on your projects?",
       "repos": "PASO 3 DE 4 · TUS REPOS",
       "reposPlain": "PASO 3 DE 4 · TUS PROYECTOS",
       "permissions": "PASO 4 DE 4 · PERMISOS Y FIABILIDAD",

@@ -753,6 +753,7 @@
     "ideTitle": "Apri l'IDE: sfoglia e modifica i file nello spazio di lavoro dell'agente selezionato e vedi le modifiche non committate come diff.",
     "ide": "IDE",
     "tabs": {
+      "chat": "Boss chat",
       "terminal": "terminale",
       "floor": "monitoraggio",
       "tasks": "attività",
@@ -945,6 +946,7 @@
       "homePlain": "PASSO 1 DI 4 · UNA CASA PER L'APP",
       "orchestrator": "PASSO 2 DI 4 · IL MOTORE DEL TUO CLONE",
       "orchestratorPlain": "PASSO 2 DI 4 · IL TUO CLONE",
+      "team": "Who should work on your projects?",
       "repos": "PASSO 3 DI 4 · I TUOI REPO",
       "reposPlain": "PASSO 3 DI 4 · I TUOI PROGETTI",
       "permissions": "PASSO 4 DI 4 · PERMESSI E AFFIDABILITÀ",

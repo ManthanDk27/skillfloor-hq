@@ -69,7 +69,7 @@ export function BuildingScreen({ onClose, onAddFloor, onOpenOtherOffice }: Build
       </div>
       <aside style={{
         background: 'rgba(16, 21, 42, .65)', borderLeft: '2px solid var(--cth-cream-300)',
-        padding: 22, display: 'flex', flexDirection: 'column', gap: 10, overflow: 'auto'
+        padding: '56px 22px 22px', display: 'flex', flexDirection: 'column', gap: 10, overflow: 'auto'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <h2 style={{ margin: 0, fontFamily: 'var(--cth-font-display)', fontSize: 12, color: 'var(--cth-lemon)' }}>Floors</h2>

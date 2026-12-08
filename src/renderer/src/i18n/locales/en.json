@@ -753,6 +753,7 @@
     "ideTitle": "Open the IDE: browse and edit files in the selected agent's workspace, and see uncommitted changes as a diff.",
     "ide": "IDE",
     "tabs": {
+      "chat": "Boss chat",
       "terminal": "Terminal",
       "floor": "Monitor",
       "tasks": "Tasks",
@@ -939,16 +940,17 @@
     "homeHoldsWorkspace": "{{path}} already holds a workspace. Go on to open it as it is, or choose another folder.",
     "homeIsFile": "{{path}} is a file, not a folder. Choose another folder.",
     "titles": {
-      "persona": "WELCOME TO SKILLFLOOR HQ",
-      "welcome": "MEET YOUR OFFICE",
-      "home": "STEP 1 OF 4 · HARNESS HOME",
-      "homePlain": "STEP 1 OF 4 · A HOME FOR THE APP",
-      "orchestrator": "STEP 2 OF 4 · YOUR BOSS'S ENGINE",
-      "orchestratorPlain": "STEP 2 OF 4 · YOUR BOSS",
-      "repos": "STEP 3 OF 4 · YOUR REPOS",
-      "reposPlain": "STEP 3 OF 4 · YOUR PROJECTS",
-      "permissions": "STEP 4 OF 4 · PERMISSIONS & RELIABILITY",
-      "done": "ALL SET"
+      "persona": "Welcome to SkillFloor HQ. Tell me a little about you.",
+      "welcome": "Meet your office.",
+      "home": "Where should the office keep its own files?",
+      "homePlain": "Where should the office keep its own files?",
+      "orchestrator": "Which engine should I run on?",
+      "orchestratorPlain": "Which AI should I use?",
+      "team": "Who should work on your projects?",
+      "repos": "What are we working on?",
+      "reposPlain": "What are we working on?",
+      "permissions": "Last thing: alerts and permissions.",
+      "done": "All set."
     },
     "persona": {
       "headline": "YOUR AI OFFICE, LIVE",

@@ -865,6 +865,12 @@ const api = {
   // ─── Dialog ──────────────────────────────────────────────────────────────
   chooseFolder: (): Promise<{ ok: true; path: string } | { ok: false; error: string }> =>
     ipcRenderer.invoke('dialog:chooseFolder'),
+  /** SkillFloor HQ: where new projects go unless the person changes it. */
+  projectDefaultParent: (): Promise<string> => ipcRenderer.invoke('project:defaultParent'),
+  /** SkillFloor HQ: make an empty project folder (optionally `git init`) and register it. */
+  createProject: (req: { name: string; parent?: string; git: boolean }): Promise<
+    { ok: true; path: string; git: boolean; config: HarnessConfig } | { ok: false; error: string }
+  > => ipcRenderer.invoke('project:create', req),
 
   // ─── Terminal.app ────────────────────────────────────────────────────────
   openTerminalAt: (cwd: string): Promise<{ ok: boolean; error?: string }> =>
