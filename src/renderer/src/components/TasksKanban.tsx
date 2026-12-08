@@ -202,7 +202,11 @@ export function TasksKanban() {
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const refresh = useCallback(async () => {
-    try { setTasks(parseTasks(await window.cth.hiveTasks())); } catch { /* keep last good */ }
+    try {
+      // Dev only: the same test list the ledger store uses.
+      const fake = import.meta.env.DEV ? (globalThis as Record<string, unknown>).__cthFakeTasks : undefined;
+      setTasks(parseTasks(fake ?? await window.cth.hiveTasks()));
+    } catch { /* keep last good */ }
   }, []);
 
   // Dismiss a card off the board (human-initiated). The kanban is otherwise the

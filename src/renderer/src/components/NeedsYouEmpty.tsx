@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { agoText, useFloorActivity } from '@/store/floorActivity';
+import { useStore } from '@/store/store';
 
 /**
  * SkillFloor HQ: the Needs you tab when nothing is waiting on the person: a
@@ -35,11 +36,39 @@ function Robot({ px = 5 }: { px?: number }) {
 
 export function NeedsYouEmpty() {
   const events = useFloorActivity();
+  const agents = useStore((s) => s.agents);
+  const select = useStore((s) => s.select);
+  // A worker can be stuck without a question card (it asks in its terminal):
+  // then this screen names them instead of saying nothing needs you.
+  const stuck = agents.filter((a) => a.status === 'blocked');
   // Re-render each 30 s so "2m ago" stays true.
   const [, tick] = useState(0);
   useEffect(() => { const iv = setInterval(() => tick((n) => n + 1), 30000); return () => clearInterval(iv); }, []);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontFamily: 'var(--cth-font-ui)' }}>
+      {stuck.length > 0 ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {stuck.map((a) => (
+            <div key={a.id} style={{
+              display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', background: '#FFFFFF',
+              borderRadius: 'var(--cth-radius)', boxShadow: 'inset 0 0 0 2px var(--cth-status-blocked)'
+            }}>
+              <span style={{ fontSize: 24 }}>🙋</span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: 'block', fontWeight: 700, fontSize: 15, color: 'var(--cth-ink-900)' }}>{a.name} needs you</span>
+                <span style={{ display: 'block', fontSize: 12, color: 'var(--cth-ink-500)' }}>
+                  {a.action || 'waiting for your answer in their terminal'}
+                </span>
+              </span>
+              <button onClick={() => select(a.id)} style={{
+                border: 'none', cursor: 'pointer', borderRadius: 'var(--cth-radius-sm)', padding: '7px 12px',
+                background: 'var(--cth-primary)', color: 'var(--cth-primary-text)', fontWeight: 700, fontSize: 12,
+                fontFamily: 'var(--cth-font-ui)', flexShrink: 0
+              }}>Go to {a.name}</button>
+            </div>
+          ))}
+        </div>
+      ) : (
       <div style={{ textAlign: 'center', padding: '18px 12px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
         <div style={{ position: 'relative', padding: '0 28px' }}>
           <span style={{ position: 'absolute', left: 0, top: 4, fontSize: 16 }}>✨</span>
@@ -51,6 +80,7 @@ export function NeedsYouEmpty() {
           When a worker gets stuck and needs your answer, it shows up here.
         </div>
       </div>
+      )}
       <div style={{ background: '#FFFFFF', borderRadius: 'var(--cth-radius)', boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)', padding: '12px 14px' }}>
         <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--cth-ink-900)', marginBottom: 6 }}>Recent activity</div>
         {events.length === 0 && (

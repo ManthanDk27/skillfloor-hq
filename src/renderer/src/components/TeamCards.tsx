@@ -40,7 +40,8 @@ export function TeamCards() {
         const done = mine.filter((x) => x.status === 'done').length;
         const left = mine.length - done;
         const doing = mine.find((x) => x.status === 'doing');
-        const now = a.status !== 'idle' && a.action ? actionWords(a.action, t) : (doing?.title ?? (a.isGod ? 'running the office' : '—'));
+        // The Boss counts the whole team's tasks but is never "on" one himself.
+        const now = a.status !== 'idle' && a.action ? actionWords(a.action, t) : a.isGod ? 'running the office' : (doing?.title ?? '—');
         const statusWord = t(labelKeyByStatus[a.status as StatusKind] ?? 'status.idle');
         const tokens = fmtTokens(a.contextTokens);
         const pct = mine.length ? Math.round((done / mine.length) * 100) : 0;

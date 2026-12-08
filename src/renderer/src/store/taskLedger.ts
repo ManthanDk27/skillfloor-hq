@@ -49,6 +49,9 @@ export function refreshTaskLedger(): Promise<void> {
   if (!api?.hiveTasks) return Promise.resolve();
   inflight = (async () => {
     try {
+      // Dev only: a test list set from the debug console stands in for the file.
+      const fake = import.meta.env.DEV ? (globalThis as Record<string, unknown>).__cthFakeTasks : undefined;
+      if (fake) { take(fake); return; }
       // The same file is the same ledger: keep the array so subscribers do
       // not render for a tick that changed nothing.
       const since = typeof api.hiveTasksSince === 'function'

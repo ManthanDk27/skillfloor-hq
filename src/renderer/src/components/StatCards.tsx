@@ -16,17 +16,17 @@ function fmt(n: number): string {
 function Stat({ icon, label, value, sub }: { icon: string; label: string; value: string; sub: string }) {
   return (
     <div style={{
-      height: CARD_H, minWidth: 190, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px',
+      height: CARD_H, minWidth: 150, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px',
       background: '#FFFFFF', borderRadius: 'var(--cth-radius)', boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)',
       fontFamily: 'var(--cth-font-ui)', boxSizing: 'border-box'
     }}>
       <span style={{
-        width: 46, height: 46, borderRadius: 23, background: '#E8F0E8', flexShrink: 0,
-        display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22
+        width: 38, height: 38, borderRadius: 19, background: '#E8F0E8', flexShrink: 0,
+        display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18
       }}>{icon}</span>
       <span style={{ display: 'flex', flexDirection: 'column', gap: 1, whiteSpace: 'nowrap' }}>
         <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--cth-ink-500)' }}>{label}</span>
-        <span style={{ fontSize: 17, fontWeight: 800, color: 'var(--cth-ink-900)' }}>{value}</span>
+        <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--cth-ink-900)' }}>{value}</span>
         <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>{sub}</span>
       </span>
     </div>
@@ -44,7 +44,12 @@ export function StatCards() {
   const stuck = agents.filter((a) => a.status === 'blocked');
   const ok = stuck.length === 0;
   return (
-    <>
+    // Pinned to the strip's right edge: the worker cards scroll under it.
+    <div style={{
+      position: 'sticky', right: 0, marginLeft: 'auto', flexShrink: 0, zIndex: 1,
+      display: 'flex', alignItems: 'center', gap: 10, alignSelf: 'stretch',
+      paddingLeft: 12, background: 'var(--cth-paper-200)'
+    }}>
       {/* With nothing to count yet, each card says what will fill it rather than a 0. */}
       <Stat icon="👥" label="Workers"
         value={workers.length ? `${active} of ${workers.length} working` : 'No workers yet'}
@@ -56,7 +61,7 @@ export function StatCards() {
         value={tokens ? `${fmt(tokens)} tokens` : 'Nothing spent'}
         sub={tokens ? 'in use right now' : 'she counts every token'} />
       <div style={{
-        height: CARD_H, minWidth: 220, flexShrink: 0, padding: '0 18px', boxSizing: 'border-box',
+        height: CARD_H, minWidth: 180, flexShrink: 0, padding: '0 14px', boxSizing: 'border-box',
         display: 'flex', alignItems: 'center', gap: 14, borderRadius: 'var(--cth-radius)',
         background: ok ? '#244834' : '#7A3A2E', fontFamily: 'var(--cth-font-ui)'
       }}>
@@ -71,6 +76,6 @@ export function StatCards() {
           {[18, 28, 40].map((h) => <span key={h} style={{ width: 10, height: h, borderRadius: 3, background: ok ? '#78AA8C' : '#C9877B' }} />)}
         </span>
       </div>
-    </>
+    </div>
   );
 }
