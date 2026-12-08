@@ -1,4 +1,4 @@
-import { AnimatedSprite, Container, Graphics, Texture, type Ticker } from 'pixi.js';
+import { AnimatedSprite, Container, Graphics, Sprite, Texture, type Ticker } from 'pixi.js';
 
 export type Direction = 'down' | 'up' | 'right' | 'left';
 export type AnimState = 'walk' | 'type' | 'read' | 'idle';
@@ -127,6 +127,24 @@ export class CharacterSprite {
     this.sprite.scale.x = direction === 'left' ? -1 : 1;
     this.sprite.animationSpeed = anim === 'walk' ? 0.15 : anim === 'idle' ? 0.08 : 0.06;
     this.sprite.play();
+  }
+
+  private pose: Sprite | null = null;
+
+  /** Show a still pose in place of the walk frame (head lined up), or null
+   *  to go back to the walk/idle frames. */
+  showPose(p: { texture: Texture; scale: number; x: number; y: number } | null): void {
+    if (!p) {
+      if (this.pose) this.pose.visible = false;
+      this.sprite.visible = true;
+      return;
+    }
+    if (!this.pose) { this.pose = new Sprite(); this.container.addChild(this.pose); }
+    this.pose.texture = p.texture;
+    this.pose.scale.set(p.scale);
+    this.pose.position.set(p.x, p.y);
+    this.pose.visible = true;
+    this.sprite.visible = false;
   }
 
   setPosition(x: number, y: number): void {

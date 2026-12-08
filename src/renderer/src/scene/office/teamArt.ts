@@ -6,6 +6,7 @@ import meta from '@/assets/people/meta.json';
 // tools/extract-sprites.py into a 4x4 grid (rows: down, up, left, right; four
 // walk frames each). Characters without a sheet keep the procedural look.
 
+import habitData from '@/assets/people/habits/habits.json';
 import bossUrl from '@/assets/people/boss.png?url';
 import reviewerUrl from '@/assets/people/reviewer.png?url';
 import pennyUrl from '@/assets/people/penny.png?url';
@@ -115,4 +116,36 @@ export async function paintTeamPortrait(ctx: CanvasRenderingContext2D, name: str
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, cw, ch, (W - dw) / 2, H - dh, dw, dh);
   return true;
+}
+
+// ── Phase 4: habit poses (Boss, Reviewer, Penny) ──────────────────────────
+const habitUrls = import.meta.glob('@/assets/people/habits/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+/** A pose ready for CharacterSprite.showPose: texture plus where to put it in
+ *  the sprite's local space so its head lines up with the walk frame's head. */
+export interface HabitPose { texture: Texture; scale: number; x: number; y: number }
+
+const poseCache = new Map<string, Promise<HabitPose | null>>();
+
+/** Load a habit pose, e.g. ('michael', 'point'). Null if there is none. */
+export function getHabitPose(name: string, habit: string): Promise<HabitPose | null> {
+  const id = `${name}/${habit}`;
+  let p = poseCache.get(id);
+  if (!p) {
+    p = (async () => {
+      const sheet = SHEETS[name as BuiltinCharacterName];
+      const who = sheet && (habitData as Record<string, { wx: number; wt: number; habits: { name: string; rel: number; hx: number; ht: number }[] }>)[sheet.key];
+      const h = who?.habits.find((x) => x.name === habit);
+      const url = Object.entries(habitUrls).find(([k]) => k.endsWith(`/${sheet?.key}-${habit}.png`))?.[1];
+      if (!sheet || !who || !h || !url) return null;
+      const { cw, ch } = meta[sheet.key];
+      const img = await loadImage(url);
+      const texture = new Texture({ source: new ImageSource({ resource: img, scaleMode: 'linear' }) });
+      const u = FLOOR_HEIGHT / ch;               // local units per walk-sheet px
+      const scale = h.rel * u;                   // habit px → local units
+      return { texture, scale, x: (who.wx - cw / 2) * u - h.hx * scale, y: (who.wt - ch) * u - h.ht * scale };
+    })();
+    poseCache.set(id, p);
+  }
+  return p;
 }

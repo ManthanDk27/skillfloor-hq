@@ -35,6 +35,10 @@ const SPEED = 48; // pixels/sec (tileSize=16)
 /** Sit-down / stand-up ease, and the small lift in the middle of it. */
 const SLIDE_SECONDS = 0.35;
 const SLIDE_LIFT = 1.5;
+/** Typing shoulder bounce height (map px). */
+const TYPE_BOB = 0.7;
+/** Needs-you hop height (map px). */
+const NEED_HOP = 2;
 /** Longest a walker waits for the person ahead before stepping past. */
 const BLOCK_WAIT_MAX = 2.5;
 /** How close (map px) the person ahead may be before a walker waits. */
@@ -173,6 +177,8 @@ export class Character {
   private workGlow: Graphics;
   private workGlowElapsed = 0;
   private glowOn = false;
+  /** Clock for the typing shoulder bounce. */
+  private typeT = 0;
 
   private overlay: Graphics;
   private statusGlyph: StatusGlyph = 'none';
@@ -184,6 +190,7 @@ export class Character {
   private fx: Graphics;
   private fxDirty = false;            // fx drew last frame → needs a clear when idle
   private cheerT = -1;                // -1 = not cheering
+  private afterCheer: (() => void) | null = null;
   private confetti: Array<{ x: number; y: number; vx: number; vy: number; c: number }> = [];
   private carryingCup = false;
   /** The cup parked on this agent's desk (world-positioned, lives in the char
@@ -327,7 +334,8 @@ export class Character {
    *  stay seated unless blocked. */
   sitAtDesk(working: boolean): void {
     this.idleLoop = false;
-    this.visitThen = null;     // an explicit desk command ends the idle loop
+    this.visitThen = null;
+    this.afterCheer = null;     // an explicit desk command ends the idle loop
     this.walkToDeskAndSit(working);
   }
 
@@ -377,6 +385,7 @@ export class Character {
   /** Walk to a point (map px) and stand there; then call `then` if given. */
   walkToPointAndThen(spot: { x: number; y: number }, then?: () => void): void {
     this.idleLoop = false;
+    this.afterCheer = null;
     this.pendingWork = null;
     this.pendingSit = false;
     this.wandering = false;
@@ -490,6 +499,7 @@ export class Character {
   walkToTile(tile: { x: number; y: number }): void {
     this.idleLoop = false;
     this.visitThen = null;
+    this.afterCheer = null;
     this.pendingWork = null;
     this.pendingSit = false;
     this.sitting = false;
@@ -567,6 +577,12 @@ export class Character {
   /** Celebrate finished work: a couple of happy hops under a confetti burst.
    *  Movement (wander / idle loop) is held for the duration so the jump reads
    *  on the spot; whatever the avatar was told to do resumes right after. */
+  /** Cheer on the spot, then run `then` once the hops have landed. */
+  cheerThen(then: () => void): void {
+    this.cheer();
+    if (this.cheerT >= 0) this.afterCheer = then; else then();
+  }
+
   cheer(): void {
     if (this.sitting) return; // seated cheer would fight the sit offset/crop
     // Stop in place so the hops read on the spot; roaming resumes right after.
@@ -762,6 +778,17 @@ export class Character {
       this.visitWait -= dt;
       if (this.visitWait <= 0) { const cb = this.visitThen; this.visitThen = null; cb(); }
     }
+    else if (this.seatPose && this.homePoint && this.isSittingAtDesk()) {
+      // Typing: a small shoulder bounce while a task is on; still otherwise.
+      this.typeT = this.glowOn ? this.typeT + dt : 0;
+      const bob = this.glowOn ? Math.max(0, Math.sin(this.typeT * 11)) * TYPE_BOB : 0;
+      this.sprite.setPosition(this.seatPose.x, this.seatPose.y - bob);
+    }
+    else if (this.statusGlyph === 'blocked' && !this.sitting && this.state !== 'walk') {
+      // Needs you: a small hop on the spot by the entrance.
+      this.typeT += dt;
+      this.sprite.setPosition(this.px, this.py - Math.abs(Math.sin(this.typeT * 5)) * NEED_HOP);
+    }
     if (this.slide && this.state === 'walk') { /* finish standing up first */ }
     else if (this.state === 'walk') this.updateWalk(dt);
     else if (this.wandering && !heldByFx) this.updateWander(dt);
@@ -769,6 +796,7 @@ export class Character {
 
     this.sprite.container.zIndex = this.seatPose && (this.isSittingAtDesk() || this.slide) ? this.seatPose.z : this.py;
     { const a = this.bubbleAnchor(); this.thoughtBubble.setPosition(a.x, a.y); }
+    this.thoughtBubble.setSuppressed(this.isVisiting());
     // Follow the avatar by hand — the price of sorting above every sprite
     // rather than riding one. zIndex keeps tags y-sorted among THEMSELVES, so
     // the nearer agent's name wins the overlap instead of the two interleaving.
@@ -809,6 +837,21 @@ export class Character {
   }
 
   /** True while parked in the seated pose at the HOME desk (not a café seat). */
+  /** Standing at a visit spot (Boss / Reviewer), waiting out the visit. */
+  isVisiting(): boolean {
+    return this.visitThen !== null;
+  }
+
+  /** Show a habit pose in place of the walk frame (null: back to normal). */
+  showPose(p: Parameters<CharacterSprite['showPose']>[0]): void {
+    this.sprite.showPose(p);
+  }
+
+  /** Seated at the home desk with a task on (typing). */
+  isWorkingAtDesk(): boolean {
+    return this.glowOn && this.isSittingAtDesk();
+  }
+
   isSittingAtDesk(): boolean {
     return this.sitting && this.atHome();
   }
@@ -880,6 +923,7 @@ export class Character {
       if (t >= 1.6) {
         this.cheerT = -1;
         this.sprite.setPosition(this.px, this.py); // land the final hop
+        const then = this.afterCheer; this.afterCheer = null; then?.();
       } else {
         const decay = 1 - t / 1.6;
         const hop = Math.abs(Math.sin(t * Math.PI * 2.2)) * 5 * decay;

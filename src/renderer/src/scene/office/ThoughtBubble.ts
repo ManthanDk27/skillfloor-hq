@@ -162,6 +162,12 @@ export class ThoughtBubble {
     this.boundsY = y;
   }
 
+  /** Hide the cloud for now without losing its text (e.g. while the worker
+   *  stands at the Boss's desk, so it doesn't cover him). */
+  setSuppressed(on: boolean): void {
+    this.inner.visible = !on;
+  }
+
   setPosition(px: number, py: number): void {
     const comp = this.compensation();
     const w = this.bgW * RENDER_SCALE * comp;

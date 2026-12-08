@@ -9,6 +9,8 @@ import { TiledMapRenderer } from './TiledMapRenderer';
 import { Camera } from './Camera';
 import { Character, paintCup } from './Character';
 import { DeskScreen } from './DeskScreen';
+import { WorkScreen } from './officeAnims';
+import { getHabitPose } from './teamArt';
 import { setOfficeRoutes, routePoint } from './officeRoutes';
 import { addOfficeFront, addOfficeDoors, seatPoseAt } from './officeFront';
 import { MessageEnvelope, type MessageAct } from './MessageEnvelope';
@@ -81,7 +83,7 @@ interface Runtime {
   prevPrompt?: string;
   brk?: CafeBreak;
   /** This desk's monitor overlay — lit while its agent is seated. */
-  screen?: DeskScreen;
+  screen?: DeskScreen | WorkScreen;
   /** Walking a fresh coffee from the break room home to the desk. */
   cupCarryHome?: boolean;
   err?: ErrandRun;
@@ -459,6 +461,28 @@ export function OfficeFloor() {
       };
       const hallSpots: Pt[] = [0, 1, 2, 3].map((i) => routePoint(`hall${i}`));
       const VISIT_SECONDS = 2.2;
+      // Phase 4: staff poses. The Boss points while someone stands at his desk;
+      // the Reviewer reads, stamps and approves; Penny counts coins after work.
+      const PENNY_SECONDS = 3;
+      let pennyT = 0, revT = 0;
+      const wantPose = new Map<Character, string | null>();
+      const setPose = (c: Character | undefined, who: string, habit: string | null) => {
+        if (!c || wantPose.get(c) === habit) return;
+        wantPose.set(c, habit);
+        if (!habit) { c.showPose(null); return; }
+        void getHabitPose(who, habit).then((p) => { if (p && wantPose.get(c) === habit) c.showPose(p); });
+      };
+      const updateStaffPoses = (dt: number) => {
+        const visiting = (name: SpotName) => spots[name].holders.some((id) => !!id && runtimes.get(id)?.character.isVisiting());
+        const godId = useStore.getState().agents.find((a) => a.isGod)?.id;
+        setPose(godId ? runtimes.get(godId)?.character : undefined, 'michael', visiting('boss') ? 'point' : null);
+        revT = visiting('reviewer') ? revT + dt : 0;
+        setPose(staffByName.get('angela'), 'angela',
+          revT <= 0 ? null : revT < 0.8 ? 'read' : revT < 1.5 ? 'stamp' : revT < 2.2 ? 'stamp-done' : 'approve');
+        pennyT = Math.max(0, pennyT - dt);
+        const pt = PENNY_SECONDS - pennyT;
+        setPose(staffByName.get('toby'), 'toby', pennyT <= 0 ? null : pt < 0.9 ? 'count' : pt < 1.8 ? 'coins' : 'glad');
+      };
       const trips = new Map<string, { spot: SpotName; then: (c: Character) => void }>();
       const lineUp = (name: SpotName) => {
         const sp = spots[name];
@@ -467,7 +491,7 @@ export function OfficeFloor() {
       const startVisit = (id: string, name: SpotName, place: number) => {
         const rt = runtimes.get(id); const trip = trips.get(id);
         if (!rt || !trip) { spots[name].holders[place] = null; return; }
-        rt.character.visit(spots[name].places[place], 'up', VISIT_SECONDS, () => {
+        rt.character.visit(spots[name].places[place], 'up', name === 'reviewer' ? 3 : VISIT_SECONDS, () => {
           trips.delete(id);
           freeSpot(id);
           trip.then(rt.character);
@@ -1139,7 +1163,7 @@ export function OfficeFloor() {
           }
           // The monitor lights up whenever its owner is in the chair.
           if (rt.screen) {
-            rt.screen.setOn(rt.character.isSittingAtDesk());
+            rt.screen.setOn(rt.screen instanceof WorkScreen ? rt.character.isWorkingAtDesk() : rt.character.isSittingAtDesk());
             rt.screen.update(dt);
           }
         }
@@ -1578,7 +1602,11 @@ export function OfficeFloor() {
         // beside the monitor, exactly where the tileset's baked-in mug used
         // to sit before we cleared it (desks start clean now; cups only exist
         // where an agent actually carried one).
-        if (mapRenderer.gidAt('furniture-above', seatTile.x, seatTile.y - 2) === theme.monitor.offTopLeftGid) {
+        if (homePoint && pose) {
+          // Preview 3 workstation: its monitor types while the worker is busy.
+          rt.screen = new WorkScreen(pose, mapW);
+          charLayer.addChild(rt.screen.container);
+        } else if (mapRenderer.gidAt('furniture-above', seatTile.x, seatTile.y - 2) === theme.monitor.offTopLeftGid) {
           const top = { x: seatTile.x, y: seatTile.y - 2 };
           rt.screen = new DeskScreen(mapRenderer, top, theme.monitor);
           charLayer.addChild(rt.screen.container);
@@ -1593,6 +1621,8 @@ export function OfficeFloor() {
       // office members, not terminals: no CLI runs for them, so they cost nothing
       // and sit at their own desks whether or not a task is on.
       const staff: Character[] = [];
+      const staffByName = new Map<string, Character>();
+      if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__cthStaff = staffByName; // dev test hook
       for (const [name, label, spot] of [['angela', 'Reviewer', 'desk-reviewer'], ['toby', 'Penny', 'desk-penny']] as const) {
         const tile = mapRenderer.getSpawnPoint(spot);
         const member = theme.cast.byName[name];
@@ -1616,6 +1646,7 @@ export function OfficeFloor() {
           c.show(charLayer);
           c.sitAtDesk(false);
           staff.push(c);
+          staffByName.set(name, c);
         }).catch(() => { /* a missing sheet just leaves the desk empty */ });
       }
 
@@ -1723,9 +1754,10 @@ export function OfficeFloor() {
           if (trip && !(trip.spot === 'boss' && (agent.status === 'working' || agent.status === 'thinking')) && !(trip.spot === 'reviewer' && idleLike)) cancelTrip(agent.id);
         }
         const cheerUp = (ch: Character) => {
-          ch.sitAtDesk(false);
-          ch.cheer();
+          // Hop for joy at the Reviewer's desk, then walk back and sit.
+          ch.cheerThen(() => ch.sitAtDesk(false));
           ch.hideThought(); // the old cheer lines have no translations
+          pennyT = PENNY_SECONDS; // tokens were spent: Penny counts her coins
         };
         if (idleLike && finishedWork) {
           c.setStatusGlyph(agent.status === 'success' ? 'success' : 'none');
@@ -2015,6 +2047,7 @@ export function OfficeFloor() {
         // Phase 3: no café, coffee or errand trips; workers stay at their desks.
         void updateCafeteria; void updateCoffeeRuns; void updateErrands;
         updateDoors(dt, everyoneFeet());
+        updateStaffPoses(dt);
         updateBossAura(dt);
         updateDeskLife(dt);
         updateBoardMoves(dt);
