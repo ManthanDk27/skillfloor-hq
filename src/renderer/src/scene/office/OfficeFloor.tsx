@@ -1821,7 +1821,8 @@ export function OfficeFloor() {
         switch (agent.status) {
           case 'working':
           case 'thinking':
-            c.setStatusGlyph('none');
+            // Thinking hard: a "?" beside the head.
+            c.setStatusGlyph(agent.status === 'thinking' ? 'thinking' : 'none');
             if (isBusy && !wasBusy && !force) requestVisit(agent.id, 'boss', (ch) => ch.sitAtDesk(true));
             if (trips.get(agent.id)?.spot !== 'boss') c.sitAtDesk(true);
             c.showThought(activity(agent), agent.carrying);

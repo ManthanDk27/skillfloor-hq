@@ -13,7 +13,7 @@ import { colors } from '@/design/tokens';
 // cover our status model.
 
 export type CharacterAnimation = 'idle' | 'walk' | 'type' | 'read';
-export type StatusGlyph = 'none' | 'blocked' | 'success' | 'compacting' | 'looping';
+export type StatusGlyph = 'none' | 'blocked' | 'success' | 'compacting' | 'looping' | 'thinking';
 
 function lerp(a: number, b: number, t: number): number {
   const tt = Math.min(Math.max(t, 0), 1);
@@ -1011,7 +1011,18 @@ export class Character {
     const g = this.overlay;
     g.clear();
     const yTop = -34; // just above the 32px sprite
-    if (this.statusGlyph === 'blocked') {
+    if (this.statusGlyph === 'thinking') {
+      // A "?" beside the head (right of it, clear of the task bubble), bobbing.
+      const bob = Math.round(Math.sin(this.glyphElapsed * 3) * 1);
+      const Q = ['.##.', '#..#', '...#', '..#.', '....', '..#.'];
+      const px = 2, ox = 7, oy = -38 + bob; // 2× pixels, dark outline first
+      Q.forEach((row, y) => [...row].forEach((c, x) => {
+        if (c === '#') g.rect(ox + x * px - 1, oy + y * px - 1, px + 2, px + 2).fill(0x1b2233);
+      }));
+      Q.forEach((row, y) => [...row].forEach((c, x) => {
+        if (c === '#') g.rect(ox + x * px, oy + y * px, px, px).fill(0xffe066);
+      }));
+    } else if (this.statusGlyph === 'blocked') {
       // pulsing "!" — blink ~2.5Hz
       if (Math.floor(this.glyphElapsed / 0.4) % 2 === 0) {
         g.rect(-1, yTop, 2, 5).fill(0xff6b6b);
