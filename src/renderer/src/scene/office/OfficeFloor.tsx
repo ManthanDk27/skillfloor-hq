@@ -1511,6 +1511,33 @@ export function OfficeFloor() {
         applyState(agent, rt, true);
       };
 
+      // SkillFloor HQ: the Reviewer and Penny are always in the office. They are
+      // office members, not terminals: no CLI runs for them, so they cost nothing
+      // and sit at their own desks whether or not a task is on.
+      const staff: Character[] = [];
+      for (const [name, label, spot] of [['angela', 'Reviewer', 'desk-reviewer'], ['toby', 'Penny', 'desk-penny']] as const) {
+        const tile = mapRenderer.getSpawnPoint(spot);
+        const member = theme.cast.byName[name];
+        if (!tile || !member) continue;
+        void theme.cast.getFrames(name).then((frames) => {
+          if (mountIdRef.current !== mountId) return;
+          const c = new Character({
+            agentId: `staff-${name}`,
+            displayName: label,
+            mapRenderer,
+            frames,
+            seatTile: tile,
+            spawnTile: tile,
+            seatDirection: 'down',
+            glowColor: hexToNumber(member.shirt),
+            bubbleArea: theme.art,
+          });
+          c.show(charLayer);
+          c.sitAtDesk(false);
+          staff.push(c);
+        }).catch(() => { /* a missing sheet just leaves the desk empty */ });
+      }
+
       const removeCharacter = (id: string) => {
         const rt = runtimes.get(id);
         if (!rt) return;
@@ -1874,6 +1901,7 @@ export function OfficeFloor() {
           rt.character.setBubbleZoom(zoom);
           rt.character.update(dt);
         }
+        for (const c of staff) { c.setBubbleZoom(zoom); c.update(dt); }
         updateCafeteria(dt);
         updateCoffeeRuns(dt);
         updateErrands(dt);

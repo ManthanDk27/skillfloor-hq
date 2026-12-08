@@ -95,7 +95,7 @@ for r, cy in enumerate(CHAIR):
 
 # ── spawn points ──────────────────────────────────────────────────────────────
 points = [
-    ("desk-ceo", 6, 4),            # the Boss's chair
+    ("desk-ceo", 5, 4),            # the Boss's red armchair
     ("desk-reviewer", 4, 11),      # the Reviewer's chair
     ("desk-penny", 24, 4),         # Penny's corner (alcove)
     ("boss-visit", 6, 8),          # where a called worker stands, in front of the Boss's desk

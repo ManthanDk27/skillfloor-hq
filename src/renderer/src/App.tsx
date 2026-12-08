@@ -152,10 +152,12 @@ export function App() {
   useDirectionSync();
   // Let terminals that are ALREADY open follow a language switch too.
   useArabicTerminalSync();
-  const agent = useStore(selectedAgent);
+  const selected = useStore(selectedAgent);
   const agents = useStore(s => s.agents);
   const agentCount = agents.length;
   const godAgent = agents.find((a) => a.isGod);
+  // SkillFloor HQ: with nobody picked, the side panel is the Boss's.
+  const agent = selected ?? godAgent;
   const bootingGodName = useResolvedGodName();
   const addAgentOpen = useStore(s => s.addAgentOpen);
   const setAddAgentOpen = useStore(s => s.setAddAgentOpen);

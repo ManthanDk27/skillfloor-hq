@@ -5078,10 +5078,13 @@ ipcMain.handle('dialog:chooseFolder', async (evt) => {
 
 // ─── IPC: SkillFloor HQ, start a new project from scratch ───────────────────
 // The person types a name; the app makes an empty folder under the parent they
-// see (Documents\SkillFloor Projects by default), optionally runs `git init`,
+// see (<office folder>\projects by default), optionally runs `git init`,
 // and adds it to the registered projects.
 function defaultProjectsParent(): string {
-  return join(app.getPath('documents'), 'SkillFloor Projects');
+  // The same folder the Boss makes new projects in (hive.ts PROJECT FOLDERS), so
+  // a project started from the button and one the Boss starts sit side by side.
+  const home = readConfig().harnessHome;
+  return home ? join(home, 'projects') : join(app.getPath('documents'), 'SkillFloor Projects');
 }
 ipcMain.handle('project:defaultParent', () => defaultProjectsParent());
 ipcMain.handle('project:create', async (_evt, req: unknown) => {
