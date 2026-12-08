@@ -72,6 +72,7 @@ block(27, 0, 27, 8)            # break-room wall
 free(27, 6, 27, 7)             # the break-room door (preview 3)
 block(22, 1, 22, 2)            # plants
 block(26, 1, 26, 2)
+block(23, 5, 26, 7)            # Penny's desk (see officeFront.ts); col 22 stays a lane to her chair
 
 # ── break room (top right) ────────────────────────────────────────────────────
 block(28, 1, 33, 3)            # counter, coffee machine, fridge, water cooler
@@ -98,7 +99,7 @@ for r, cy in enumerate(CHAIR):
 points = [
     ("desk-ceo", 5, 4),            # the Boss's red armchair
     ("desk-reviewer", 4, 11),      # the Reviewer's chair
-    ("desk-penny", 24, 4),         # Penny's corner (alcove)
+    ("desk-penny", 24, 4),         # Penny's chair, behind her desk, facing the room
     ("boss-visit", 6, 8),          # where a called worker stands, in front of the Boss's desk
     ("reviewer-visit", 4, 15),     # where a worker stands to hand work to the Reviewer
     ("warroom-seat", 16, 6),       # kickoff meeting stand-in

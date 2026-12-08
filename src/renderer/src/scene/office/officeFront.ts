@@ -23,7 +23,39 @@ const PIECES: Array<[string, number, number, number]> = [
     [`chair-${c}-${r}.png`, x - 29, y - 3, y + 61])),
   ['boss-desk.png', 175, 238, 356],
   ['rev-desk.png', 82, 577, 701],
+  // Penny faces the room, at her own desk and chair (the user's art, cut by
+  // tools/make-office-front.py), in the corner by the meeting-room windows.
+  ['penny-chair-new.png', 1103, 121, 0],
+  ['penny-desk-back.png', 1056, 160, 346],
 ];
+
+/** Seated poses in art px (preview 3): feet x/y and draw depth. At a
+ *  workstation the body sits 12 px higher than preview 3's spot, so the
+ *  shoulders fill the chair back with no gap beside them. */
+const DESK_FEET = 58 - 12;
+const SEATS: Array<{ x: number; y: number; z: number }> = [
+  ...CHAIR.flatMap((cy) => COLS.map((cx) => ({ x: cx, y: cy + DESK_FEET, z: cy }))),
+  { x: 269, y: 264, z: 200 },                                              // the Boss, red armchair
+  { x: 180, y: 604 - 8, z: 520 },                                          // the Reviewer, hands on the desk
+  { x: 1163, y: 224, z: 148 },                                             // Penny, like the Reviewer
+];
+
+/** The seated pose (map px) for a seat tile: the nearest preview 3 seat within
+ *  two tiles (the map's seat tiles are where people walk to, not exact). */
+export function seatPoseAt(
+  tile: { x: number; y: number },
+  mapWidthPx: number,
+  tileSize: number,
+): { x: number; y: number; z: number } | undefined {
+  const k = mapWidthPx / ART_W;
+  const cx = (tile.x + 0.5) * tileSize, cy = (tile.y + 0.5) * tileSize;
+  let best: (typeof SEATS)[number] | undefined, bestD = 2 * tileSize;
+  for (const s of SEATS) {
+    const d = Math.hypot(s.x * k - cx, s.y * k - cy);
+    if (d < bestD) { bestD = d; best = s; }
+  }
+  return best && { x: best.x * k, y: best.y * k, z: best.z * k };
+}
 
 /** Room signs: [text, x0, y0, x1, y1] (preview 3 plates.json, plus its entrance mat). */
 const SIGNS: Array<[string, number, number, number, number, number?]> = [

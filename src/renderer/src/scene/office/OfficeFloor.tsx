@@ -9,7 +9,7 @@ import { TiledMapRenderer } from './TiledMapRenderer';
 import { Camera } from './Camera';
 import { Character, paintCup } from './Character';
 import { DeskScreen } from './DeskScreen';
-import { addOfficeFront } from './officeFront';
+import { addOfficeFront, seatPoseAt } from './officeFront';
 import { MessageEnvelope, type MessageAct } from './MessageEnvelope';
 import { hexToNumber, DEFAULT_CHARACTER, castMemberFor } from './cast';
 import { subscribeAvatars } from './avatarRegistry';
@@ -1496,6 +1496,8 @@ export function OfficeFloor() {
           onClick: (id) => useStore.getState().select(id),
           bubbleArea: theme.art,
           nameTagMode: agent.isGod ? 'never' : 'atDesk',
+          glow: !agent.isGod,
+          seatPose: seatPoseAt(seatTile, mapRenderer.width * mapRenderer.tileSize, mapRenderer.tileSize),
         });
         character.show(charLayer);
         const rt: Runtime = { character, seatIndex, waitTile, charName };
@@ -1536,6 +1538,8 @@ export function OfficeFloor() {
             glowColor: hexToNumber(member.shirt),
             bubbleArea: theme.art,
             nameTagMode: 'never',
+            glow: false,
+            seatPose: seatPoseAt(tile, mapRenderer.width * mapRenderer.tileSize, mapRenderer.tileSize),
           });
           c.show(charLayer);
           c.sitAtDesk(false);

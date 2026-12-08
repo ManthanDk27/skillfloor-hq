@@ -97,11 +97,19 @@ interface CharacterOptions {
   /** 'atDesk' (default): the name shows above the desk only while seated there,
    *  never while walking. 'never': no name at all (the Boss, Reviewer, Penny). */
   nameTagMode?: 'atDesk' | 'never';
+  /** Exact seated pose at the HOME desk, in map px (preview 3's numbers): where
+   *  the feet go and the depth to draw at, so the desk/chair front piece covers
+   *  the lower body. Without it the generic slide-and-crop is used. */
+  seatPose?: { x: number; y: number; z: number };
+  /** False: never show the pulsing work glow (the Boss, Reviewer, Penny). */
+  glow?: boolean;
 }
 
 export class Character {
   readonly agentId: string;
   private readonly nameTagMode: 'atDesk' | 'never';
+  private readonly seatPose?: { x: number; y: number; z: number };
+  private readonly glowAllowed: boolean;
   readonly sprite: CharacterSprite;
 
   private state: CharacterAnimation = 'idle';
@@ -169,6 +177,8 @@ export class Character {
   constructor(options: CharacterOptions) {
     this.agentId = options.agentId;
     this.nameTagMode = options.nameTagMode ?? 'atDesk';
+    this.seatPose = options.seatPose;
+    this.glowAllowed = options.glow !== false;
     this.mapRenderer = options.mapRenderer;
     this.sprite = new CharacterSprite(options.frames);
     this.deskTile = options.seatTile;
@@ -300,6 +310,10 @@ export class Character {
   /** Snap into the seated pose at the current (desk) tile. */
   private applySit(): void {
     this.applySitPose(this.seatDirection);
+    if (this.seatPose) {
+      this.sprite.setPosition(this.seatPose.x, this.seatPose.y);
+      this.sprite.setSeatedCrop(0);
+    }
   }
 
   /** Snap into a seated pose facing `dir` at the current tile. Shared by the
@@ -662,7 +676,7 @@ export class Character {
     else if (this.wandering && !heldByFx) this.updateWander(dt);
     if (this.idleLoop && !heldByFx) this.updateIdleLoop(dt);
 
-    this.sprite.container.zIndex = this.py;
+    this.sprite.container.zIndex = this.seatPose && this.isSittingAtDesk() ? this.seatPose.z : this.py;
     this.thoughtBubble.setPosition(this.px, this.py);
     // Follow the avatar by hand — the price of sorting above every sprite
     // rather than riding one. zIndex keeps tags y-sorted among THEMSELVES, so
@@ -678,7 +692,7 @@ export class Character {
     this.workGlow.x = this.px;
     this.workGlow.y = this.py - ts / 2;
     this.workGlow.zIndex = this.py - 1;
-    if (this.glowOn) {
+    if (this.glowOn && this.glowAllowed) {
       this.workGlowElapsed += dt;
       const phase = (Math.sin((this.workGlowElapsed * Math.PI) / 0.6) + 1) / 2;
       this.workGlow.alpha = (0.18 + 0.27 * phase) * this.sprite.container.alpha;

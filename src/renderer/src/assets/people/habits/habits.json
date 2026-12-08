@@ -1,0 +1,278 @@
+{
+ "boss": {
+  "wx": 50,
+  "wt": 6,
+  "habits": [
+   {
+    "name": "think",
+    "rel": 1.0941,
+    "hx": 40,
+    "ht": 0
+   },
+   {
+    "name": "scratch",
+    "rel": 1.0941,
+    "hx": 51,
+    "ht": 0
+   },
+   {
+    "name": "stressed",
+    "rel": 1.0941,
+    "hx": 50,
+    "ht": 0
+   },
+   {
+    "name": "stretch",
+    "rel": 1.0941,
+    "hx": 60,
+    "ht": 0
+   },
+   {
+    "name": "cheer",
+    "rel": 1.0941,
+    "hx": 63,
+    "ht": 0
+   },
+   {
+    "name": "coffee",
+    "rel": 1.0941,
+    "hx": 43,
+    "ht": 0
+   },
+   {
+    "name": "coffee-smile",
+    "rel": 1.0941,
+    "hx": 44,
+    "ht": 0
+   },
+   {
+    "name": "sleepy",
+    "rel": 1.0941,
+    "hx": 43,
+    "ht": 0
+   },
+   {
+    "name": "sad",
+    "rel": 1.0941,
+    "hx": 44,
+    "ht": 0
+   },
+   {
+    "name": "point",
+    "rel": 1.0941,
+    "hx": 42,
+    "ht": 0
+   },
+   {
+    "name": "point-angry",
+    "rel": 1.0941,
+    "hx": 44,
+    "ht": 0
+   },
+   {
+    "name": "watch",
+    "rel": 1.0941,
+    "hx": 44,
+    "ht": 0
+   },
+   {
+    "name": "watch-tap",
+    "rel": 1.0941,
+    "hx": 44,
+    "ht": 0
+   }
+  ]
+ },
+ "reviewer": {
+  "wx": 54,
+  "wt": 1,
+  "habits": [
+   {
+    "name": "scratch",
+    "rel": 1.2429,
+    "hx": 50,
+    "ht": 0
+   },
+   {
+    "name": "stressed",
+    "rel": 1.2429,
+    "hx": 50,
+    "ht": 0
+   },
+   {
+    "name": "stretch",
+    "rel": 1.2429,
+    "hx": 60,
+    "ht": 0
+   },
+   {
+    "name": "cheer",
+    "rel": 1.2429,
+    "hx": 62,
+    "ht": 0
+   },
+   {
+    "name": "coffee",
+    "rel": 1.2429,
+    "hx": 45,
+    "ht": 0
+   },
+   {
+    "name": "coffee-smile",
+    "rel": 1.2429,
+    "hx": 46,
+    "ht": 0
+   },
+   {
+    "name": "sleepy",
+    "rel": 1.2429,
+    "hx": 44,
+    "ht": 0
+   },
+   {
+    "name": "sad",
+    "rel": 1.2429,
+    "hx": 44,
+    "ht": 0
+   },
+   {
+    "name": "stamp",
+    "rel": 1.2429,
+    "hx": 84,
+    "ht": 0
+   },
+   {
+    "name": "stamp-done",
+    "rel": 1.2429,
+    "hx": 85,
+    "ht": 0
+   },
+   {
+    "name": "approve",
+    "rel": 1.2429,
+    "hx": 84,
+    "ht": 0
+   },
+   {
+    "name": "read",
+    "rel": 1.2429,
+    "hx": 74,
+    "ht": 0
+   },
+   {
+    "name": "read-aha",
+    "rel": 1.2429,
+    "hx": 74,
+    "ht": 0
+   },
+   {
+    "name": "read-happy",
+    "rel": 1.2429,
+    "hx": 74,
+    "ht": 0
+   }
+  ]
+ },
+ "penny": {
+  "wx": 54,
+  "wt": 1,
+  "habits": [
+   {
+    "name": "confused",
+    "rel": 0.8224,
+    "hx": 72,
+    "ht": 0
+   },
+   {
+    "name": "scratch",
+    "rel": 0.8224,
+    "hx": 70,
+    "ht": 0
+   },
+   {
+    "name": "think",
+    "rel": 0.8224,
+    "hx": 82,
+    "ht": 0
+   },
+   {
+    "name": "sleepy",
+    "rel": 0.8224,
+    "hx": 66,
+    "ht": 0
+   },
+   {
+    "name": "stretch",
+    "rel": 0.8224,
+    "hx": 66,
+    "ht": 0
+   },
+   {
+    "name": "stretch-out",
+    "rel": 0.8224,
+    "hx": 82,
+    "ht": 0
+   },
+   {
+    "name": "coffee",
+    "rel": 0.8224,
+    "hx": 62,
+    "ht": 0
+   },
+   {
+    "name": "sip",
+    "rel": 0.8224,
+    "hx": 62,
+    "ht": 0
+   },
+   {
+    "name": "coffee-heart",
+    "rel": 0.8224,
+    "hx": 60,
+    "ht": 0
+   },
+   {
+    "name": "happy",
+    "rel": 0.8224,
+    "hx": 56,
+    "ht": 0
+   },
+   {
+    "name": "glad",
+    "rel": 0.8224,
+    "hx": 56,
+    "ht": 0
+   },
+   {
+    "name": "dizzy",
+    "rel": 0.8224,
+    "hx": 72,
+    "ht": 0
+   },
+   {
+    "name": "sad",
+    "rel": 0.8224,
+    "hx": 66,
+    "ht": 0
+   },
+   {
+    "name": "coins",
+    "rel": 0.8544,
+    "hx": 72,
+    "ht": 0
+   },
+   {
+    "name": "count",
+    "rel": 0.8544,
+    "hx": 68,
+    "ht": 0
+   },
+   {
+    "name": "piggy",
+    "rel": 0.8544,
+    "hx": 64,
+    "ht": 0
+   }
+  ]
+ }
+}
