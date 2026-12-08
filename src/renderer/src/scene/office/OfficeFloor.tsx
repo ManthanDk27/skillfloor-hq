@@ -90,6 +90,12 @@ interface Runtime {
   run?: CoffeeRun;
   /** When the current busy stretch (working/thinking/compacting) began. */
   busySince?: number;
+  /** After the Reviewer: off for coffee or gone home until the next task. */
+  afterReview?: boolean;
+  /** Break-room chair this worker sits on (index), if any. */
+  cafeSeat?: number;
+  /** Walked out of the entrance and vanished. */
+  away?: boolean;
 }
 
 /** Only a busy stretch at least this long earns a cheer on finishing. Short
@@ -456,8 +462,8 @@ export function OfficeFloor() {
       type SpotName = 'boss' | 'reviewer';
       type Pt = { x: number; y: number };
       const spots: Record<SpotName, { places: Pt[]; holders: (string | null)[]; queue: Pt[]; waiting: string[]; clearMs: number }> = {
-        boss: { places: ['bossL', 'bossM', 'bossR'].map(routePoint), holders: [null, null, null], queue: [0, 1, 2].map((i) => routePoint(`qBoss${i}`)), waiting: [], clearMs: 1500 },
-        reviewer: { places: [routePoint('rev')], holders: [null], queue: [0, 1, 2].map((i) => routePoint(`qRev${i}`)), waiting: [], clearMs: 4000 },
+        boss: { places: ['bossL', 'bossM', 'bossR'].map(routePoint), holders: [null, null, null], queue: [0, 1].map((i) => routePoint(`qBoss${i}`)), waiting: [], clearMs: 1500 },
+        reviewer: { places: ['revL', 'revM', 'revR'].map(routePoint), holders: [null, null, null], queue: [0, 1].map((i) => routePoint(`qRev${i}`)), waiting: [], clearMs: 1500 },
       };
       const hallSpots: Pt[] = [0, 1, 2, 3].map((i) => routePoint(`hall${i}`));
       const VISIT_SECONDS = 2.2;
@@ -486,7 +492,38 @@ export function OfficeFloor() {
       const trips = new Map<string, { spot: SpotName; then: (c: Character) => void }>();
       const lineUp = (name: SpotName) => {
         const sp = spots[name];
-        sp.waiting.forEach((w, i) => runtimes.get(w)?.character.walkToPointAndThen(sp.queue[Math.min(i, sp.queue.length - 1)]));
+        // Two places outside the door; anyone further back waits at their desk.
+        sp.waiting.forEach((w, i) => { if (i < sp.queue.length) runtimes.get(w)?.character.walkToPointAndThen(sp.queue[i]); });
+      };
+      // After the Reviewer: coffee in the break room (if a chair is free) or
+      // walk out of the entrance and vanish until the next task.
+      const breakChairs: (string | null)[] = [null, null];
+      const afterReview = (id: string) => {
+        const rt = runtimes.get(id);
+        if (!rt) return;
+        rt.afterReview = true;
+        const c = rt.character;
+        const seat = breakChairs.indexOf(null);
+        if (seat >= 0 && Math.random() < 0.5) {
+          breakChairs[seat] = id;
+          rt.cafeSeat = seat;
+          c.visit(routePoint('coffee'), 'up', 1.5, () => {
+            if (rt.cafeSeat !== seat) return;
+            c.walkToPointAndThen(routePoint(`cafe${seat}`), () => { if (rt.cafeSeat === seat) c.sitInPlace('down'); });
+          });
+        } else {
+          c.walkToPointAndThen(routePoint('door'), () => {
+            if (!rt.afterReview) return;
+            rt.away = true;
+            c.hideThought();
+            c.setBaseAlpha(0);
+          });
+        }
+      };
+      const backToWork = (rt: Runtime) => {
+        if (rt.cafeSeat != null) { breakChairs[rt.cafeSeat] = null; rt.cafeSeat = undefined; }
+        rt.afterReview = false;
+        if (rt.away) { rt.away = false; rt.character.setBaseAlpha(1); }
       };
       const startVisit = (id: string, name: SpotName, place: number) => {
         const rt = runtimes.get(id); const trip = trips.get(id);
@@ -1668,6 +1705,7 @@ export function OfficeFloor() {
         }
         if (rt.seatIndex != null) seatClaims.delete(rt.seatIndex);
         cancelTrip(id);
+        if (rt.cafeSeat != null) breakChairs[rt.cafeSeat] = null;
         rt.screen?.destroy();
         rt.character.hide(0);
         // give the fade-out a moment, then destroy
@@ -1702,6 +1740,15 @@ export function OfficeFloor() {
 
         const c = rt.character;
         c.setBaseAlpha(agent.status === 'ghost' ? 0.5 : 1);
+        // Off for coffee / gone home: idle refreshes leave them be; anything
+        // else (a new task, needs you) brings them back to work.
+        if (rt.afterReview && !agent.isGod) {
+          if (agent.status === 'idle' || agent.status === 'success') {
+            if (rt.away) c.setBaseAlpha(0);
+            return;
+          }
+          backToWork(rt);
+        }
 
         // The orchestrator keeps the reserved chair in every status.
         if (agent.isGod) {
@@ -1754,8 +1801,9 @@ export function OfficeFloor() {
           if (trip && !(trip.spot === 'boss' && (agent.status === 'working' || agent.status === 'thinking')) && !(trip.spot === 'reviewer' && idleLike)) cancelTrip(agent.id);
         }
         const cheerUp = (ch: Character) => {
-          // Hop for joy at the Reviewer's desk, then walk back and sit.
-          ch.cheerThen(() => ch.sitAtDesk(false));
+          // Hop for joy at the Reviewer's desk, then coffee or home time.
+          const id = agent.id;
+          ch.cheerThen(() => afterReview(id));
           ch.hideThought(); // the old cheer lines have no translations
           pennyT = PENNY_SECONDS; // tokens were spent: Penny counts her coins
         };

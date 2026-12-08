@@ -12,8 +12,10 @@ const GAPS = COLS.map((x) => x - 97);   // the floor strip left of each desk col
 const STAND = CHAIR.map((y) => y + 45); // standing beside a chair
 const TOP = 402;                        // top aisle, under the meeting room glass
 const BOTTOM = 822;                     // strip above the bottom wall
-const Q_BOSS = [455, 505, 555];         // queue lines (y), at x = Q_X
-const Q_REV = [650, 705, 760];
+// Queue places (y) at x = Q_X, one body height (~90 px) apart so nobody
+// overlaps: two outside the Boss's door, two outside the Reviewer's.
+const Q_BOSS = [455, 545];
+const Q_REV = [665, 760];
 const Q_X = 415;
 
 const art: Record<string, Pt> = {};
@@ -45,8 +47,23 @@ GAPS.forEach((gx, c) => {
   STAND.forEach((y, r) => { node(`s${c}${r}`, COLS[c] - 50, y); link(`g${c}_${y}`, `s${c}${r}`); });
 });
 // The Reviewer's corridor and the spot in front of her desk.
-node('revHall', 420, 600); node('revDoor', 345, 612); node('revIn', 305, 640); node('revTurn', 305, 738); node('rev', 190, 738);
-link('g0_600', 'revHall', 'revDoor', 'revIn', 'revTurn', 'rev');
+// Three places in front of her desk, like the Boss's, stepped into from a
+// lane just below them.
+node('revHall', 420, 600); node('revDoor', 345, 612); node('revIn', 305, 640); node('revLane', 305, 785);
+link('g0_600', 'revHall', 'revDoor', 'revIn', 'revLane');
+[['revR', 260], ['revM', 195], ['revL', 130]].forEach(([n, x]) => {
+  node(n as string, x as number, 738);
+  node(`${n}Lane`, x as number, 785);
+  link(`${n}Lane`, n as string);
+});
+link('revLane', 'revRLane', 'revMLane', 'revLLane');
+// Break room: past Penny, through the door in its left wall, to the coffee
+// machine and the two chairs that face the room.
+node('eastAisle', 1180, 402); node('breakDoor', 1265, 360); node('breakIn', 1345, 362);
+node('coffee', 1392, 256);
+node('cafe0', 1424, 300); node('cafe1', 1534, 300); node('cafeTop', 1480, 250);
+link(`g3_${TOP}`, 'eastAisle', 'breakDoor', 'breakIn', 'coffee', 'cafe0');
+link('coffee', 'cafeTop', 'cafe1');
 // Entrance hall: the door, the strip above the wall, and waiting spots.
 node('door', 805, 900); node('doorIn', 805, BOTTOM);
 link('door', 'doorIn', `g1_${BOTTOM}`); link('doorIn', `g2_${BOTTOM}`);
@@ -106,5 +123,23 @@ export function routePoints(from: Pt, to: Pt): Pt[] | null {
   const out = chain.map((n) => pts[n]);
   if (out.length && dist(out[0], from) < 1) out.shift();
   if (!out.length || dist(out[out.length - 1], to) >= 1) out.push(to);
-  return out;
+  return keepRight(from, out);
+}
+
+/** Walk on the right-hand side of each path (map px), so two people going
+ *  opposite ways pass side by side instead of into each other. The last
+ *  point (where they stop) stays exact. */
+const KEEP_RIGHT = 4;
+function keepRight(from: Pt, path: Pt[]): Pt[] {
+  const all = [from, ...path];
+  const normal = (a: Pt, b: Pt) => {
+    const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
+    return { x: -dy / l, y: dx / l }; // right of travel, screen y down
+  };
+  return path.map((p, i) => {
+    if (i === path.length - 1) return p;
+    const n1 = normal(all[i], p), n2 = normal(p, all[i + 2]);
+    const nx = n1.x + n2.x, ny = n1.y + n2.y, l = Math.hypot(nx, ny) || 1;
+    return { x: p.x + (nx / l) * KEEP_RIGHT, y: p.y + (ny / l) * KEEP_RIGHT };
+  });
 }

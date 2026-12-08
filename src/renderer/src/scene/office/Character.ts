@@ -307,7 +307,7 @@ export class Character {
     this.pathPx = !!routed;
     if (path && path.length > 0) {
       // Rising from the chair: ease back to the standing spot before walking.
-      if (this.sitting && this.seatPose) this.startSlide(this.seatPose.x, this.seatPose.y, this.px, this.py);
+      if (this.sitting && this.seatPose && this.atHome()) this.startSlide(this.seatPose.x, this.seatPose.y, this.px, this.py);
       this.sitting = false; // stand up before walking (clears the sit offset)
       this.sprite.setSeatedCrop(0); // show legs again while standing/walking
       this.path = path;
@@ -1079,7 +1079,7 @@ export class Character {
     const hx = next.x - this.px, hy = next.y - this.py, hl = Math.hypot(hx, hy) || 1;
     // Someone standing still just ahead, or walking the same way just ahead.
     const blocked = [...Character.all].some((o) => {
-      if (o === this || o.sitting || !o.isVisible) return false;
+      if (o === this || o.sitting || !o.isVisible || o.targetAlpha < 0.05) return false; // vanished people block nobody
       const ox = o.px - this.px, oy = o.py - this.py, d = Math.hypot(ox, oy);
       if (d > BLOCK_RADIUS || d < 0.01) return false;
       if ((ox * hx + oy * hy) / (d * hl) < 0.7) return false; // not in front of us
