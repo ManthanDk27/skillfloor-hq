@@ -52,10 +52,10 @@ export function PixelButton({
     switch (variant) {
       case 'primary':
         return {
-          fill:    disabled ? 'var(--cth-cream-300)' : (hover ? 'var(--cth-ink-700)' : 'var(--cth-ink-900)'),
-          text:    disabled ? disabledText : 'var(--cth-cream-50)',
-          border:  'var(--cth-ink-900)',
-          shadow:  'var(--cth-ink-900)'
+          fill:    disabled ? 'var(--cth-cream-300)' : (hover ? 'var(--cth-primary-hover)' : 'var(--cth-primary)'),
+          text:    disabled ? disabledText : 'var(--cth-primary-text)',
+          border:  disabled ? 'var(--cth-ink-300)' : 'var(--cth-primary)',
+          shadow:  'transparent'
         };
       case 'secondary':
         return {
@@ -124,9 +124,9 @@ export function PixelButton({
         color: palette.text,
         border: 'none',
         // v0.3.4: 1px hairline + 1px lift — the 2px chrome read as heavy boxes
-        boxShadow: pressed && !disabled
-          ? `inset 0 0 0 1px ${palette.border}`
-          : `inset 0 0 0 1px ${palette.border}, 0 1px 0 ${palette.shadow}`,
+        // SkillFloor HQ: rounded, with a clear 2px border.
+        borderRadius: 'var(--cth-radius-sm)',
+        boxShadow: `inset 0 0 0 2px ${palette.border}`,
         transform: pressed && !disabled ? 'translateY(1px)' : 'none',
         fontFamily: 'var(--cth-font-ui)',
         fontSize: size === 'lg' ? 'var(--cth-text-body-md)' : 'var(--cth-text-body-sm)',

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PixelPanel } from './PixelPanel';
 import { PixelBadge } from './PixelBadge';
 import { PixelButton } from './PixelButton';
 import { SpritePortrait } from './SpritePortrait';
+import { TeamCards } from './TeamCards';
 import { PtyTerminalView } from './PtyTerminalView';
 import { BossChat } from './BossChat';
 import { MessageQueueComposer } from './MessageQueueComposer';
@@ -51,6 +52,19 @@ interface GHIssue {
   url: string;
   labels: string[];
   assignees: string[];
+}
+
+/** SkillFloor HQ: the coloured box a tab's content sits in. */
+const TAB_BOX: Partial<Record<string, string>> = {
+  terminal: '#121416',
+  tasks: '#DBECF6',
+  workers: '#E8E2F6',
+  human: '#FAE2DE'
+};
+function tabBox(tab: string): CSSProperties {
+  const fill = TAB_BOX[tab];
+  if (!fill) return {};
+  return { background: fill, margin: 8, border: 'var(--cth-edge)', borderRadius: 'var(--cth-radius)', overflow: 'hidden' };
 }
 
 /** Canonical tab order. Not every entry is always shown — see `visibleTabs`. */
@@ -155,12 +169,12 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 8,
-        padding: '6px 8px', background: 'var(--cth-cream-100)',
-        borderBottom: '1px solid var(--cth-ink-700)', flexShrink: 0
+        padding: '10px 12px', background: 'var(--cth-cream-50)',
+        flexShrink: 0
       }}>
         <div style={{
-          width: 32, height: 32, background: `var(--cth-${agent.accent}-light)`,
-          boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
+          width: 40, height: 40, background: 'var(--cth-cream-200)',
+          border: 'var(--cth-edge)', borderRadius: 'var(--cth-radius-sm)', boxSizing: 'border-box',
           display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden', flexShrink: 0
         }}>
           <SpritePortrait character={agent.character} scale={1} />
@@ -171,9 +185,9 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
             wide buttons — everything here is single-line by construction. */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{
-            fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '14px', color: 'var(--cth-ink-900)',
+            fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 16, lineHeight: '20px', color: 'var(--cth-ink-900)',
             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
-          }}>{t('commandCenter.title')}</div>
+          }}>{agent.name}</div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 1, minWidth: 0 }}>
             <PixelBadge status={agent.status} />
             <span style={{
@@ -247,7 +261,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
           stops applying the moment there is only ever one row. */}
       <div className="cth-tabbar" style={{
         display: 'flex', overflowX: 'auto', flexShrink: 0,
-        background: 'var(--cth-cream-200)', borderBottom: '2px solid var(--cth-cream-300)'
+        background: 'var(--cth-cream-50)', borderBottom: '1px solid var(--cth-ink-100)', padding: '0 8px', gap: 4
       }}>
         {visibleTabs.map((tabDef) => (
           <button
@@ -256,14 +270,13 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
             aria-selected={tab === tabDef.key}
             onClick={() => setTab(tabDef.key)}
             style={{
-              flex: '1 0 auto', whiteSpace: 'nowrap',
+              whiteSpace: 'nowrap',
               background: 'transparent', border: 0, cursor: 'pointer',
-              padding: '11px 10px 8px',
+              flex: '0 0 auto', padding: '10px 8px 7px',
+              // SkillFloor HQ: plain text tabs, a gold underline on the open one.
               borderBottom: tab === tabDef.key ? '3px solid var(--cth-lemon)' : '3px solid transparent',
-              // SkillFloor HQ: Boss chat is the highlighted tab.
-              ...(tabDef.key === 'chat' && tab === 'chat' ? { background: 'var(--cth-lemon)' } : {}),
-              color: tabDef.key === 'chat' && tab === 'chat' ? 'var(--cth-on-accent)' : tab === tabDef.key ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)',
-              fontFamily: 'var(--cth-font-ui)', fontWeight: 600, fontSize: 13
+              color: tab === tabDef.key ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)',
+              fontFamily: 'var(--cth-font-ui)', fontWeight: tab === tabDef.key ? 700 : 500, fontSize: 13
             }}
           >
             {t(tabDef.labelKey)}
@@ -271,8 +284,9 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
         ))}
       </div>
 
-      {/* Body */}
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      {/* Body. SkillFloor HQ: Terminal, Tasks, Team and Needs you each sit in
+          their own coloured box; Boss chat stays on the panel's green. */}
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', ...tabBox(tab) }}>
         {tab === 'chat' && <BossChat agent={agent} />}
         {tab === 'terminal' && (
           isFullscreenedHere ? (
@@ -320,7 +334,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
         )}
         {tab === 'activity' && <ActivityTab />}
         {tab === 'skills' && <SkillsTab agentCwd={agent.cwd} />}
-        {tab === 'workers' && <WorkersTab />}
+        {tab === 'workers' && (fullscreen ? <><TeamCards /><WorkersTab /></> : <TeamCards />)}
       </div>
     </PixelPanel>
   );

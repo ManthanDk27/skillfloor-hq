@@ -13,6 +13,8 @@ export interface AgentNameEditorProps {
   /** False hides the ✎ beside the name (the 236px card has a right click
    *  Rename and the double click; the pencil cost the orchestrator its name). */
   pencil?: boolean;
+  /** SkillFloor HQ: the plain bold UI face instead of the pixel display face. */
+  plain?: boolean;
 }
 
 /** Inline display-name editor shared by the floor card and agent detail header. */
@@ -22,8 +24,10 @@ export function AgentNameEditor({
   uppercase = false,
   fontSize = 'var(--cth-text-display-sm)',
   editRequest,
-  pencil = true
+  pencil = true,
+  plain = false
 }: AgentNameEditorProps) {
+  const face = plain ? { fontFamily: 'var(--cth-font-ui)', fontWeight: 700 } : { fontFamily: 'var(--cth-font-display)' };
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
   const [error, setError] = useState<string>();
@@ -106,7 +110,7 @@ export function AgentNameEditor({
           border: 'none', outline: 'none',
           background: 'var(--cth-paper-100)',
           boxShadow: `inset 0 0 0 1px var(--cth-${error ? 'coral' : 'ink-300'})`,
-          fontFamily: 'var(--cth-font-display)', fontSize,
+          ...face, fontSize,
           color: 'var(--cth-ink-900)', textTransform: uppercase ? 'uppercase' : undefined
         }}
       />
@@ -119,7 +123,7 @@ export function AgentNameEditor({
         onDoubleClick={(event) => { event.stopPropagation(); beginEditing(); }}
         title={`${name} — double-click to rename`}
         style={{
-          fontFamily: 'var(--cth-font-display)', fontSize,
+          ...face, fontSize,
           color: 'var(--cth-ink-900)',
           minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
         }}

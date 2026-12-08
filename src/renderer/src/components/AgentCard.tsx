@@ -94,10 +94,10 @@ export function AgentCard({
   // IDENTITY and SELECTION are two different things: god is marked by its
   // SURFACE, everyone shares the same 1px panel border, and selection is one
   // accent-independent ring, identical on every card, god included.
-  const selectionRing = selected ? '0 0 0 2px var(--cth-ink-900)' : '';
+  const selectionRing = selected ? '0 0 0 2px var(--cth-primary)' : '';
   const lift = (isGod ? -2 : 0) - (hover ? 1 : 0) - (selected ? 1 : 0);
   const godSurface: React.CSSProperties = isGod
-    ? { background: `var(--cth-${accent}-light)`, boxShadow: `inset 0 0 0 1px var(--cth-${accent})` }
+    ? { boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)' }
     : {};
   const dropShadow = isGod
     ? `2px 3px 0 0 rgba(26,19,32,${hover ? 0.2 : 0.14})`
@@ -145,20 +145,22 @@ export function AgentCard({
         position: 'relative',
         transform: lift ? `translateY(${lift}px)` : 'none',
         boxShadow: outerShadow,
+        borderRadius: 'var(--cth-radius)',
         transition: 'transform 90ms steps(2, end), box-shadow 90ms steps(2, end)'
       }}
     >
       <PixelPanel
         variant="default"
-        style={{ height: '100%', padding: '6px 8px 8px', ...godSurface }}
+        // SkillFloor HQ: a white card with a clear 2px border.
+        style={{ height: '100%', padding: '6px 8px 8px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)', borderRadius: 'var(--cth-radius)', ...godSurface }}
         noPadding
       >
         <div style={{ display: 'flex', gap: 8, height: '100%' }}>
           {/* Portrait tile — vertically centred so the card reads calm and even. */}
           <div style={{
             width: 36, height: 56, alignSelf: 'center',
-            background: isGod ? 'var(--cth-paper-100)' : `var(--cth-${accent}-light)`,
-            boxShadow: `inset 0 0 0 1px var(--cth-ink-${isGod ? '300' : '100'})`,
+            background: 'var(--cth-cream-200)', borderRadius: 'var(--cth-radius-sm)',
+            boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
             flexShrink: 0
           }}>
@@ -168,19 +170,19 @@ export function AgentCard({
             {/* Line 1: name, BOSS, 1:1, the status chip. */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0, height: 14 }}>
               {onRename ? (
-                <AgentNameEditor name={name} onCommit={onRename} uppercase fontSize={8} editRequest={editRequest} pencil={false} />
+                <AgentNameEditor name={name} onCommit={onRename} plain fontSize={13} editRequest={editRequest} pencil={false} />
               ) : (
                 <span style={{
-                  fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '13px',
+                  fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 13, lineHeight: '14px',
                   color: 'var(--cth-ink-900)', flex: 1, minWidth: 0,
                   whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
-                }}>{name.toUpperCase()}</span>
+                }}>{name}</span>
               )}
               {isGod && (
                 <span data-boss style={{
-                  fontFamily: 'var(--cth-font-display)', fontSize: 7, lineHeight: '11px',
-                  background: `var(--cth-${accent})`, color: 'var(--cth-ink-900)',
-                  padding: '1px 4px 0', flexShrink: 0
+                  fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 10, lineHeight: '13px',
+                  background: 'var(--cth-lemon)', color: 'var(--cth-on-accent)', borderRadius: 4,
+                  padding: '1px 5px', flexShrink: 0
                 }}>{t('agentCard.boss')}</span>
               )}
               {onHold && (

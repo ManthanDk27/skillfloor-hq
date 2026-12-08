@@ -1,19 +1,20 @@
 /* Design tokens — mirrors tokens.ts. Update both together. */
 :root {
   /* Base */
-  --cth-cream-50:  #FFFDF5;
-  --cth-cream-100: #FFF8E7;
-  --cth-cream-200: #F4E9C7;
-  --cth-cream-300: #E8D9A0;
-  --cth-paper-100: #FCFAF0;
-  --cth-paper-200: #F0EAD2;
+  /* Base — SkillFloor HQ sage: the office floor's green, light and calm. */
+  --cth-cream-50:  #F2F7F1;
+  --cth-cream-100: #E8F0E7;
+  --cth-cream-200: #DCE8DC;
+  --cth-cream-300: #C4D6C5;
+  --cth-paper-100: #FFFFFF;
+  --cth-paper-200: #E2ECE2;
 
-  /* Ink */
-  --cth-ink-900: #1A1320;
-  --cth-ink-700: #3D2E4A;
-  --cth-ink-500: #6B5878;
-  --cth-ink-300: #A899B5;
-  --cth-ink-100: #D9CFE0;
+  /* Ink — dark green-grey text; ink-300 is the box border, kept strong. */
+  --cth-ink-900: #22302A;
+  --cth-ink-700: #3E5246;
+  --cth-ink-500: #627868;
+  --cth-ink-300: #6C9276;
+  --cth-ink-100: #C8D8C8;
 
   /* Accents — v0.3.4 recalibration: same hues, professional saturation.
      The originals (#FFD93D, #FF6B6B, …) were full-saturation arcade tones that
@@ -120,6 +121,15 @@
   --cth-accent-text: color-mix(in srgb, var(--cth-lemon) 55%, var(--cth-ink-900));
   --cth-accent-soft: color-mix(in srgb, var(--cth-lemon) 20%, var(--cth-cream-50));
 
+  /* SkillFloor HQ sage: the one filled button colour, and the rounding and
+     border weight every box shares. */
+  --cth-primary: #427054;
+  --cth-primary-hover: #365E46;
+  --cth-primary-text: #FFFFFF;
+  --cth-radius: 10px;
+  --cth-radius-sm: 8px;
+  --cth-edge: 2px solid var(--cth-ink-300);
+
   --cth-panel-border-inset:    inset 0 0 0 1px var(--cth-ink-100);
   --cth-panel-border-terminal: inset 0 0 0 1px var(--cth-ink-300);
   --cth-panel-border-dialog:   inset 0 0 0 1px var(--cth-ink-500);
@@ -198,6 +208,10 @@
   --cth-status-compacting: #9D8BD2;
   --cth-status-looping:    #D69A55;
   --cth-status-typing:     #CBA24A;
+
+  --cth-primary: #FFC54D;
+  --cth-primary-hover: #FFD47A;
+  --cth-primary-text: #1A1320;
 
   /* Hard shadow reads as depth, not void */
   --cth-shadow-hard: 4px 4px 0 rgba(0, 0, 0, 0.45);

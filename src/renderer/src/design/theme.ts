@@ -15,14 +15,14 @@ import { useSyncExternalStore } from 'react';
 
 export type AppTheme = 'light' | 'dark';
 
-const LS_KEY = 'sfhq.theme'; // SkillFloor HQ: night theme is the default
+const LS_KEY = 'sfhq.theme.v2'; // SkillFloor HQ: the sage (light) theme is the default
 
 function load(): AppTheme {
   try {
     const v = window.localStorage.getItem(LS_KEY);
     if (v === 'dark' || v === 'light') return v;
   } catch { /* noop */ }
-  return 'dark';
+  return 'light';
 }
 
 let theme: AppTheme = load();

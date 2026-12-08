@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { StatCards } from './StatCards';
 import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from 'react-i18next';
 import { AgentCard } from './AgentCard';
@@ -102,8 +103,8 @@ export function AgentStrip({ config }: AgentStripProps) {
       padding: '14px 16px',
       overflowX: 'auto',
       overflowY: 'hidden',
-      borderTop: '1px solid var(--cth-ink-300)',
-      background: 'var(--cth-cream-200)',
+      borderTop: '1px solid var(--cth-ink-100)',
+      background: 'var(--cth-paper-200)',
       // Tall enough for the god card to stand proud of the row (it's taller and
       // rides a drop shadow) plus the hover-lift on every card, without clipping.
       // 0.5.3: the card is 92 tall (Pam's Classic cards), the dock 124.
@@ -137,13 +138,15 @@ export function AgentStrip({ config }: AgentStripProps) {
       <PixelButton
         variant="secondary"
         size="lg"
-        style={{ alignSelf: 'center', flexShrink: 0 }}
+        // SkillFloor HQ: a card-sized box beside the workers, with a clear border.
+        style={{ alignSelf: 'center', flexShrink: 0, height: CARD_H, padding: '0 28px', background: 'var(--cth-cream-50)', boxShadow: 'inset 0 0 0 2px var(--cth-primary)', borderRadius: 'var(--cth-radius)', color: 'var(--cth-primary)', fontWeight: 700 }}
         onClick={() => setAddAgentOpen(true)}
       >
         <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', whiteSpace: 'nowrap' }}>
           <Icon name="plus" /> {t('agentStrip.addAgent')}
         </span>
       </PixelButton>
+      <StatCards />
       {/* ONE restore control, pinned to the strip's right edge. Busy (manual OR
           boot auto-restore) collapses to a single disabled "restoring your
           team…"; otherwise the button opens an upward dropdown listing last

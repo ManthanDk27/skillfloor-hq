@@ -81,7 +81,7 @@ export function BossChat({ agent }: { agent: Agent }) {
         )}
         {rows.map((r) => r.kind === 'me' ? (
           <div key={r.id} style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <div style={{ ...BUBBLE, background: 'var(--cth-lemon-soft, #ffe3a1)', color: '#1A1320', border: 0, borderRadius: '10px 10px 2px 10px' }}>{r.text}</div>
+            <div style={{ ...BUBBLE, background: 'var(--cth-mint-light)', color: 'var(--cth-ink-900)', borderRadius: '12px 12px 3px 12px' }}>{r.text}</div>
           </div>
         ) : r.kind === 'boss' ? (
           <div key={r.id} style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
@@ -94,7 +94,7 @@ export function BossChat({ agent }: { agent: Agent }) {
           </div>
         ))}
       </div>
-      <div style={{ flexShrink: 0, borderTop: '2px solid var(--cth-lemon)', background: 'var(--cth-cream-100)' }}>
+      <div style={{ flexShrink: 0, background: 'var(--cth-cream-50)' }}>
         <MessageQueueComposer agent={agent} />
       </div>
     </div>
@@ -109,7 +109,7 @@ function summarize(tools: string[]): string {
 
 const BUBBLE: React.CSSProperties = {
   maxWidth: '85%', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
-  background: 'var(--cth-cream-50)', color: 'var(--cth-ink-900)', border: '1.5px solid var(--cth-cream-300)',
-  borderRadius: '10px 10px 10px 2px', padding: '9px 11px', fontSize: 13, lineHeight: '19px',
+  background: 'var(--cth-paper-100)', color: 'var(--cth-ink-900)', border: 'var(--cth-edge)',
+  borderRadius: '12px 12px 12px 3px', padding: '9px 11px', fontSize: 13, lineHeight: '19px',
   fontFamily: 'var(--cth-font-ui)'
 };

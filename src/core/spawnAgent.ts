@@ -443,7 +443,8 @@ export function createSpawnAgent<O extends PtyOwner>(d: SpawnDeps<O>): (opts: Ag
             // expands to nothing, so every knowledge-graph instruction was dead on a
             // Windows floor. Empty when the KG is off (the line isn't emitted then).
             kgCliPath: knowledge.env().KG_CLI,
-            theme: readConfig().terminalTheme ?? 'light',
+            // SkillFloor HQ: the terminal box is always black, so the TUI always gets its dark palette.
+            theme: 'dark',
             outputStyle: readConfig().claudeOutputStyle,
             // W3 — MCP consent, resolved for THIS agent: its own rows in
             // config.agentMcp over the floor-wide mcpDefaults.

@@ -201,12 +201,11 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
         // The season's corner is placed against this root.
         position: 'relative',
         flexShrink: 0,
-        borderTop: '1px solid var(--cth-ink-700)',
-        background: 'var(--cth-cream-100)',
+        background: 'var(--cth-cream-50)',
         display: 'flex',
         flexDirection: 'column',
         gap: 6,
-        padding: 8,
+        padding: '8px 12px 12px',
         boxShadow: dragOver ? 'inset 0 0 0 2px var(--cth-lilac)' : undefined
       }}>
       <SeasonCorner agent={agent} crowded={queue.length > 0} />
@@ -236,8 +235,8 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
       {/* Header: label, count, status, clear-all */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{
-          fontFamily: 'var(--cth-font-display)',
-          fontSize: 9, lineHeight: '12px',
+          fontFamily: 'var(--cth-font-ui)', fontWeight: 700,
+          fontSize: 12, lineHeight: '14px',
           color: 'var(--cth-ink-700)'
         }}>{t('queueComposer.queue')}</span>
         {queue.length > 0 && (
@@ -378,13 +377,14 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
             // derived from the same size so the visible line count is stable.
             minHeight: composerLineHeight * 5 + 14,
             maxHeight: composerLineHeight * 18,
-            padding: '6px 8px',
+            padding: '10px 12px',
             background: 'var(--cth-paper-100)',
             border: 'none',
+            borderRadius: 'var(--cth-radius)',
             // Border lives in .cth-input so :focus can change it — an inline
             // boxShadow here would outrank the stylesheet and the focus state
             // would silently never apply.
-            fontFamily: 'var(--cth-font-mono)',
+            fontFamily: 'var(--cth-font-ui)',
             fontSize: composerFontSize, lineHeight: `${composerLineHeight}px`,
             color: 'var(--cth-ink-900)',
             outline: 'none',

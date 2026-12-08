@@ -13,6 +13,7 @@ import { WorkScreen } from './officeAnims';
 import { getHabitPose } from './teamArt';
 import { InfoCard } from './infoCard';
 import { readTaskLedger, refreshTaskLedger, tasksOf } from '@/store/taskLedger';
+import { logFloorEvent } from '@/store/floorActivity';
 import { setOfficeRoutes, routePoint } from './officeRoutes';
 import { addOfficeFront, addOfficeDoors, seatPoseAt } from './officeFront';
 import { MessageEnvelope, type MessageAct } from './MessageEnvelope';
@@ -527,20 +528,25 @@ export function OfficeFloor() {
       // After the Reviewer: coffee in the break room (if a chair is free) or
       // walk out of the entrance and vanish until the next task.
       const breakChairs: (string | null)[] = [null, null];
+      // Recent activity (the Needs you tab's list): names come from the store.
+      const nameOf = (id: string) => useStore.getState().agents.find((a) => a.id === id)?.name ?? 'Someone';
       const afterReview = (id: string) => {
         const rt = runtimes.get(id);
         if (!rt) return;
+        logFloorEvent('🔍', `Reviewer approved ${nameOf(id)}'s work`);
         rt.afterReview = true;
         const c = rt.character;
         const seat = breakChairs.indexOf(null);
         if (seat >= 0 && Math.random() < 0.5) {
           breakChairs[seat] = id;
           rt.cafeSeat = seat;
+          logFloorEvent('☕', `${nameOf(id)} took a coffee break`, 'after review');
           c.visit(routePoint('coffee'), 'up', 1.5, () => {
             if (rt.cafeSeat !== seat) return;
             c.walkToPointAndThen(routePoint(`cafe${seat}`), () => { if (rt.cafeSeat === seat) c.sitInPlace('down'); });
           });
         } else {
+          logFloorEvent('🚪', `${nameOf(id)} went home`, 'back on the next task');
           c.walkToPointAndThen(routePoint('door'), () => {
             if (!rt.afterReview) return;
             rt.away = true;
@@ -549,7 +555,8 @@ export function OfficeFloor() {
           });
         }
       };
-      const backToWork = (rt: Runtime) => {
+      const backToWork = (rt: Runtime, name: string) => {
+        if (rt.away || rt.cafeSeat != null) logFloorEvent('👋', `${name} came back to work`);
         if (rt.cafeSeat != null) { breakChairs[rt.cafeSeat] = null; rt.cafeSeat = undefined; }
         rt.afterReview = false;
         if (rt.away) { rt.away = false; rt.character.setBaseAlpha(1); }
@@ -1776,7 +1783,7 @@ export function OfficeFloor() {
             if (rt.away) c.setBaseAlpha(0);
             return;
           }
-          backToWork(rt);
+          backToWork(rt, agent.name);
         }
 
         // The orchestrator keeps the reserved chair in every status.
@@ -1837,6 +1844,7 @@ export function OfficeFloor() {
           pennyT = PENNY_SECONDS; // tokens were spent: Penny counts her coins
         };
         if (idleLike && finishedWork) {
+          logFloorEvent('✅', `${agent.name} finished a task`, );
           c.setStatusGlyph(agent.status === 'success' ? 'success' : 'none');
           c.hideThought();
           requestVisit(agent.id, 'reviewer', cheerUp);
@@ -1852,7 +1860,10 @@ export function OfficeFloor() {
           case 'thinking':
             // Thinking hard: a "?" beside the head.
             c.setStatusGlyph(agent.status === 'thinking' ? 'thinking' : 'none');
-            if (isBusy && !wasBusy && !force) requestVisit(agent.id, 'boss', (ch) => ch.sitAtDesk(true));
+            if (isBusy && !wasBusy && !force) {
+              logFloorEvent('📨', `Boss called ${agent.name}`, 'new task');
+              requestVisit(agent.id, 'boss', (ch) => ch.sitAtDesk(true));
+            }
             if (trips.get(agent.id)?.spot !== 'boss') c.sitAtDesk(true);
             c.showThought(activity(agent), agent.carrying);
             break;
@@ -1865,6 +1876,7 @@ export function OfficeFloor() {
             c.showThought(activity(agent, t('office.activity.waiting')), agent.carrying);
             break;
           case 'blocked':
+            logFloorEvent('🙋', `${agent.name} needs you`, 'answer in Needs you');
             c.setStatusGlyph('blocked');
             c.showThought(activity(agent, t('office.activity.needsYou')));
             c.walkToPointAndThen(hallSpots[(rt.seatIndex ?? 0) % hallSpots.length]);
@@ -2235,7 +2247,7 @@ export function OfficeFloor() {
   }, [glGeneration, i18n.language]);
 
   return (
-    <FloorEdge fill={hex(colors.ink[900])}>
+    <FloorEdge fill="#dce8dc">
       {(inner) => {
         const r = fitRect(inner.w, inner.h, OFFICE_FLOOR.w, OFFICE_FLOOR.h);
         return <div ref={hostRef} style={{ position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h, overflow: 'hidden', imageRendering: 'pixelated' }} />;

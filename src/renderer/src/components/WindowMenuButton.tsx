@@ -25,7 +25,7 @@ export function WindowMenuButton() {
   const pressed = open ? { background: 'var(--cth-cream-200)' } : {};
   return (
     <>
-      <img src={brandLogo} alt="" style={{ width: 16, height: 16, display: 'block', imageRendering: 'pixelated', flexShrink: 0 }} />
+      <img src={brandLogo} alt="SkillFloor HQ" style={{ width: 30, height: 30, display: 'block', imageRendering: 'pixelated', flexShrink: 0 }} />
       <button
         type="button"
         // The app's own tip, left anchored at the bar's left end, not a native title: a native tooltip stayed up

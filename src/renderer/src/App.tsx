@@ -140,10 +140,21 @@ const TOP_BUTTON: CSSProperties = {
 };
 
 const TOP_TEXT_BUTTON: CSSProperties = {
-  background: 'transparent', border: '2px solid var(--cth-cream-300)', borderRadius: 6,
-  color: 'var(--cth-ink-900)', padding: '5px 10px', cursor: 'pointer',
-  fontFamily: 'var(--cth-font-ui)', fontWeight: 600, fontSize: 12
+  background: 'transparent', border: '2px solid var(--cth-cream-300)', borderRadius: 8,
+  color: 'var(--cth-ink-900)', padding: '5px 12px', cursor: 'pointer',
+  fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 12
 };
+
+/** SkillFloor HQ: each top bar button has its own colour (fill, border, text). */
+function topPill(fill: string, edge: string, text: string): CSSProperties {
+  return { ...TOP_TEXT_BUTTON, background: fill, borderColor: edge, color: text };
+}
+const PILL_NEW_BASE = topPill('var(--cth-primary)', 'var(--cth-primary)', 'var(--cth-primary-text)');
+const PILL_NEW: CSSProperties = { ...PILL_NEW_BASE, display: 'inline-flex', alignItems: 'center' };
+const PILL_PENNY = topPill('#F3E4BC', '#DCAB3C', '#5A400A');
+const PILL_LIMITS = topPill('#CFE5E9', '#4F9FAF', '#14464F');
+const PILL_BUILDING = topPill('#E0DAF2', '#9482D3', '#3C2C78');
+const PILL_SETTINGS = topPill('#F3DACA', '#D99168', '#6E381A');
 
 export function App() {
   // Point every {{godName}} string at the orchestrator's real, renameable name.
@@ -454,8 +465,8 @@ export function App() {
       >
         {/* SkillFloor HQ: the night-tower top bar (floor, project, Penny, Building, Settings). */}
         <WindowMenuButton />
-        <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 10, color: 'var(--cth-lemon)' }}>
-          Claude Code floor
+        <span style={{ fontFamily: 'var(--cth-font-ui)', fontWeight: 800, fontSize: 16, color: 'var(--cth-ink-900)' }}>
+          SkillFloor HQ
         </span>
         {godAgent?.cwd && (
           <span style={{ color: 'var(--cth-ink-500)' }}>
@@ -465,27 +476,27 @@ export function App() {
         <button
           className="cth-titlebar-nodrag"
           onClick={() => setNewProjectOpen(true)}
-          style={{ ...TOP_TEXT_BUTTON, marginLeft: 'auto' }}
+          style={{ ...PILL_NEW, marginLeft: 'auto' }}
         >
-          + New project
+          <span aria-hidden style={{ marginRight: 6 }}>{'➕'}</span>New project
         </button>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ color: 'var(--cth-ink-700)' }}>Penny</span>
-          <LimitsChip />
+          <span style={PILL_PENNY}><span aria-hidden style={{ marginRight: 6 }}>{'🪙'}</span>Penny</span>
+          <span style={{ ...PILL_LIMITS, padding: '1px 4px', display: 'inline-flex', alignItems: 'center' }}><LimitsChip /></span>
         </span>
         <button
           className="cth-titlebar-nodrag"
           onClick={() => setBuildingOpen(true)}
-          style={TOP_TEXT_BUTTON}
+          style={PILL_BUILDING}
         >
-          Building
+          <span aria-hidden style={{ marginRight: 6 }}>{'🏢'}</span>Building
         </button>
         <button
           className="cth-titlebar-nodrag cth-settings-btn"
           onClick={() => window.dispatchEvent(new CustomEvent('cth:open-settings'))}
-          style={TOP_TEXT_BUTTON}
+          style={PILL_SETTINGS}
         >
-          Settings
+          <span aria-hidden style={{ marginRight: 6 }}>{'⚙️'}</span>Settings
         </button>
         <button
           className="cth-titlebar-nodrag cth-tip"
@@ -513,7 +524,7 @@ export function App() {
         gap: 0
       }}>
         <div style={{ flex: 1, minHeight: 0, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <div style={{ flex: 1, minHeight: 0, minWidth: 0, position: 'relative', background: '#0f1428' }}>
+        <div style={{ flex: 1, minHeight: 0, minWidth: 0, position: 'relative', background: 'var(--cth-paper-200)' }}>
           <Suspense fallback={<div style={{ width: '100%', height: '100%', background: 'var(--cth-cream-50)' }} />}>
             <OfficeFloor />
           </Suspense>

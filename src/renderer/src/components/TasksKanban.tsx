@@ -8,6 +8,7 @@ import { useRtl } from '@/i18n/useDirection';
 import { openQuestion as openAsk, waitsOnHuman as waitsOnHumanShared } from '@shared/humanAsk';
 import { PixelButton } from './PixelButton';
 import { PixelPanel } from './PixelPanel';
+import { SpritePortrait } from './SpritePortrait';
 
 /** A card on the task kanban. Mirrors HiveTask in the main/preload process —
  *  re-declared locally so the renderer doesn't reach into the preload package
@@ -233,61 +234,108 @@ export function TasksKanban() {
         ?? id)
       : undefined;
 
+  // SkillFloor HQ: progress rows. A project bar on top (tasks done of all),
+  // then one row per task, the ones being worked on first.
+  const ORDER: Record<Status, number> = { doing: 0, blocked: 1, todo: 2, done: 3 };
+  const rows = [...tasks].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+  const done = tasks.filter((x) => x.status === 'done').length;
+  const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
   return (
-    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--cth-paper-200)', position: 'relative' }}>
-      {/* Toolbar — read-only: the god is the ledger's writer. New work enters
-          through the dispatch box (which mails the god), not by the human
-          inserting cards the orchestrator never heard about. */}
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', flexShrink: 0,
-        borderBottom: '1px solid var(--cth-ink-300)'
-      }}>
-        <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 9, color: 'var(--cth-ink-500)' }}>
-          {t('kanban.count', { count: tasks.length })}
-        </span>
-        <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--cth-ink-300)' }}>
-          {t('kanban.newWorkHint')}
-        </span>
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', position: 'relative' }}>
+      <div style={{ padding: '12px 14px 10px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+          <span style={{ fontWeight: 700, fontSize: 16, color: 'var(--cth-ink-900)' }}>Project progress</span>
+          <span style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 600, color: 'var(--cth-ink-700)' }}>
+            {tasks.length ? `${done} of ${tasks.length} done · ${pct}%` : 'no tasks yet'}
+          </span>
+        </div>
+        <div style={{ marginTop: 8, height: 12, borderRadius: 6, background: '#FFFFFF', boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)', overflow: 'hidden' }}>
+          <div style={{ width: `${pct}%`, height: '100%', background: 'var(--cth-primary)', borderRadius: 6, transition: 'width 400ms ease' }} />
+        </div>
       </div>
-
-      {/* Columns */}
-      <div style={{
-        flex: 1, minHeight: 0, display: 'flex', gap: 8, padding: 10, overflowX: 'auto'
-      }}>
-        {COLUMNS.map((col) => {
-          const cards = tasks.filter((t) => t.status === col.key);
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '0 12px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {rows.length === 0 && (
+          <div style={{ fontSize: 13, color: 'var(--cth-ink-500)', textAlign: 'center', padding: '24px 0' }}>
+            Tell the Boss what to build and the tasks show up here.
+          </div>
+        )}
+        {rows.map((x) => {
+          const who = agents.find((a) => a.id === x.assignee);
           return (
-            <div key={col.key} style={{
-              flex: '1 1 0', minWidth: 170, display: 'flex', flexDirection: 'column',
-              background: 'var(--cth-cream-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
-            }}>
-              <div style={{
-                display: 'flex', alignItems: 'center', gap: 6, padding: '5px 8px 4px',
-                background: col.accent, boxShadow: 'inset 0 -1px 0 var(--cth-ink-900)',
-                fontFamily: 'var(--cth-font-display)', fontSize: 9, color: 'var(--cth-ink-900)'
-              }}>
-                {t(col.labelKey)}
-                <span style={{ marginLeft: 'auto', fontSize: 11, fontFamily: 'var(--cth-font-ui)' }}>{cards.length}</span>
-              </div>
-              <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 6, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {cards.length === 0 && (
-                  <div style={{ fontSize: 12, color: 'var(--cth-ink-300)', textAlign: 'center', padding: '8px 0' }}>—</div>
-                )}
-                {cards.map((t) => (
-                  <TaskCard
-                    key={t.id}
-                    task={t}
-                    accent={col.accent}
-                    assigneeName={nameFor(t.assignee)}
-                    onOpen={() => openTaskDetail(t.id)}
-                    onDismiss={() => dismissTask(t.id)}
-                  />
-                ))}
-              </div>
-            </div>
+            <TaskRow
+              key={x.id}
+              task={x}
+              assigneeName={nameFor(x.assignee)}
+              character={who?.character}
+              accent={who?.accent}
+              onOpen={() => openTaskDetail(x.id)}
+              onDismiss={() => dismissTask(x.id)}
+            />
           );
         })}
       </div>
+    </div>
+  );
+}
+
+const ROW_STATUS: Record<Status, { label: string; colour: string; fill: number }> = {
+  todo:    { label: 'to do',     colour: 'var(--cth-status-idle)',    fill: 0 },
+  doing:   { label: 'working',   colour: 'var(--cth-status-working)', fill: 50 },
+  blocked: { label: 'needs you', colour: 'var(--cth-status-blocked)', fill: 50 },
+  done:    { label: 'done',      colour: 'var(--cth-status-success)', fill: 100 }
+};
+
+/** One task: the worker's face, the title, who has it, a status chip and a bar. */
+function TaskRow({ task, assigneeName, character, accent, onOpen, onDismiss }: {
+  task: HiveTask;
+  assigneeName?: string;
+  character?: string;
+  accent?: string;
+  onOpen: () => void;
+  onDismiss: () => void;
+}) {
+  const { t } = useTranslation();
+  const st = ROW_STATUS[task.status];
+  return (
+    <div style={{ position: 'relative', display: 'flex' }}>
+      <button
+        onClick={onOpen}
+        title={t('kanban.openTaskDetails')}
+        style={{
+          flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px',
+          border: 'none', cursor: 'pointer', textAlign: 'left', background: '#FFFFFF',
+          boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)', borderRadius: 'var(--cth-radius)',
+          fontFamily: 'var(--cth-font-ui)'
+        }}
+      >
+        <span style={{
+          width: 44, height: 44, flexShrink: 0, borderRadius: 'var(--cth-radius-sm)', overflow: 'hidden',
+          background: accent ? `var(--cth-${accent}-light)` : 'var(--cth-cream-200)',
+          boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)',
+          display: 'flex', alignItems: 'flex-end', justifyContent: 'center'
+        }}>
+          {character && <SpritePortrait character={character as never} size={40} />}
+        </span>
+        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, paddingRight: 14 }}>
+            <span style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 14, color: 'var(--cth-ink-900)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{task.title}</span>
+            <span style={{
+              flexShrink: 0, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10,
+              color: 'var(--cth-ink-900)', background: `color-mix(in srgb, ${st.colour} 30%, white)`
+            }}>{st.label}</span>
+          </span>
+          <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{assigneeName ?? t('kanban.unassigned')}</span>
+          <span style={{ height: 8, borderRadius: 4, background: '#E2EAE2', overflow: 'hidden', marginTop: 2 }}>
+            <span style={{ display: 'block', width: `${st.fill}%`, height: '100%', borderRadius: 4, background: st.colour }} />
+          </span>
+        </span>
+      </button>
+      <button
+        onClick={onDismiss}
+        title={t('kanban.dismissTitle')}
+        aria-label={t('kanban.dismissAria')}
+        style={{ position: 'absolute', top: 4, right: 6, border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--cth-ink-500)', fontSize: 12, padding: 2 }}
+      >✕</button>
     </div>
   );
 }

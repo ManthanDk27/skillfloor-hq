@@ -17,7 +17,6 @@ import {
   setTerminalFontSize,
   useTerminalFontSize
 } from './terminalFontSize';
-import { useAppTheme } from '@/design/theme';
 import { useStore } from '@/store/store';
 import { xtermTheme } from '@/design/surfaceTheme';
 
@@ -71,6 +70,12 @@ const zoomBtnStyle: CSSProperties = {
   padding: 0
 };
 
+/** SkillFloor HQ: the black terminal's surface colours. */
+const TERM_BLACK = {
+  background: '#121416', foreground: '#E6EDE6', cursor: '#78E6C8', cursorAccent: '#121416',
+  selectionBackground: '#2E4A3A', selectionForeground: '#E6EDE6'
+};
+
 // The palette now comes from design/surfaceTheme.ts. The two hand-maintained
 // literal maps that used to live here are gone: the surface half is READ back off
 // the resolved --cth-* tokens, so it is correct for both themes and cannot drift
@@ -122,11 +127,12 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
   const codexCard = useCodexCard(ptyId);
   const heldAgentName = useStore((s) => s.agents.find((a) => a.ptyId === ptyId)?.name ?? '');
   const login = useCliLogin(ptyId);
-  const ptyTheme: PtyTheme = useAppTheme();
+  // SkillFloor HQ: the terminal is always a black box, whatever the app theme.
+  const ptyTheme: PtyTheme = 'dark';
   // Rebuilt whenever the theme moves. xterm cannot read CSS, so this is read
   // from the resolved tokens at the moment it is needed, after theme.ts has
   // stamped <html>, which it does synchronously before notifying.
-  const termTheme = xtermTheme(ptyTheme, provider);
+  const termTheme = { ...xtermTheme(ptyTheme, provider), ...TERM_BLACK };
   const ptyThemeRef = useRef(ptyTheme);
   ptyThemeRef.current = ptyTheme;
   // The attach effect runs on [ptyId] only, so it needs the CURRENT theme
@@ -422,7 +428,7 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
 
   return (
     <div style={{
-      background: 'var(--cth-paper-100)',
+      background: TERM_BLACK.background,
       boxShadow: embedded ? 'none' : 'var(--cth-panel-border-terminal)',
       padding: embedded ? 0 : 8,
       height: '100%',
@@ -435,8 +441,8 @@ export function PtyTerminalView({ ptyId, onStreamData, onUserPrompt, onToggleFul
         display: 'flex', alignItems: 'center', gap: 6,
         fontFamily: 'var(--cth-font-ui)',
         fontSize: 12,
-        color: 'var(--cth-ink-500)',
-        borderBottom: '1px dashed var(--cth-ink-300)',
+        color: '#9DB0A2',
+        borderBottom: '1px dashed #3A4A40',
         paddingBottom: 4,
         marginBottom: 4,
         paddingLeft: embedded ? 8 : 0,
