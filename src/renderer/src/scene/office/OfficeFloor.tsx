@@ -9,6 +9,7 @@ import { TiledMapRenderer } from './TiledMapRenderer';
 import { Camera } from './Camera';
 import { Character, paintCup } from './Character';
 import { DeskScreen } from './DeskScreen';
+import { addOfficeFront } from './officeFront';
 import { MessageEnvelope, type MessageAct } from './MessageEnvelope';
 import { hexToNumber, DEFAULT_CHARACTER, castMemberFor } from './cast';
 import { subscribeAvatars } from './avatarRegistry';
@@ -348,6 +349,8 @@ export function OfficeFloor() {
       const mapRenderer = new TiledMapRenderer(resolveThemeMap(theme), tilesetTextures, backdropTexture);
       world.addChild(mapRenderer.getContainer());
       const charLayer = mapRenderer.getCharacterContainer();
+      await addOfficeFront(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
+      if (mountIdRef.current !== mountId) { safeDestroy(app); return; }
       const tileCount = mapRenderer.getContainer().children.reduce(
         (n, c) => n + ((c as Container).children?.length ?? 0), 0);
       console.log(`[OfficeFloor] map ${mapRenderer.width}x${mapRenderer.height}, ${tileCount} tile sprites rendered`);
@@ -1492,6 +1495,7 @@ export function OfficeFloor() {
           glowColor: colors.accent[agent.accent] ?? hexToNumber(member.shirt),
           onClick: (id) => useStore.getState().select(id),
           bubbleArea: theme.art,
+          nameTagMode: agent.isGod ? 'never' : 'atDesk',
         });
         character.show(charLayer);
         const rt: Runtime = { character, seatIndex, waitTile, charName };
@@ -1531,6 +1535,7 @@ export function OfficeFloor() {
             seatDirection: 'down',
             glowColor: hexToNumber(member.shirt),
             bubbleArea: theme.art,
+            nameTagMode: 'never',
           });
           c.show(charLayer);
           c.sitAtDesk(false);

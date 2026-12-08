@@ -61,7 +61,8 @@ const DESK_REST_SECONDS = 30;
 // bubbles above their heads.
 const NAME_TAG_FONT_SIZE = 6;
 const NAME_TAG_STROKE_WIDTH = 1;
-const NAME_TAG_OFFSET_Y = -4;
+/** Seated at the desk, the name sits this many tiles above the feet: over the monitor. */
+const DESK_NAME_RISE = 2.6;
 const NAME_TAG_PAD_X = 2;
 const NAME_TAG_PAD_Y = 1;
 const NAME_TAG_RADIUS = 2;
@@ -93,10 +94,14 @@ interface CharacterOptions {
   onClick?: (agentId: string) => void;
   /** The part of the map that is shown (inside the edge); the thought cloud stays in it. The whole map when absent. */
   bubbleArea?: Readonly<{ x: number; y: number; w: number; h: number }>;
+  /** 'atDesk' (default): the name shows above the desk only while seated there,
+   *  never while walking. 'never': no name at all (the Boss, Reviewer, Penny). */
+  nameTagMode?: 'atDesk' | 'never';
 }
 
 export class Character {
   readonly agentId: string;
+  private readonly nameTagMode: 'atDesk' | 'never';
   readonly sprite: CharacterSprite;
 
   private state: CharacterAnimation = 'idle';
@@ -163,6 +168,7 @@ export class Character {
 
   constructor(options: CharacterOptions) {
     this.agentId = options.agentId;
+    this.nameTagMode = options.nameTagMode ?? 'atDesk';
     this.mapRenderer = options.mapRenderer;
     this.sprite = new CharacterSprite(options.frames);
     this.deskTile = options.seatTile;
@@ -661,8 +667,9 @@ export class Character {
     // Follow the avatar by hand — the price of sorting above every sprite
     // rather than riding one. zIndex keeps tags y-sorted among THEMSELVES, so
     // the nearer agent's name wins the overlap instead of the two interleaving.
+    this.nameTag.visible = this.nameTagMode === 'atDesk' && this.isSittingAtDesk();
     this.nameTag.x = Math.round(this.px);
-    this.nameTag.y = Math.round(this.py + NAME_TAG_OFFSET_Y);
+    this.nameTag.y = Math.round(this.py - DESK_NAME_RISE * this.mapRenderer.tileSize);
     this.nameTag.zIndex = NAME_TAG_Z + this.py;
     this.nameTag.alpha = this.sprite.container.alpha;
 

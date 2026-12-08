@@ -1,6 +1,6 @@
 """Build SkillFloor HQ's office map data (Tiled JSON) for the office art.
 
-The office art (src/renderer/src/assets/office/office-map.webp, 1670x942) is drawn
+The office art (src/renderer/src/assets/office/office-preview3.png, 1672x941, preview 3) is drawn
 as ONE picture behind the floor. This script writes the invisible part the engine
 needs on a 16 px tile grid: the collision layer, the spawn points (seats, entrance,
 errand stands) and the zones. Run it again after moving anything:
@@ -13,7 +13,7 @@ import json
 import os
 
 W, H, TS = 35, 20, 16
-ART_W, ART_H = 1670, 942
+ART_W, ART_H = 1672, 941
 K = (W * TS) / ART_W  # art px -> map px
 
 blocked = [[0] * W for _ in range(H)]
@@ -68,18 +68,19 @@ block(20, 1, 20, 3)            # whiteboard
 block(11, 2, 11, 3)            # plant
 
 # ── alcove between meeting room and break room (Penny's corner) ───────────────
-block(27, 0, 27, 7)            # break-room wall
+block(27, 0, 27, 8)            # break-room wall
+free(27, 6, 27, 7)             # the break-room door (preview 3)
 block(22, 1, 22, 2)            # plants
 block(26, 1, 26, 2)
 
 # ── break room (top right) ────────────────────────────────────────────────────
 block(28, 1, 33, 3)            # counter, coffee machine, fridge, water cooler
 block(28, 5, 29, 7)            # café table + chairs
-block(32, 5, 33, 6)            # sofa + side table (cols 30-31 stay free: a lane to the counter)
-block(30, 9, 33, 9)            # bottom wall (entry at cols 28-29)
+block(28, 9, 33, 9)            # bottom wall (the door is on the left wall)
 
 # ── storage (bottom right) ────────────────────────────────────────────────────
-block(28, 9, 28, 15)           # partition
+block(28, 9, 28, 16)           # partition
+free(28, 14, 28, 15)           # the storage door (preview 3)
 block(29, 10, 33, 16)          # shelves and boxes
 
 # ── workstations: 4 columns x 3 rows, as in preview 3 ─────────────────────────
