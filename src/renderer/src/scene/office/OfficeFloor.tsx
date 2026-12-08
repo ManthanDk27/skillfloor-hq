@@ -9,7 +9,8 @@ import { TiledMapRenderer } from './TiledMapRenderer';
 import { Camera } from './Camera';
 import { Character, paintCup } from './Character';
 import { DeskScreen } from './DeskScreen';
-import { addOfficeFront, seatPoseAt } from './officeFront';
+import { setOfficeRoutes, routePoint } from './officeRoutes';
+import { addOfficeFront, addOfficeDoors, seatPoseAt } from './officeFront';
 import { MessageEnvelope, type MessageAct } from './MessageEnvelope';
 import { hexToNumber, DEFAULT_CHARACTER, castMemberFor } from './cast';
 import { subscribeAvatars } from './avatarRegistry';
@@ -286,6 +287,7 @@ export function OfficeFloor() {
     appRef.current = app;
 
     const runtimes = new Map<string, Runtime>();
+    if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__cthRuntimes = runtimes; // dev test hook
     const seatClaims = new Set<number>();
     // Agent ids mid addCharacter (seat claimed, sprite frames still loading,
     // not yet in runtimes). syncAgents runs on every store update, including
@@ -350,6 +352,7 @@ export function OfficeFloor() {
       world.addChild(mapRenderer.getContainer());
       const charLayer = mapRenderer.getCharacterContainer();
       await addOfficeFront(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
+      const updateDoors = await addOfficeDoors(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
       if (mountIdRef.current !== mountId) { safeDestroy(app); return; }
       const tileCount = mapRenderer.getContainer().children.reduce(
         (n, c) => n + ((c as Container).children?.length ?? 0), 0);
@@ -435,11 +438,74 @@ export function OfficeFloor() {
             const x = entrance.x + dx, y = entrance.y + dy;
             const k = `${x},${y}`;
             if (waitSeen.has(k)) continue;
-            if (mapRenderer.isWalkable(x, y)) { waitSeen.add(k); waitTiles.push({ x, y }); }
+            // Phase 3: only the entrance hall (x 15–18, y 17–19), never a desk aisle.
+            if (x >= 15 && x <= 18 && y >= 17 && mapRenderer.isWalkable(x, y)) { waitSeen.add(k); waitTiles.push({ x, y }); }
           }
         }
       }
       if (waitTiles.length === 0) waitTiles.push(entrance);
+
+      // Phase 3: fixed walkways. Chairs are closed to passers-by.
+      setOfficeRoutes(mapRenderer.width * mapRenderer.tileSize);
+
+      // Visit spots. The Boss takes three at once, standing in front of his desk
+      // (left, middle, right); the Reviewer one. Anyone else waits in a line
+      // on the clear floor beside the first desk column.
+      type SpotName = 'boss' | 'reviewer';
+      type Pt = { x: number; y: number };
+      const spots: Record<SpotName, { places: Pt[]; holders: (string | null)[]; queue: Pt[]; waiting: string[]; clearMs: number }> = {
+        boss: { places: ['bossL', 'bossM', 'bossR'].map(routePoint), holders: [null, null, null], queue: [0, 1, 2].map((i) => routePoint(`qBoss${i}`)), waiting: [], clearMs: 1500 },
+        reviewer: { places: [routePoint('rev')], holders: [null], queue: [0, 1, 2].map((i) => routePoint(`qRev${i}`)), waiting: [], clearMs: 4000 },
+      };
+      const hallSpots: Pt[] = [0, 1, 2, 3].map((i) => routePoint(`hall${i}`));
+      const VISIT_SECONDS = 2.2;
+      const trips = new Map<string, { spot: SpotName; then: (c: Character) => void }>();
+      const lineUp = (name: SpotName) => {
+        const sp = spots[name];
+        sp.waiting.forEach((w, i) => runtimes.get(w)?.character.walkToPointAndThen(sp.queue[Math.min(i, sp.queue.length - 1)]));
+      };
+      const startVisit = (id: string, name: SpotName, place: number) => {
+        const rt = runtimes.get(id); const trip = trips.get(id);
+        if (!rt || !trip) { spots[name].holders[place] = null; return; }
+        rt.character.visit(spots[name].places[place], 'up', VISIT_SECONDS, () => {
+          trips.delete(id);
+          freeSpot(id);
+          trip.then(rt.character);
+        });
+      };
+      const freeSpot = (id: string) => {
+        for (const name of Object.keys(spots) as SpotName[]) {
+          const sp = spots[name];
+          sp.waiting = sp.waiting.filter((w) => w !== id);
+          const place = sp.holders.indexOf(id);
+          if (place < 0) continue;
+          // The next in line takes the place once the last visitor has left it.
+          const next = sp.waiting[0];
+          if (!next) { sp.holders[place] = null; continue; }
+          sp.holders[place] = next;
+          sp.waiting.shift();
+          setTimeout(() => {
+            if (sp.holders[place] !== next) return;
+            if (!trips.has(next)) { sp.holders[place] = null; return; }
+            startVisit(next, name, place);
+            lineUp(name);
+          }, sp.clearMs);
+        }
+      };
+      const requestVisit = (id: string, name: SpotName, then: (c: Character) => void) => {
+        cancelTrip(id);
+        trips.set(id, { spot: name, then });
+        const sp = spots[name];
+        // Fill from the far end (left) so walkers never pass someone standing.
+        const place = sp.holders.indexOf(null);
+        if (place >= 0) { sp.holders[place] = id; startVisit(id, name, place); }
+        else { sp.waiting.push(id); lineUp(name); }
+      };
+      const cancelTrip = (id: string) => {
+        if (!trips.has(id)) return;
+        trips.delete(id);
+        freeSpot(id);
+      };
 
       // Seat 0 is desk-ceo — "Michael's room" — reserved for the god agent.
       // All other workers claim seats from 1 onward.
@@ -1483,6 +1549,11 @@ export function OfficeFloor() {
           if (seatIndex != null) seatClaims.delete(seatIndex);
           return;
         }
+        const mapW = mapRenderer.width * mapRenderer.tileSize;
+        const pose = seatPoseAt(seatTile, mapW, mapRenderer.tileSize);
+        // Workers stand 50 art px left of the chair (preview 3), then slide in.
+        const artK = mapW / 1672;
+        const homePoint = !agent.isGod && pose ? { x: pose.x - 50 * artK, y: pose.z + 45 * artK } : undefined;
         const character = new Character({
           agentId: agent.id,
           displayName: agent.name,
@@ -1496,8 +1567,9 @@ export function OfficeFloor() {
           onClick: (id) => useStore.getState().select(id),
           bubbleArea: theme.art,
           nameTagMode: agent.isGod ? 'never' : 'atDesk',
-          glow: !agent.isGod,
-          seatPose: seatPoseAt(seatTile, mapRenderer.width * mapRenderer.tileSize, mapRenderer.tileSize),
+          glow: false, // no glow on anyone (user's choice)
+          seatPose: pose,
+          homePoint,
         });
         character.show(charLayer);
         const rt: Runtime = { character, seatIndex, waitTile, charName };
@@ -1564,6 +1636,7 @@ export function OfficeFloor() {
           drawTray();
         }
         if (rt.seatIndex != null) seatClaims.delete(rt.seatIndex);
+        cancelTrip(id);
         rt.screen?.destroy();
         rt.character.hide(0);
         // give the fade-out a moment, then destroy
@@ -1642,11 +1715,35 @@ export function OfficeFloor() {
         // A thought cloud above the head shows what the agent is doing RIGHT NOW
         // (its live `action`, e.g. "edit App.tsx"). Working → sit at the desk;
         // blocked → walk to the door and flash "!"; done/idle → wander.
+        // Phase 3 trips: a new task sends the worker to the Boss first; finished
+        // work goes to the Reviewer. Anything else cancels the trip.
+        const idleLike = agent.status === 'idle' || agent.status === 'success';
+        {
+          const trip = trips.get(agent.id);
+          if (trip && !(trip.spot === 'boss' && (agent.status === 'working' || agent.status === 'thinking')) && !(trip.spot === 'reviewer' && idleLike)) cancelTrip(agent.id);
+        }
+        const cheerUp = (ch: Character) => {
+          ch.sitAtDesk(false);
+          ch.cheer();
+          ch.hideThought(); // the old cheer lines have no translations
+        };
+        if (idleLike && finishedWork) {
+          c.setStatusGlyph(agent.status === 'success' ? 'success' : 'none');
+          c.hideThought();
+          requestVisit(agent.id, 'reviewer', cheerUp);
+          return;
+        }
+        if (idleLike && trips.get(agent.id)?.spot === 'reviewer') {
+          c.setStatusGlyph(agent.status === 'success' ? 'success' : 'none');
+          return;
+        }
+
         switch (agent.status) {
           case 'working':
           case 'thinking':
             c.setStatusGlyph('none');
-            c.sitAtDesk(true);
+            if (isBusy && !wasBusy && !force) requestVisit(agent.id, 'boss', (ch) => ch.sitAtDesk(true));
+            if (trips.get(agent.id)?.spot !== 'boss') c.sitAtDesk(true);
             c.showThought(activity(agent), agent.carrying);
             break;
           case 'waiting':
@@ -1660,7 +1757,7 @@ export function OfficeFloor() {
           case 'blocked':
             c.setStatusGlyph('blocked');
             c.showThought(activity(agent, t('office.activity.needsYou')));
-            c.walkToTile(rt.waitTile);
+            c.walkToPointAndThen(hallSpots[(rt.seatIndex ?? 0) % hallSpots.length]);
             break;
           case 'compacting':
             // #5C — mid-/compact: stay put at the desk, "boxing up" glyph + thought,
@@ -1899,6 +1996,10 @@ export function OfficeFloor() {
       };
       (app as any).__unsubSeason = subscribeSeason(() => { dressForSeason(); redressCast(); });
 
+      // Feet of everyone on their feet (seated people never open a door).
+      const everyoneFeet = () => [...[...runtimes.values()].map((r) => r.character), ...staff]
+        .filter((c) => !c.isSitting())
+        .map((c) => c.getPixelPosition());
       const onTick = (ticker: Ticker) => {
         const dt = ticker.deltaMS / 1000;
         camera.update(dt);
@@ -1911,9 +2012,9 @@ export function OfficeFloor() {
           rt.character.update(dt);
         }
         for (const c of staff) { c.setBubbleZoom(zoom); c.update(dt); }
-        updateCafeteria(dt);
-        updateCoffeeRuns(dt);
-        updateErrands(dt);
+        // Phase 3: no café, coffee or errand trips; workers stay at their desks.
+        void updateCafeteria; void updateCoffeeRuns; void updateErrands;
+        updateDoors(dt, everyoneFeet());
         updateBossAura(dt);
         updateDeskLife(dt);
         updateBoardMoves(dt);

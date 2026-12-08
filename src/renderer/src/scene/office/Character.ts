@@ -1,6 +1,7 @@
 import { Container, Graphics, Text, Texture } from 'pixi.js';
 import { CharacterSprite, type Direction, type AnimState } from './CharacterSprite';
 import { advanceAlongPath, findPath } from './pathfinding';
+import { routePoints } from './officeRoutes';
 import type { TiledMapRenderer } from './TiledMapRenderer';
 import { ThoughtBubble } from './ThoughtBubble';
 import { colors } from '@/design/tokens';
@@ -31,6 +32,13 @@ export function paintCup(g: Graphics, x: number, y: number): void {
 }
 
 const SPEED = 48; // pixels/sec (tileSize=16)
+/** Sit-down / stand-up ease, and the small lift in the middle of it. */
+const SLIDE_SECONDS = 0.35;
+const SLIDE_LIFT = 1.5;
+/** Longest a walker waits for the person ahead before stepping past. */
+const BLOCK_WAIT_MAX = 2.5;
+/** How close (map px) the person ahead may be before a walker waits. */
+const BLOCK_RADIUS = 13;
 // Slide the sprite when seated so it reads as "sitting on the chair" rather than
 // standing on the tile. The chair tile holds the chair/barrel, with the desk in
 // the tile the agent faces. The feet are anchored at the seat tile's bottom and
@@ -63,6 +71,8 @@ const NAME_TAG_FONT_SIZE = 6;
 const NAME_TAG_STROKE_WIDTH = 1;
 /** Seated at the desk, the name sits this many tiles above the feet: over the monitor. */
 const DESK_NAME_RISE = 2.6;
+/** Name plate on the chair: map px below the chair's top edge. */
+const CHAIR_NAME_DROP = 10;
 const NAME_TAG_PAD_X = 2;
 const NAME_TAG_PAD_Y = 1;
 const NAME_TAG_RADIUS = 2;
@@ -101,6 +111,8 @@ interface CharacterOptions {
    *  the feet go and the depth to draw at, so the desk/chair front piece covers
    *  the lower body. Without it the generic slide-and-crop is used. */
   seatPose?: { x: number; y: number; z: number };
+  /** Where this worker stands beside its chair (map px); home for walking. */
+  homePoint?: { x: number; y: number };
   /** False: never show the pulsing work glow (the Boss, Reviewer, Penny). */
   glow?: boolean;
 }
@@ -109,6 +121,9 @@ export class Character {
   readonly agentId: string;
   private readonly nameTagMode: 'atDesk' | 'never';
   private readonly seatPose?: { x: number; y: number; z: number };
+  private readonly homePoint?: { x: number; y: number };
+  /** True while `path` holds map px points (routes) rather than tiles. */
+  private pathPx = false;
   private readonly glowAllowed: boolean;
   readonly sprite: CharacterSprite;
 
@@ -131,6 +146,15 @@ export class Character {
   private idleLoopTimer = 0;
   private direction: Direction = 'down';
   private arrivalCallback: (() => void) | null = null;
+  /** Everyone on the floor, so a walker can wait for the person ahead. */
+  private static readonly all = new Set<Character>();
+  /** Seconds spent waiting for the tile ahead to clear. */
+  private blockedFor = 0;
+  /** Eased slide between the standing tile and the chair (sit / stand up). */
+  private slide: { fx: number; fy: number; tx: number; ty: number; t: number } | null = null;
+  /** A visit: stand at a spot facing someone for a while, then run `then`. */
+  private visitWait = 0;
+  private visitThen: (() => void) | null = null;
 
   public isVisible = false;
   private fadeDirection: 'in' | 'out' | null = null;
@@ -178,6 +202,8 @@ export class Character {
     this.agentId = options.agentId;
     this.nameTagMode = options.nameTagMode ?? 'atDesk';
     this.seatPose = options.seatPose;
+    this.homePoint = options.homePoint;
+    Character.all.add(this);
     this.glowAllowed = options.glow !== false;
     this.mapRenderer = options.mapRenderer;
     this.sprite = new CharacterSprite(options.frames);
@@ -260,8 +286,21 @@ export class Character {
   }
 
   moveTo(tile: { x: number; y: number }): void {
-    const path = findPath(this.mapRenderer, this.getTilePosition(), tile);
+    const ts = this.mapRenderer.tileSize;
+    const home = this.homePoint && tile.x === this.deskTile.x && tile.y === this.deskTile.y;
+    this.moveToPoint(home ? this.homePoint! : { x: tile.x * ts + ts / 2, y: tile.y * ts + ts }, tile);
+  }
+
+  /** Walk to a point (map px) along the office routes; `tile` is the tile
+   *  fallback when the routes are not set up. */
+  moveToPoint(goal: { x: number; y: number }, tile?: { x: number; y: number }): void {
+    const routed = routePoints({ x: this.px, y: this.py }, goal);
+    const fallbackTile = tile ?? this.mapRenderer.pixelToTile(goal.x, goal.y - 1);
+    const path = routed ?? findPath(this.mapRenderer, this.getTilePosition(), fallbackTile);
+    this.pathPx = !!routed;
     if (path && path.length > 0) {
+      // Rising from the chair: ease back to the standing spot before walking.
+      if (this.sitting && this.seatPose) this.startSlide(this.seatPose.x, this.seatPose.y, this.px, this.py);
       this.sitting = false; // stand up before walking (clears the sit offset)
       this.sprite.setSeatedCrop(0); // show legs again while standing/walking
       this.path = path;
@@ -287,7 +326,8 @@ export class Character {
    *  `working` toggles the pulsing focus halo. This is the default pose — agents
    *  stay seated unless blocked. */
   sitAtDesk(working: boolean): void {
-    this.idleLoop = false;     // an explicit desk command ends the idle loop
+    this.idleLoop = false;
+    this.visitThen = null;     // an explicit desk command ends the idle loop
     this.walkToDeskAndSit(working);
   }
 
@@ -296,8 +336,7 @@ export class Character {
   private walkToDeskAndSit(working: boolean): void {
     this.glowOn = working;
     this.wandering = false;
-    const t = this.getTilePosition();
-    if (t.x === this.deskTile.x && t.y === this.deskTile.y) {
+    if (this.atHome()) {
       this.applySit();
     } else {
       this.pendingSit = true;
@@ -309,10 +348,44 @@ export class Character {
 
   /** Snap into the seated pose at the current (desk) tile. */
   private applySit(): void {
+    const already = this.isSittingAtDesk();
     this.applySitPose(this.seatDirection);
     if (this.seatPose) {
-      this.sprite.setPosition(this.seatPose.x, this.seatPose.y);
       this.sprite.setSeatedCrop(0);
+      if (this.slide) this.sprite.setPosition(this.slide.fx, this.slide.fy); // keep easing
+      else if (already) this.sprite.setPosition(this.seatPose.x, this.seatPose.y);
+      else this.startSlide(this.px, this.py, this.seatPose.x, this.seatPose.y);
+    }
+  }
+
+  private startSlide(fx: number, fy: number, tx: number, ty: number): void {
+    if (Math.abs(fx - tx) < 0.5 && Math.abs(fy - ty) < 0.5) { this.sprite.setPosition(tx, ty); return; }
+    this.slide = { fx, fy, tx, ty, t: 0 };
+    this.sprite.setPosition(fx, fy);
+  }
+
+  /** Walk to `tile`, face `dir` for `seconds`, then call `then`. Any new
+   *  command (sit, walk, idle) cancels the visit. */
+  visit(spot: { x: number; y: number }, dir: Direction, seconds: number, then: () => void): void {
+    this.walkToPointAndThen(spot, () => {
+      this.faceDirection(dir);
+      this.visitWait = seconds;
+      this.visitThen = then;
+    });
+  }
+
+  /** Walk to a point (map px) and stand there; then call `then` if given. */
+  walkToPointAndThen(spot: { x: number; y: number }, then?: () => void): void {
+    this.idleLoop = false;
+    this.pendingWork = null;
+    this.pendingSit = false;
+    this.wandering = false;
+    this.visitThen = null;
+    this.arrivalCallback = then ?? null;
+    this.moveToPoint(spot);
+    if (this.state !== 'walk') {
+      this.arrivalCallback = null;
+      if (Math.hypot(this.px - spot.x, this.py - spot.y) < 1.5) then?.();
     }
   }
 
@@ -382,6 +455,10 @@ export class Character {
   /** Roam the office between tasks. Picks random walkable tiles and strolls
    *  to them until the agent is given work again. */
   startWandering(): void {
+    // Phase 3: no free roaming. An idle worker goes back to its own desk and
+    // sits; all walking happens on the fixed routes (officeRoutes).
+    this.sitAtDesk(false);
+    return;
     if (this.idleLoop && this.wandering) return; // already in the linger phase
     // (Re)enter the idle loop at its linger phase, then begin roaming.
     this.idleLoop = true;
@@ -412,6 +489,7 @@ export class Character {
   /** Walk to an arbitrary tile (e.g. the waiting area when blocked); stands on arrival. */
   walkToTile(tile: { x: number; y: number }): void {
     this.idleLoop = false;
+    this.visitThen = null;
     this.pendingWork = null;
     this.pendingSit = false;
     this.sitting = false;
@@ -442,7 +520,8 @@ export class Character {
   /** The thought cloud's current base screen rect (no lift), or null if hidden.
    *  The scene uses this to detect and resolve overlapping bubbles. */
   getThoughtLayout(): { x: number; y: number; w: number; h: number } | null {
-    return this.thoughtBubble.getLayout(this.px, this.py);
+    const a = this.bubbleAnchor();
+    return this.thoughtBubble.getLayout(a.x, a.y);
   }
 
   /** Shift this avatar's thought cloud up by `px` so it clears a nearby one. */
@@ -672,18 +751,36 @@ export class Character {
     // Working agents stay seated; between tasks they wander the office.
     // A cheer, a watering or a cigar holds roaming so the effect plays in place.
     const heldByFx = this.cheerT >= 0 || this.waterT >= 0 || this.smokeT >= 0;
-    if (this.state === 'walk') this.updateWalk(dt);
+    if (this.slide) {
+      const sl = this.slide;
+      sl.t = Math.min(1, sl.t + dt / SLIDE_SECONDS);
+      const e = sl.t < 0.5 ? 2 * sl.t * sl.t : 1 - Math.pow(-2 * sl.t + 2, 2) / 2; // ease in-out
+      const lift = Math.sin(sl.t * Math.PI) * SLIDE_LIFT;
+      this.sprite.setPosition(lerp(sl.fx, sl.tx, e), lerp(sl.fy, sl.ty, e) - lift);
+      if (sl.t >= 1) this.slide = null;
+    } else if (this.visitThen) {
+      this.visitWait -= dt;
+      if (this.visitWait <= 0) { const cb = this.visitThen; this.visitThen = null; cb(); }
+    }
+    if (this.slide && this.state === 'walk') { /* finish standing up first */ }
+    else if (this.state === 'walk') this.updateWalk(dt);
     else if (this.wandering && !heldByFx) this.updateWander(dt);
     if (this.idleLoop && !heldByFx) this.updateIdleLoop(dt);
 
-    this.sprite.container.zIndex = this.seatPose && this.isSittingAtDesk() ? this.seatPose.z : this.py;
-    this.thoughtBubble.setPosition(this.px, this.py);
+    this.sprite.container.zIndex = this.seatPose && (this.isSittingAtDesk() || this.slide) ? this.seatPose.z : this.py;
+    { const a = this.bubbleAnchor(); this.thoughtBubble.setPosition(a.x, a.y); }
     // Follow the avatar by hand — the price of sorting above every sprite
     // rather than riding one. zIndex keeps tags y-sorted among THEMSELVES, so
     // the nearer agent's name wins the overlap instead of the two interleaving.
     this.nameTag.visible = this.nameTagMode === 'atDesk' && this.isSittingAtDesk();
-    this.nameTag.x = Math.round(this.px);
-    this.nameTag.y = Math.round(this.py - DESK_NAME_RISE * this.mapRenderer.tileSize);
+    if (this.seatPose) {
+      // On the chair: the name sits on the seat of whoever is sitting there.
+      this.nameTag.x = Math.round(this.seatPose.x);
+      this.nameTag.y = Math.round(this.seatPose.z + CHAIR_NAME_DROP);
+    } else {
+      this.nameTag.x = Math.round(this.px);
+      this.nameTag.y = Math.round(this.py - DESK_NAME_RISE * this.mapRenderer.tileSize);
+    }
     this.nameTag.zIndex = NAME_TAG_Z + this.py;
     this.nameTag.alpha = this.sprite.container.alpha;
 
@@ -706,9 +803,19 @@ export class Character {
     this.updateFx(dt);
   }
 
+  /** Where the body is drawn: the chair while seated, else the feet. */
+  private bubbleAnchor(): { x: number; y: number } {
+    return this.seatPose && this.isSittingAtDesk() ? { x: this.seatPose.x, y: this.seatPose.y + 5 } : { x: this.px, y: this.py };
+  }
+
   /** True while parked in the seated pose at the HOME desk (not a café seat). */
   isSittingAtDesk(): boolean {
-    if (!this.sitting) return false;
+    return this.sitting && this.atHome();
+  }
+
+  /** Standing on the home spot: beside the chair (routes) or on the desk tile. */
+  private atHome(): boolean {
+    if (this.homePoint) return Math.hypot(this.px - this.homePoint.x, this.py - this.homePoint.y) < 1.5;
     const t = this.getTilePosition();
     return t.x === this.deskTile.x && t.y === this.deskTile.y;
   }
@@ -921,11 +1028,33 @@ export class Character {
     // nobody sees it; at 20 fps it is one frame in seven and the character visibly
     // limps. Distance per second is now a function of elapsed time alone.
     const ts = this.mapRenderer.tileSize;
+    // No bumping: if someone is standing on the next tile, wait for them
+    // (up to a moment, so two people meeting head-on never freeze for good).
+    const toPx = (p: { x: number; y: number }) => this.pathPx ? p : { x: p.x * ts + ts / 2, y: p.y * ts + ts };
+    const next = toPx(this.path[0]);
+    const hx = next.x - this.px, hy = next.y - this.py, hl = Math.hypot(hx, hy) || 1;
+    // Someone standing still just ahead, or walking the same way just ahead.
+    const blocked = [...Character.all].some((o) => {
+      if (o === this || o.sitting || !o.isVisible) return false;
+      const ox = o.px - this.px, oy = o.py - this.py, d = Math.hypot(ox, oy);
+      if (d > BLOCK_RADIUS || d < 0.01) return false;
+      if ((ox * hx + oy * hy) / (d * hl) < 0.7) return false; // not in front of us
+      if (Math.abs(ox * hy - oy * hx) / hl > 6) return false;  // beside our line, not on it
+      return o.state !== 'walk' || o.direction === this.direction;
+    });
+    if (blocked) {
+      this.blockedFor += dt;
+      // Waited long enough (two people head-on): step past instead of freezing.
+      if (this.blockedFor < BLOCK_WAIT_MAX) {
+        this.sprite.setAnimation('idle', this.direction);
+        return;
+      }
+    } else this.blockedFor = 0;
     const fromX = this.px;
     const fromY = this.py;
     const step = advanceAlongPath(
       this.px, this.py, this.path,
-      (tile) => ({ x: tile.x * ts + ts / 2, y: tile.y * ts + ts }),
+      toPx,
       SPEED * dt
     );
     this.px = step.x;
@@ -999,6 +1128,7 @@ export class Character {
   }
 
   destroy(): void {
+    Character.all.delete(this);
     if (this.hideTimer) { clearTimeout(this.hideTimer); this.hideTimer = null; }
     this.thoughtBubble.destroy();
     this.sprite.destroy();

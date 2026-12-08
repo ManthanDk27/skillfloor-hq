@@ -108,3 +108,46 @@ export async function addOfficeFront(
     layer.addChild(t);
   }
 }
+
+/** Doors (art px): the gap picture fades in and the panel folds open while
+ *  someone stands within 75 art px of the doorway centre — as in preview 3. */
+const DOORS: [id: string, x: number, y: number, cx: number, cy: number][] = [
+  ['boss', 448, 298, 470, 356],
+  ['rev', 314, 538, 338, 600],
+];
+const DOOR_REACH = 75;
+
+/** Add the doors; returns a per-frame update taking everyone's feet (map px). */
+export async function addOfficeDoors(
+  layer: Container,
+  mapWidthPx: number,
+  loadTexture: (url: string) => Promise<Texture>,
+): Promise<(dt: number, feet: { x: number; y: number }[]) => void> {
+  const k = mapWidthPx / ART_W;
+  const doors = await Promise.all(DOORS.map(async ([id, x, y, cx, cy]) => {
+    const [gapTex, panelTex] = await Promise.all([
+      loadTexture(fgUrl(`door-${id}-gap.png`)), loadTexture(fgUrl(`door-${id}-panel.png`)),
+    ]);
+    const gap = new Sprite(gapTex);
+    gap.position.set(x * k, y * k); gap.scale.set(k); gap.zIndex = 1; gap.alpha = 0; gap.eventMode = 'none';
+    const panel = new Sprite(panelTex);
+    // Fold from the right edge, 60% down (preview 3's transform-origin).
+    panel.anchor.set(1, 0.6);
+    panel.position.set((x + panelTex.width) * k, (y + panelTex.height * 0.6) * k);
+    panel.scale.set(k); panel.zIndex = 2; panel.eventMode = 'none';
+    layer.addChild(gap, panel);
+    return { gap, panel, cx: cx * k, cy: cy * k, open: 0, closeDelay: 0 };
+  }));
+  const reach = DOOR_REACH * k;
+  return (dt, feet) => {
+    for (const d of doors) {
+      const near = feet.some((f) => Math.hypot(f.x - d.cx, f.y - d.cy) < reach);
+      if (near) d.closeDelay = 0.22; else d.closeDelay = Math.max(0, d.closeDelay - dt);
+      const want = near || d.closeDelay > 0 ? 1 : 0;
+      d.open += Math.sign(want - d.open) * Math.min(Math.abs(want - d.open), dt / 0.28);
+      const e = 1 - Math.pow(1 - d.open, 2); // ease-out
+      d.panel.scale.x = k * (1 - 0.8 * e);
+      d.gap.alpha = Math.min(1, d.open * 2.3);
+    }
+  };
+}

@@ -1433,3 +1433,6 @@ export function triggerHistoryVisible(s: State): boolean {
   return s.webhookTriggers.length > 0;
 }
 
+
+// Dev builds only: lets a local test script drive agents through the store.
+if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__cthStore = useStore;
