@@ -11,6 +11,8 @@ import { Character, paintCup } from './Character';
 import { DeskScreen } from './DeskScreen';
 import { WorkScreen } from './officeAnims';
 import { getHabitPose } from './teamArt';
+import { InfoCard } from './infoCard';
+import { readTaskLedger, refreshTaskLedger, tasksOf } from '@/store/taskLedger';
 import { setOfficeRoutes, routePoint } from './officeRoutes';
 import { addOfficeFront, addOfficeDoors, seatPoseAt } from './officeFront';
 import { MessageEnvelope, type MessageAct } from './MessageEnvelope';
@@ -361,6 +363,33 @@ export function OfficeFloor() {
       const charLayer = mapRenderer.getCharacterContainer();
       await addOfficeFront(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
       const updateDoors = await addOfficeDoors(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
+      // Click card: what a worker (or the whole team, for the Boss) has done,
+      // is doing and has left. Fades on its own after a few seconds.
+      const card = new InfoCard();
+      charLayer.addChild(card.container);
+      const cardInfo = (id: string) => {
+        const agent = useStore.getState().agents.find((a) => a.id === id);
+        if (!agent) return null;
+        const all = readTaskLedger() ?? [];
+        const mine = agent.isGod ? all : tasksOf(all, id);
+        const done = mine.filter((t) => t.status === 'done');
+        return {
+          name: agent.name, status: agent.status, now: agent.action,
+          done: done.map((t) => t.title), doneCount: done.length, total: mine.length, team: !!agent.isGod,
+        };
+      };
+      const toggleCard = (id: string) => {
+        if (card.isOpenFor(id)) { card.close(); return; }
+        const info = cardInfo(id);
+        if (!info) return;
+        card.open(id, info);
+        // Read the task board fresh and redraw if the card is still open.
+        void refreshTaskLedger().then(() => {
+          const again = cardInfo(id);
+          if (again && card.isOpenFor(id)) card.open(id, again);
+        });
+      };
+      if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__cthCard = toggleCard; // dev test hook
       if (mountIdRef.current !== mountId) { safeDestroy(app); return; }
       const tileCount = mapRenderer.getContainer().children.reduce(
         (n, c) => n + ((c as Container).children?.length ?? 0), 0);
@@ -1625,7 +1654,7 @@ export function OfficeFloor() {
           seatDirection: agent.isGod ? 'down' : facingForSeat(seatTile),
           spawnTile: agent.isGod ? seatTile : entrance, // captain starts at the reserved chair; others walk in
           glowColor: colors.accent[agent.accent] ?? hexToNumber(member.shirt),
-          onClick: (id) => useStore.getState().select(id),
+          onClick: (id) => { useStore.getState().select(id); toggleCard(id); },
           bubbleArea: theme.art,
           nameTagMode: agent.isGod ? 'never' : 'atDesk',
           glow: false, // no glow on anyone (user's choice)
@@ -2097,6 +2126,7 @@ export function OfficeFloor() {
         void updateCafeteria; void updateCoffeeRuns; void updateErrands;
         updateDoors(dt, everyoneFeet());
         updateStaffPoses(dt);
+        card.update(dt, card.ownerId ? runtimes.get(card.ownerId)?.character.bubbleAnchor() ?? null : null, mapRenderer.width * mapRenderer.tileSize);
         updateBossAura(dt);
         updateDeskLife(dt);
         updateBoardMoves(dt);

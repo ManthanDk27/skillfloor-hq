@@ -35,6 +35,8 @@ const SPEED = 48; // pixels/sec (tileSize=16)
 /** Sit-down / stand-up ease, and the small lift in the middle of it. */
 const SLIDE_SECONDS = 0.35;
 const SLIDE_LIFT = 1.5;
+/** How long the task bubble stays before it starts to fade (s). */
+const THOUGHT_SECONDS = 4;
 /** Typing shoulder bounce height (map px). */
 const TYPE_BOB = 0.7;
 /** Needs-you hop height (map px). */
@@ -177,6 +179,10 @@ export class Character {
   private workGlow: Graphics;
   private workGlowElapsed = 0;
   private glowOn = false;
+  /** The task bubble: last text shown, and seconds left before it fades. */
+  private lastThought?: string;
+  private lastTool?: string;
+  private thoughtLeft = 0;
   /** Clock for the typing shoulder bounce. */
   private typeT = 0;
 
@@ -519,11 +525,18 @@ export class Character {
   /** Show what the agent is doing right now in the thought cloud above its head.
    *  Empty text renders an animated "…" (thinking); `tool` adds a small glyph. */
   showThought(text: string, tool?: string): void {
+    // Pop only when the task text changes; it then fades after a moment.
+    if (text === this.lastThought && tool === this.lastTool) return;
+    this.lastThought = text;
+    this.lastTool = tool;
     this.thoughtBubble.show(text, tool);
+    this.thoughtLeft = THOUGHT_SECONDS;
   }
 
   /** Fade the thought cloud out after a short linger — the agent went quiet. */
   hideThought(): void {
+    this.lastThought = undefined;
+    this.thoughtLeft = 0;
     this.thoughtBubble.startLinger();
   }
 
@@ -756,6 +769,10 @@ export class Character {
     }
 
     this.thoughtBubble.update(dt);
+    if (this.thoughtLeft > 0) {
+      this.thoughtLeft -= dt;
+      if (this.thoughtLeft <= 0) this.thoughtBubble.startLinger();
+    }
     if (!this.isVisible) return;
 
     // The walk/idle cycle now rides the floor's clock rather than Ticker.shared
@@ -832,7 +849,7 @@ export class Character {
   }
 
   /** Where the body is drawn: the chair while seated, else the feet. */
-  private bubbleAnchor(): { x: number; y: number } {
+  bubbleAnchor(): { x: number; y: number } {
     return this.seatPose && this.isSittingAtDesk() ? { x: this.seatPose.x, y: this.seatPose.y + 5 } : { x: this.px, y: this.py };
   }
 
