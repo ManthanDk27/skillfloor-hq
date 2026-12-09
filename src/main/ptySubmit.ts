@@ -114,6 +114,10 @@ export const BOX_STABLE_MS = 60_000;
 export const OPEN_TURN_LOG_MS = 120_000;
 /** A queued send's box check before typing (Kevin, A3): this long, then the send is held for the next pass. */
 export const TYPE_BOX_WAIT_MS = 30_000;
+/** SkillFloor: an earlier send not in the box this long after typing was dropped by the CLI. */
+const EARLIER_SEND_DROPPED_MS = 90_000;
+/** Claude Code's dim input hint ('Try "refactor <filepath>"'), read as plain text. */
+const CLAUDE_HINT = /^[>❯\s]*Try "[^"]*"$/;
 /** After /remote-control: how long its menu has to come up. */
 export const REMOTE_MENU_WAIT_MS = 12_000;
 const REMOTE_MENU_RE = /Esc to continue/;
@@ -509,6 +513,13 @@ export class PtySubmitter {
     if (seen === undefined) { this.unproved.delete(req.ptyId); return true; }
     const raw = seen?.lines ? inputBoxText(seen.lines) : null;
     if (raw !== null && inputBoxEmpty(raw)) { this.unproved.delete(req.ptyId); return true; }
+    // SkillFloor: a box that shows only something else long after ours was typed (Claude's dim
+    // 'Try "…"' hint, after a send its first-run screen swallowed) no longer holds ours: the CLI
+    // dropped it. Let it go; a person's draft is still caught by the safety checks before typing.
+    if (raw !== null && !boxHoldsTail(raw, left.text, 'in') && (CLAUDE_HINT.test(raw.trim()) || this.now() - left.typedAt > EARLIER_SEND_DROPPED_MS)) {
+      this.unproved.delete(req.ptyId);
+      return true;
+    }
     // Something else in the box, or a box that cannot be read: held. Ours gets its one Enter below.
     if (raw === null || !boxHoldsTail(raw, left.text, 'in')) return false;
     // Crossed out: never pressed; the next send waits until the person clears it or the CLI takes it.

@@ -768,6 +768,23 @@ export function argsWithAutoModeFlag(args: string[], autoMode: boolean, provider
   return [...args, ...flag.trim().split(/\s+/)];
 }
 
+/** SkillFloor: with auto mode off, the provider's own auto flag is taken out
+ *  of args, so a command saved while it was on (the Boss's roster line) cannot
+ *  bring permission bypass back. Matches the flag as split tokens or as
+ *  `--opt=value`. */
+export function argsWithoutAutoModeFlag(args: string[], provider: AgentProvider): string[] {
+  const flag = autoModeFlagForProvider(provider);
+  if (!flag) return args;
+  const parts = flag.trim().split(/\s+/);
+  const out: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    if (parts.every((p, k) => args[i + k] === p)) { i += parts.length - 1; continue; }
+    if (parts.length === 2 && args[i] === `${parts[0]}=${parts[1]}`) continue;
+    out.push(args[i]);
+  }
+  return out;
+}
+
 /** A CLI option's identity (`--approval-mode=plan` → `--approval-mode`);
  *  positional values come back verbatim. */
 function cliOptionName(token: string): string {

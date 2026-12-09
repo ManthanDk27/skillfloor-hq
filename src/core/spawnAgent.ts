@@ -27,7 +27,7 @@ import { withCodexFolder } from '../shared/codexRemote';
 import { pickResumableSession } from '../shared/resumeKey';
 import { chooseResumeSession, providerSessionStore, sessionIdFits, type DirLister, type StoreContext } from '../shared/resumeStore';
 import { slowSpawnDelayMs } from '../shared/restoreSlow';
-import { argsWithAutoModeFlag, inferAgentProvider, isClaudeProvider, nonInteractiveEnvForProvider, providerPreset, installInfoForProvider } from '../shared/agentProvider';
+import { argsWithAutoModeFlag, argsWithoutAutoModeFlag, inferAgentProvider, isClaudeProvider, nonInteractiveEnvForProvider, providerPreset, installInfoForProvider } from '../shared/agentProvider';
 import { buildMissingCliScript, chooseInstallRung, describeMissingCli } from '../main/cliInstall';
 import { isPrintModeRun, type CliSetupState } from '../shared/cliSetup';
 import { checkSignedIn, hasSignInCheck } from '../main/cliReadiness';
@@ -421,7 +421,10 @@ export function createSpawnAgent<O extends PtyOwner>(d: SpawnDeps<O>): (opts: Ag
     // is a no-op and a flag the user typed on purpose, either way, is kept. Auto
     // mode off changes nothing. Before ensureAgent, so the provider's positional
     // hive prompt stays the last argument.
-    if (opts.hive) opts.args = argsWithAutoModeFlag(opts.args ?? [], readConfig().autoMode === true, provider);
+    if (opts.hive) {
+      const auto = readConfig().autoMode === true;
+      opts.args = auto ? argsWithAutoModeFlag(opts.args ?? [], true, provider) : argsWithoutAutoModeFlag(opts.args ?? [], provider);
+    }
     // If the agent carries hive metadata, provision its workspace and add
     // provider-specific spawn injection. Non-Claude providers get shared AGENT_*
     // env only; Claude Code also gets prompt/settings hook args.

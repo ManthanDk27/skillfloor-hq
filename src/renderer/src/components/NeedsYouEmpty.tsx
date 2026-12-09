@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { agoText, useFloorActivity } from '@/store/floorActivity';
 import { useStore } from '@/store/store';
+import { terminalAutomationBlockFor } from './terminalPool';
 
 /**
  * SkillFloor HQ: the Needs you tab when nothing is waiting on the person: a
@@ -40,10 +41,17 @@ export function NeedsYouEmpty() {
   const select = useStore((s) => s.select);
   // A worker can be stuck without a question card (it asks in its terminal):
   // then this screen names them instead of saying nothing needs you.
-  const stuck = agents.filter((a) => a.status === 'blocked');
-  // Re-render each 30 s so "2m ago" stays true.
+  // Also one held by a Claude question on its screen (a start-up menu like
+  // "use my browser?"), which sets no status: it only waits.
+  const asking = (a: { ptyId?: string }): boolean => {
+    const b = a.ptyId ? terminalAutomationBlockFor(a.ptyId) : null;
+    return b === 'setup' || b === 'picker';
+  };
+  const stuck = agents.filter((a) => a.status === 'blocked' || asking(a));
+  const requestTab = useStore((s) => s.requestCommandCenterTab);
+  // Re-render every few seconds so a new question and "2m ago" stay true.
   const [, tick] = useState(0);
-  useEffect(() => { const iv = setInterval(() => tick((n) => n + 1), 30000); return () => clearInterval(iv); }, []);
+  useEffect(() => { const iv = setInterval(() => tick((n) => n + 1), 3000); return () => clearInterval(iv); }, []);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontFamily: 'var(--cth-font-ui)' }}>
       {stuck.length > 0 ? (
@@ -57,10 +65,10 @@ export function NeedsYouEmpty() {
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: 'block', fontWeight: 700, fontSize: 15, color: 'var(--cth-ink-900)' }}>{a.name} needs you</span>
                 <span style={{ display: 'block', fontSize: 12, color: 'var(--cth-ink-500)' }}>
-                  {a.action || 'waiting for your answer in their terminal'}
+                  {a.status !== 'blocked' && asking(a) ? 'Claude is asking them a question in their terminal' : (a.action || 'waiting for your answer in their terminal')}
                 </span>
               </span>
-              <button onClick={() => select(a.id)} style={{
+              <button onClick={() => { select(a.id); requestTab('terminal'); }} style={{
                 border: 'none', cursor: 'pointer', borderRadius: 'var(--cth-radius-sm)', padding: '7px 12px',
                 background: 'var(--cth-primary)', color: 'var(--cth-primary-text)', fontWeight: 700, fontSize: 12,
                 fontFamily: 'var(--cth-font-ui)', flexShrink: 0

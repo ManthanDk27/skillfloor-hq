@@ -188,6 +188,11 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
     ? t('queueComposer.busyQueued', { name: agent.name, count: queue.length })
     : deliveryPaused && !queue[0]?.manual
     ? t('queueComposer.heldFloor')
+    // SkillFloor: main held it behind an earlier send of ours; say so rather than "sending".
+    : queue[0]?.behind
+    ? `held: an earlier message to ${agent.name} has not gone through yet. Waiting for it.`
+    : deliveryPaused
+    ? `paused for the floor; "send now" messages still go to ${agent.name}`
     : t('queueComposer.sendingOneByOne', { name: agent.name });
 
   return (

@@ -548,7 +548,7 @@ const DEFAULTS: HarnessConfig = {
   harnessHome: null,
   recentHives: [],
   registeredRepos: [],
-  autoMode: true,
+  autoMode: false,
   orchestratorMaySpawn: true,
   defaultCommand: 'claude',
   godProvider: 'claude',

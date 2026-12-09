@@ -646,7 +646,7 @@ export function terminalScreenLines(ptyId: string, grid?: { cols: number; rows: 
 
 /** Claude's first-run and sign in screens, read from the rows on screen now
  *  (not the scrollback, so a screen already answered does not hold). */
-const SETUP_SCREEN = /choose the text style|select login method|paste code here if prompted|security notes:|do you trust the files|press enter to continue/i;
+const SETUP_SCREEN = /choose the text style|select login method|paste code here if prompted|security notes:|do you trust the files|press enter to continue|extension detected|enter to confirm/i;
 function onSetupScreen(entry: TerminalEntry): boolean {
   if (entry.exited) return false;
   try {

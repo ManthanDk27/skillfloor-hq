@@ -201,9 +201,12 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
             Short labels — the tooltips carry the full explanation. */}
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
           <PixelButton
-            variant={floorDeliveryPaused ? 'primary' : 'secondary'}
+            // SkillFloor: the button says what a click does. Paused is amber and
+            // reads "Paused · Resume"; running reads "Pause".
+            variant="secondary"
             size="sm"
             onClick={() => { void toggleFloorDelivery(); }}
+            style={floorDeliveryPaused ? { background: '#F3E4BC', color: '#5A400A', boxShadow: 'inset 0 0 0 2px #DCAB3C' } : undefined}
           >
             <span
               className="cth-tip cth-tip-wrap"
@@ -215,8 +218,8 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
                 : t('commandCenter.deliveryHoldAria')}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
             >
-              <Icon name={floorDeliveryPaused ? 'pause' : 'play'} />
-              {floorDeliveryPaused ? t('commandCenter.deliveryPaused') : t('commandCenter.deliveryAuto')}
+              <Icon name={floorDeliveryPaused ? 'play' : 'pause'} />
+              {floorDeliveryPaused ? 'Paused · Resume' : 'Pause'}
             </span>
           </PixelButton>
           {/* Floor-level surface with no agent of its own: the honest target is

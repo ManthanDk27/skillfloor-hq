@@ -63,6 +63,8 @@ const QUIESCE_POLL_MS = 4000;
 // After a god/agent spawn, hold off the inbox-wake + queue-drain typers for this
 // long while the readiness handshake + provider-specific boot sequence runs.
 const BOOT_GRACE_MS = 35_000;
+/** SkillFloor: no Remote Control on boot (local only). */
+const SKILLFLOOR_REMOTE_CONTROL = false;
 // Delay before typing a one-time TUI protocol seed into a fresh worker (3b) —
 // long enough for the TUI to finish painting and surface any permission prompt.
 // submitToPty additionally waits for the terminal's readiness handshake.
@@ -610,7 +612,26 @@ export function useHive(config: HarnessConfig | null): void {
       bootGraceUntil.current[GOD_ID] = Date.now() + BOOT_GRACE_MS;
       void (async () => {
         try {
-          const remoteCommand = remoteControlCommandForProvider(godProvider, godName);
+          // SkillFloor: a Boss that is not connected to Claude yet is on Claude's
+          // first-run screens, which take typing as answers: the orientation
+          // was swallowed there. Wait (boot grace held) until he is connected
+          // and the screens are gone, then boot him as usual.
+          if (godProvider === 'claude') {
+            const until = Date.now() + 60 * 60_000;
+            const ready = async (): Promise<boolean> =>
+              (await window.cth.claudeAuthStatus().catch(() => null)) !== false
+              && terminalAutomationBlockFor(GOD_PTY) !== 'setup';
+            while (!cancelled && Date.now() < until && !(await ready())) {
+              bootGraceUntil.current[GOD_ID] = Date.now() + BOOT_GRACE_MS;
+              await new Promise((r) => setTimeout(r, 3000));
+            }
+            if (cancelled) return;
+            bootGraceUntil.current[GOD_ID] = Date.now() + BOOT_GRACE_MS;
+          }
+          // SkillFloor is local only: Remote Control (a link to claude.ai) is
+          // not switched on for the person. Claude now asks before enabling it,
+          // and that menu left the Boss waiting on every start.
+          const remoteCommand = SKILLFLOOR_REMOTE_CONTROL ? remoteControlCommandForProvider(godProvider, godName) : null;
           if (remoteCommand) {
             // settleMs pauses the chain ~1.5s after /remote-control before the
             // orientation prompt (fresh spawns only) is submitted next. Main types it only at a
@@ -1367,6 +1388,13 @@ export function useHive(config: HarnessConfig | null): void {
         // the one inside dispatch would have changed nothing.
         if (!messageQueues[a.id]?.length) continue;
         const head = messageQueues[a.id][0];
+        // SkillFloor: a /compact left over for a session that has since started
+        // fresh (almost nothing in context) has nothing to compact: drop it so
+        // it does not sit at the head of the queue.
+        if (isCompactionCommand(head.text) && typeof a.contextTokens === 'number' && a.contextTokens < 5_000) {
+          useStore.getState().removeQueuedMessage(a.id, head.id);
+          continue;
+        }
         if (forceCompactDue({
           force: compactRule.current?.force === true, head, isCompact: isCompactionCommand(head.text),
           status: a.status, provider: inferAgentProvider(a.command, a.provider),
