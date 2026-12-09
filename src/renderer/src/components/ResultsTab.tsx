@@ -1,6 +1,6 @@
 /* SkillFloor HQ: Results. What the office has made so far: the current
    project's progress (done, working now, waiting), every file in its folder with
-   who made it and whether the Reviewer passed it, and once every card is done,
+   who made it and whether the Manager passed it, and once every card is done,
    a button that opens the finished product (a web page on 127.0.0.1, or a
    script's output). Earlier projects are listed below.
 
@@ -19,7 +19,7 @@ const projectOf = (t: HiveTask): string => {
   return i > 0 ? t.title.slice(0, i).trim() : 'Other jobs';
 };
 const timeOf = (t: HiveTask): number => Date.parse(t.createdAt) || 0;
-const isReview = (t: HiveTask): boolean => /review/i.test(t.title) || /review/i.test(t.assignee ?? '');
+const isReview = (t: HiveTask): boolean => /review|manag/i.test(t.title) || /review|manag/i.test(t.assignee ?? '');
 const ago = (ms: number): string => {
   const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
   return m < 1 ? 'just now' : m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
@@ -150,7 +150,7 @@ ${t.result ?? ''}`.toLowerCase().indexOf(base);
         {big && pf.length > 0 && <h3 style={H3}>What was made</h3>}
         {big && pf.map((f) => {
           const t = makerOf(p, f);
-          const state = !t ? '' : t.status === 'done' ? (ok ? ' · checked by the Reviewer ✓' : ' · done') : ' · working on it…';
+          const state = !t ? '' : t.status === 'done' ? (ok ? ' · checked by the Manager ✓' : ' · done') : ' · working on it…';
           return (
             <div key={f.rel} style={ROW}>
               <div style={{ flex: 1, minWidth: 0 }}>

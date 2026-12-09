@@ -955,7 +955,7 @@
     },
     "persona": {
       "headline": "YOUR AI OFFICE, LIVE",
-      "body": "SkillFloor HQ turns Claude Code into an office you can watch. The Boss takes your tasks, a team of workers (your skills, plugins and languages) does the work at their desks, and the Reviewer checks it before it's done. Penny keeps an eye on your tokens.",
+      "body": "SkillFloor HQ turns Claude Code into an office you can watch. The Boss takes your tasks, a team of workers (your skills, plugins and languages) does the work at their desks, and the Manager checks it and reports to the Boss. Penny keeps an eye on your tokens.",
       "bodyLocal": " Everything runs on this machine.",
       "ask": "FIRST — WHO ARE YOU? (we'll tailor the setup)",
       "technicalTitle": "I'M TECHNICAL",

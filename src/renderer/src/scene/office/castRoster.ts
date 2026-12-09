@@ -59,7 +59,7 @@ export interface CastMember {
 // in teamArt.ts.
 export const OFFICE_CAST: CastMember[] = [
   { name: 'michael',    displayName: 'Boss',            shirt: '#5a6b8c', blurb: 'Runs the floor' },
-  { name: 'angela',     displayName: 'Reviewer',        shirt: '#8a86a6', blurb: 'Checks the work before it is done' },
+  { name: 'angela',     displayName: 'Manager',         shirt: '#8a86a6', blurb: 'Runs the team and reports to the Boss' },
   { name: 'toby',       displayName: 'Penny',           shirt: '#c9a227', blurb: 'Token saver' },
   { name: 'kelly',      displayName: 'QA Tester',       shirt: '#8e4fa8', blurb: 'Clicks every button to find bugs' },
   { name: 'ryan',       displayName: 'Web Researcher',  shirt: '#e6e6e6', blurb: 'Searches the web, reads docs, looks at the site' },

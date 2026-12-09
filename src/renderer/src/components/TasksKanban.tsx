@@ -98,6 +98,20 @@ const COLUMNS: { key: Status; labelKey: string; accent: string }[] = [
 ];
 
 const POLL_MS = 5000;
+/** SkillFloor: a done card stays on the board this long, then fades away. The
+ *  progress bar still counts it, and the Results tab still lists its files. */
+const DONE_SHOWN_MS = 2 * 60_000;
+const DONE_FADE_MS = 1500;
+/** When each card was first seen done (this run). Kept at module level so it
+ *  survives switching tabs. */
+const doneSince = new Map<string, number>();
+function stampMs(t: HiveTask): number | undefined {
+  for (const v of [t.doneAt, t.completedAt, t.updatedAt]) {
+    const n = v ? Date.parse(v) : NaN;
+    if (Number.isFinite(n)) return n;
+  }
+  return undefined;
+}
 
 /** Deterministic fallback id derived from a task's content (djb2 → base36).
  *  Used for tasks lacking a valid string id so re-parsing tasks.json on every
@@ -228,6 +242,11 @@ export function TasksKanban() {
   }, [refresh]);
 
   const restorableAgents = useStore((s) => s.restorableAgents);
+  const archivedAgents = useStore((s) => s.archivedAgents);
+  // A clock for the done-card fade.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(id); }, []);
+  const [showFinished, setShowFinished] = useState(false);
   /** Resolve an assignee id to a display name — falls back to the restorable
    *  roster so a done card keeps its author's name even after that worker's
    *  terminal is gone, then to the raw id. */
@@ -241,7 +260,20 @@ export function TasksKanban() {
   // SkillFloor HQ: progress rows. A project bar on top (tasks done of all),
   // then one row per task, the ones being worked on first.
   const ORDER: Record<Status, number> = { doing: 0, blocked: 1, todo: 2, done: 3 };
-  const rows = [...tasks].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+  for (const x of tasks) {
+    if (x.status !== 'done') { doneSince.delete(x.id); continue; }
+    if (!doneSince.has(x.id)) {
+      // A stamp from the ledger wins (an old card stays gone after a restart);
+      // without one the clock starts now.
+      const st = stampMs(x);
+      doneSince.set(x.id, st !== undefined && st < now ? st : now);
+    }
+  }
+  const ageOf = (x: HiveTask): number => (x.status === 'done' ? now - (doneSince.get(x.id) ?? now) : 0);
+  const hiddenCount = tasks.filter((x) => ageOf(x) >= DONE_SHOWN_MS + DONE_FADE_MS).length;
+  const rows = [...tasks]
+    .filter((x) => showFinished || ageOf(x) < DONE_SHOWN_MS + DONE_FADE_MS)
+    .sort((a, b) => ORDER[a.status] - ORDER[b.status]);
   const done = tasks.filter((x) => x.status === 'done').length;
   const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
   return (
@@ -260,14 +292,16 @@ export function TasksKanban() {
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '0 12px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
         {rows.length === 0 && (
           <div style={{ fontSize: 13, color: 'var(--cth-ink-500)', textAlign: 'center', padding: '24px 0' }}>
-            Tell the Boss what to build and the tasks show up here.
+            {tasks.length ? 'All caught up. Finished work is in the Results tab.' : 'Tell the Boss what to build and the tasks show up here.'}
           </div>
         )}
         {rows.map((x) => {
-          const who = agents.find((a) => a.id === x.assignee);
+          const who = agents.find((a) => a.id === x.assignee) ?? archivedAgents.find((a) => a.id === x.assignee);
+          const age = ageOf(x);
+          const fading = !showFinished && age >= DONE_SHOWN_MS;
           return (
+            <div key={x.id} style={{ opacity: fading ? 0 : 1, transition: `opacity ${DONE_FADE_MS}ms ease` }}>
             <TaskRow
-              key={x.id}
               task={x}
               assigneeName={nameFor(x.assignee)}
               character={who?.character}
@@ -275,8 +309,20 @@ export function TasksKanban() {
               onOpen={() => openTaskDetail(x.id)}
               onDismiss={() => dismissTask(x.id)}
             />
+            </div>
           );
         })}
+        {(hiddenCount > 0 || showFinished) && (
+          <button
+            onClick={() => setShowFinished((v) => !v)}
+            style={{
+              alignSelf: 'center', marginTop: 4, background: 'transparent', border: 0, cursor: 'pointer',
+              color: 'var(--cth-ink-500)', fontSize: 12, textDecoration: 'underline', fontFamily: 'inherit'
+            }}
+          >
+            {showFinished ? 'Hide finished tasks' : `Show ${hiddenCount} finished ${hiddenCount === 1 ? 'task' : 'tasks'}`}
+          </button>
+        )}
       </div>
     </div>
   );

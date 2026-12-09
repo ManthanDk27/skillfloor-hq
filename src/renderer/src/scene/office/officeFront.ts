@@ -62,10 +62,25 @@ const SIGNS: Array<[string, number, number, number, number, number?]> = [
   ['MEETING ROOM', 687, 38, 851, 72],
   ['BOSS OFFICE', 197, 42, 334, 68],
   ['BREAK ROOM', 1404, 45, 1553, 79],
-  ['REVIEWER', 144, 456, 248, 482],
+  ['MANAGER', 144, 456, 248, 482],
   ['STORAGE', 1476, 493, 1585, 519],
   ['ENTRANCE', 750, 901, 854, 935, 0xffe3a6],
 ];
+
+/** SkillFloor: floor texts drawn at a fixed size (room signs, Penny's board).
+ *  The floor re-renders each one at its real on-screen size whenever the zoom
+ *  changes (sharpenFloorTexts), so they stay crisp instead of being squeezed
+ *  down from a big texture. */
+export const floorTexts = new Set<Text>();
+export function sharpenFloorTexts(rendererResolution: number): void {
+  for (const t of floorTexts) {
+    if (t.destroyed) { floorTexts.delete(t); continue; }
+    const m = t.worldTransform;
+    const onScreen = Math.hypot(m.a, m.b) * rendererResolution;
+    const want = Math.max(1, Math.round(onScreen * 4) / 4);
+    if (Math.abs(t.resolution - want) > 0.01) t.resolution = want;
+  }
+}
 
 /** Sits above every avatar (zIndex = world y) and below name tags. */
 const SIGN_Z = 9000;
@@ -90,10 +105,10 @@ export async function addOfficeFront(
       text: label,
       resolution: 6,
       style: {
-        fontFamily: 'monospace',
-        fontWeight: 'bold',
+        fontFamily: 'Inter, "Segoe UI", sans-serif',
+        fontWeight: '800',
         fontSize: 21 * k,
-        letterSpacing: 1.5 * k,
+        letterSpacing: 0.6 * k,
         fill: fill ?? 0xf4e7c8,
         dropShadow: { color: 0x000000, alpha: 0.4, distance: 2 * k, angle: Math.PI / 2, blur: 0 },
       },
@@ -105,7 +120,9 @@ export async function addOfficeFront(
     t.position.set(((x0 + x1) / 2) * k, ((y0 + y1) / 2) * k);
     t.zIndex = SIGN_Z;
     t.eventMode = 'none';
+    t.roundPixels = true;
     layer.addChild(t);
+    floorTexts.add(t);
   }
 }
 

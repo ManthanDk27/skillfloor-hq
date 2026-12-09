@@ -6928,7 +6928,7 @@ completionWatcher.start();
  *  never a job title. A name that already holds a skill word is kept; else the
  *  first skill word in the objective names it; else the name stays. */
 const SKILL_WORDS: ReadonlyArray<[RegExp, string]> = [
-  [/\breview/i, 'Reviewer'], [/\breact\b/i, 'React'], [/\btailwind/i, 'Tailwind'], [/\bnext\.?js\b/i, 'Next.js'],
+  [/^manage/i, 'Manager'], [/\breview/i, 'Manager'], [/\breact\b/i, 'React'], [/\btailwind/i, 'Tailwind'], [/\bnext\.?js\b/i, 'Next.js'],
   [/\btypescript\b|\.tsx?\b/i, 'TypeScript'], [/\bpython\b|\.py\b/i, 'Python'], [/\bjava\b/i, 'Java'],
   [/\bc\+\+|\.cpp\b/i, 'C++'], [/\bjavascript\b|\.js\b/i, 'JavaScript'], [/\bhtml\b|\.html?\b/i, 'HTML'],
   [/\bcss\b/i, 'CSS'], [/\bgit(hub)?\b/i, 'GitHub'], [/\bsupabase\b/i, 'Supabase'], [/\bfigma\b/i, 'Figma'],
@@ -6971,6 +6971,9 @@ interface SpawnRequest {
   slackAbout?: unknown;                                // 0.5.6: what the brief says about the message (slackAboutOf)
   isolate?: boolean;                                   // default true (fresh worktree)
   tokenCap?: number;                                   // optional per-worker token cap (advisory P1)
+  /** SkillFloor: the temp sends its done report to this temp (the office
+   *  Manager, "worker-<id>") instead of the one who started it. */
+  reportTo?: string;
   // Appearance on the office floor. Both optional and both validated renderer-side
   // against the real cast and accent lists, so a bad value degrades to the default
   // rather than breaking the card.
@@ -7481,11 +7484,27 @@ async function processSpawnRequest(filePath: string, from: string): Promise<void
     if (from !== ORCHESTRATOR_ASKER) {
       context = `[REPORT] ${from} started you. Send your "act":"done" message to "${from}", not to god. ${from} merges your branch.\n\n` + context;
     }
+    // SkillFloor: a worker on a managed project reports to the Manager, who
+    // checks the work and sends the Boss one report for the whole project.
+    const isManager = /^manager\b/i.test(meta.name.trim());
+    // When the Boss names no Manager, a live Manager on the same project folder
+    // still gets the report: the team always reports to her while she is on.
+    const sameFolder = (a?: string, b?: string) => !!a && !!b && a.replace(/[\\/]+$/, '').toLowerCase() === b.replace(/[\\/]+$/, '').toLowerCase();
+    const liveManager = isManager ? undefined : [...liveWorkers.values()].find((w) =>
+      w.workerId !== workerId && !w.releasing && /^manager\b/i.test((w.name ?? '').trim()) && sameFolder(w.request?.cwd, raw.cwd))?.workerId;
+    const reportTo = typeof raw.reportTo === 'string' && /^worker-[A-Za-z0-9._-]+$/.test(raw.reportTo) && raw.reportTo !== workerId
+      ? raw.reportTo : liveManager ?? from;
+    if (reportTo !== from) {
+      context = `[REPORT] You report to the Manager, "${reportTo}". Send your "act":"done" message to "${reportTo}", not to god: say which files you made and that they work.\n\n` + context;
+    }
+    if (isManager) {
+      context = `[MANAGER] You are the office Manager for this project. The workers named in your objective report to you: each sends you one "act":"done" message. First look in the project folder: a worker whose files are already there has finished and will not write to you, so check those files now. Then wait only for the ones still working (new mail wakes you; do not poll). For each file they made, check that it exists, matches what was asked, and works (run scripts with their own interpreter; read pages for broken links to their style and script files). Do not rewrite their work. When all have reported, send god ONE "act":"done" message: one line per file with PASS or FAIL and a reason for each FAIL, then a one-line verdict. Never message god before that.\n\n` + context;
+    }
     // The catalog path is spelled absolute and joined natively: `$AGENT_DIR` is
     // POSIX only and was dead on a Windows floor.
     const skillFile = join(hive.root() ?? '', 'agents', workerId, '.claude', 'skills', 'capabilities', 'SKILL.md');
     // The done goes to whoever asked (0.5.6), and that one merges the branch.
-    const suffix = `\n\n[CAPABILITIES] Read ${skillFile} once (or run /capabilities) before you start: it lists your date skills (/today, /last30Days, /lastQuarter and more) and the integrations you reach through the loopback broker (MD_BROKER_URL is set for you), with how to call each. Resolve any time window with the date skills, never by hand.\n\n[DONE] When finished, send ${from} ONE outbox message with "act":"done" and a short result summary; that releases you (terminal closed, your branch handed to ${from}). Do not push to any remote; ${from} is the only integrator.`;
+    const suffix = `\n\n[CAPABILITIES] Read ${skillFile} once (or run /capabilities) before you start: it lists your date skills (/today, /last30Days, /lastQuarter and more) and the integrations you reach through the loopback broker (MD_BROKER_URL is set for you), with how to call each. Resolve any time window with the date skills, never by hand.\n\n[DONE] When finished, send ${reportTo} ONE outbox message with "act":"done" and a short result summary; that releases you (terminal closed, your branch handed to ${from}). Do not push to any remote; ${from} is the only integrator.`;
     hive.send({ to: workerId, conversation: `worker-${reqId}`, act: 'request', subject: meta.name, body: `${prefix}${context}${objective}${suffix}` }, from);
   } catch (e) {
     console.error('[worker] dispatch send failed:', e);

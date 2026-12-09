@@ -14,10 +14,11 @@ import { DeskScreen } from './DeskScreen';
 import { WorkScreen } from './officeAnims';
 import { getHabitPose } from './teamArt';
 import { InfoCard } from './infoCard';
+import { PennyBoard, type BoardMeter } from './pennyBoard';
 import { readTaskLedger, refreshTaskLedger, tasksOf } from '@/store/taskLedger';
 import { logFloorEvent } from '@/store/floorActivity';
 import { setOfficeRoutes, routePoint } from './officeRoutes';
-import { addOfficeFront, addOfficeDoors, seatPoseAt } from './officeFront';
+import { addOfficeFront, addOfficeDoors, seatPoseAt, sharpenFloorTexts } from './officeFront';
 import { MessageEnvelope, type MessageAct } from './MessageEnvelope';
 import { hexToNumber, DEFAULT_CHARACTER, castMemberFor } from './cast';
 import { subscribeAvatars } from './avatarRegistry';
@@ -101,6 +102,10 @@ interface Runtime {
   offTimer?: ReturnType<typeof setTimeout>;
   /** SkillFloor: has had work at least once (a new hire waits at the desk for it). */
   hasWorked?: boolean;
+  /** SkillFloor: since when (ms) the worker has sat at its desk this stretch. */
+  deskSince?: number;
+  /** SkillFloor: a finished job waiting for the worker to sit and type first. */
+  finishWait?: ReturnType<typeof setTimeout>;
   /** Break-room chair this worker sits on (index), if any. */
   cafeSeat?: number;
   /** Walked out of the entrance and vanished. */
@@ -376,8 +381,29 @@ export function OfficeFloor() {
         const g = charLayer.toGlobal(p);
         return { x: g.x, y: g.y };
       });
+      // SkillFloor: the floor's signs use the app's bold font; load it before drawing them.
+      try { await Promise.all([document.fonts.load('800 20px Inter'), document.fonts.load('600 20px Inter')]); } catch { /* fall back */ }
       await addOfficeFront(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
       const updateDoors = await addOfficeDoors(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
+      // SkillFloor: Penny's token board on her desk front; the figures refresh once a minute.
+      const pennyBoard = new PennyBoard(mapRenderer.width * mapRenderer.tileSize, 1672, 9001);
+      charLayer.addChild(pennyBoard.container);
+      const readPennyLimits = () => {
+        void window.cth.usageLimits({ fresh: false }).then((snap) => {
+          const claude = snap.engines.find((e) => e.engine === 'claude');
+          const pick = (kind: '5h' | 'weekly'): BoardMeter | null => {
+            const w = claude?.windows.find((x) => x.kind === kind);
+            return w ? { usedPercent: w.usedPercent, resetsAt: w.resetsAt } : null;
+          };
+          pennyBoard.set(pick('5h'), pick('weekly'));
+        }, () => { /* keep the last figures */ });
+      };
+      readPennyLimits();
+      const pennyTimer = window.setInterval(() => {
+        if (mountIdRef.current !== mountId) { window.clearInterval(pennyTimer); return; }
+        readPennyLimits();
+        pennyT = PENNY_SECONDS; // her once-a-minute count, as the board refreshes
+      }, 60_000);
       // Click card: what a worker (or the whole team, for the Boss) has done,
       // is doing and has left. Fades on its own after a few seconds.
       const card = new InfoCard();
@@ -511,9 +537,11 @@ export function OfficeFloor() {
       };
       const hallSpots: Pt[] = [0, 1, 2, 3].map((i) => routePoint(`hall${i}`));
       const VISIT_SECONDS = 2.2;
+      /** SkillFloor: a worker types at its desk at least this long before its job shows done. */
+      const MIN_DESK_MS = 4000;
       // Phase 4: staff poses. The Boss points while someone stands at his desk;
       // the Reviewer reads, stamps and approves; Penny counts coins after work.
-      const PENNY_SECONDS = 3;
+      const PENNY_SECONDS = 3.6;
       let pennyT = 0, revT = 0;
       const wantPose = new Map<Character, string | null>();
       const setPose = (c: Character | undefined, who: string, habit: string | null) => {
@@ -532,7 +560,8 @@ export function OfficeFloor() {
           revT <= 0 ? null : revT < 0.8 ? 'read' : revT < 1.5 ? 'stamp' : revT < 2.2 ? 'stamp-done' : 'approve');
         pennyT = Math.max(0, pennyT - dt);
         const pt = PENNY_SECONDS - pennyT;
-        setPose(staffByName.get('toby'), 'toby', pennyT <= 0 ? null : pt < 0.9 ? 'count' : pt < 1.8 ? 'coins' : 'glad');
+        // SkillFloor: count the coins, stack them, then into the piggy bank.
+        setPose(staffByName.get('toby'), 'toby', pennyT <= 0 ? null : pt < 1.2 ? 'count' : pt < 2.4 ? 'coins' : 'piggy');
       };
       const trips = new Map<string, { spot: SpotName; then: (c: Character) => void }>();
       let reviewerBusy = false;
@@ -554,7 +583,7 @@ export function OfficeFloor() {
       const afterReview = (id: string, handedIn = true) => {
         const rt = runtimes.get(id);
         if (!rt) return;
-        if (handedIn) logFloorEvent('📥', `${nameOf(id)} handed in their work`, 'to the Reviewer');
+        if (handedIn) logFloorEvent('📥', `${nameOf(id)} handed in their work`, 'to the Manager');
         if (rt.offTimer) { clearTimeout(rt.offTimer); rt.offTimer = undefined; }
         rt.afterReview = true;
         const c = rt.character;
@@ -1729,7 +1758,7 @@ export function OfficeFloor() {
       const staff: Character[] = [];
       const staffByName = new Map<string, Character>();
       if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__cthStaff = staffByName; // dev test hook
-      for (const [name, label, spot] of [['angela', 'Reviewer', 'desk-reviewer'], ['toby', 'Penny', 'desk-penny']] as const) {
+      for (const [name, label, spot] of [['angela', 'Manager', 'desk-reviewer'], ['toby', 'Penny', 'desk-penny']] as const) {
         const tile = mapRenderer.getSpawnPoint(spot);
         const member = theme.cast.byName[name];
         if (!tile || !member) continue;
@@ -1880,7 +1909,7 @@ export function OfficeFloor() {
         const idleLike = agent.status === 'idle' || agent.status === 'success';
         {
           const trip = trips.get(agent.id);
-          if (trip && !(trip.spot === 'boss' && (agent.status === 'working' || agent.status === 'thinking')) && !(trip.spot === 'reviewer' && idleLike)) cancelTrip(agent.id);
+          if (trip && !(trip.spot === 'boss' && (agent.status === 'working' || agent.status === 'thinking' || (idleLike && (rt.finishWait || finishedWork)))) && !(trip.spot === 'reviewer' && idleLike)) cancelTrip(agent.id);
         }
         const cheerUp = (ch: Character) => {
           // Hop for joy at the Reviewer's desk, then coffee or home time.
@@ -1890,12 +1919,33 @@ export function OfficeFloor() {
           pennyT = PENNY_SECONDS; // tokens were spent: Penny counts her coins
         };
         if (idleLike && finishedWork) {
-          logFloorEvent('✅', `${agent.name} finished a task`, );
-          c.setStatusGlyph(agent.status === 'success' ? 'success' : 'none');
-          c.hideThought();
-          requestVisit(agent.id, 'reviewer', cheerUp);
+          // SkillFloor: the job only shows done once the worker has sat and
+          // typed at its desk for a moment. A fast job waits for the walk.
+          if (rt.finishWait) clearTimeout(rt.finishWait);
+          const id = agent.id;
+          const name = agent.name;
+          const status = agent.status;
+          let sent = false, typing = false;
+          const step = () => {
+            rt.finishWait = undefined;
+            if (runtimes.get(id) !== rt) return;
+            const seatedFor = rt.deskSince === undefined ? 0 : Date.now() - rt.deskSince;
+            if (seatedFor >= MIN_DESK_MS) {
+              logFloorEvent('✅', `${name} finished a task`);
+              c.setStatusGlyph(status === 'success' ? 'success' : 'none');
+              c.hideThought();
+              requestVisit(id, 'reviewer', cheerUp);
+              return;
+            }
+            // Not at the desk yet: let a Boss trip finish (it ends at the desk), else go sit and type.
+            if (!sent && !trips.has(id) && !c.isSittingAtDesk()) { c.sitAtDesk(true); sent = true; }
+            if (c.isSittingAtDesk() && !typing) { c.sitAtDesk(true); typing = true; } // typing, with the glow
+            rt.finishWait = setTimeout(step, 300);
+          };
+          step();
           return;
         }
+        if (idleLike && rt.finishWait) return;
         if (idleLike && trips.get(agent.id)?.spot === 'reviewer') {
           c.setStatusGlyph(agent.status === 'success' ? 'success' : 'none');
           return;
@@ -1911,6 +1961,7 @@ export function OfficeFloor() {
               requestVisit(agent.id, 'boss', (ch) => ch.sitAtDesk(true));
             }
             if (rt.offTimer) { clearTimeout(rt.offTimer); rt.offTimer = undefined; }
+            if (rt.finishWait) { clearTimeout(rt.finishWait); rt.finishWait = undefined; }
             rt.hasWorked = true;
             if (trips.get(agent.id)?.spot !== 'boss') c.sitAtDesk(true);
             c.showThought(activity(agent), agent.carrying);
@@ -1981,10 +2032,16 @@ export function OfficeFloor() {
         const busy = reviewing.some((a) => a.status === 'working' || a.status === 'thinking');
         const angela = staffByName.get('angela');
         if (angela) {
-          if (busy) angela.showThought('checking the work 🔍'); else if (reviewerBusy) angela.hideThought();
+          if (busy) angela.showThought('checking the team’s work 🔍'); else if (reviewerBusy) angela.hideThought();
         }
         for (const id of reviewerIds) {
-          if (!reviewing.some((a) => a.id === id)) logFloorEvent('🔍', 'Reviewer finished checking the work');
+          if (reviewing.some((a) => a.id === id)) continue;
+          // SkillFloor: the Manager takes her one report to the Boss's office, then back to her desk.
+          logFloorEvent('📤', 'Manager reported to the Boss', 'the team’s work is checked');
+          if (angela && !angela.isVisiting()) {
+            angela.hideThought();
+            angela.visit(spots.boss.places[1], 'up', VISIT_SECONDS + 1, () => angela.sitAtDesk(false));
+          }
         }
         reviewerIds = new Set(reviewing.map((a) => a.id));
         reviewerBusy = busy;
@@ -2182,6 +2239,7 @@ export function OfficeFloor() {
       const everyoneFeet = () => [...[...runtimes.values()].map((r) => r.character), ...staff]
         .filter((c) => !c.isSitting())
         .map((c) => c.getPixelPosition());
+      let lastSignZoom = -1, signFrames = 0;
       const onTick = (ticker: Ticker) => {
         const dt = ticker.deltaMS / 1000;
         camera.update(dt);
@@ -2189,11 +2247,19 @@ export function OfficeFloor() {
         // Thought clouds counter-scale against the camera so their text never
         // renders below 1:1 screen size when the window/world shrinks.
         const zoom = world.scale.x;
+        // SkillFloor: re-draw the signs and Penny's board at their on-screen size.
+        if (zoom !== lastSignZoom) { lastSignZoom = zoom; signFrames = 3; }
+        if (signFrames > 0) { signFrames -= 1; if (signFrames === 0) sharpenFloorTexts(app.renderer.resolution); }
+        const nowMs = Date.now();
         for (const rt of runtimes.values()) {
           rt.character.setBubbleZoom(zoom);
           rt.character.update(dt);
+          // SkillFloor: how long it has sat at the desk (a job shows done only after a few seconds there).
+          if (rt.character.isSittingAtDesk() && !rt.character.isVisiting()) rt.deskSince ??= nowMs;
+          else rt.deskSince = undefined;
         }
         for (const c of staff) { c.setBubbleZoom(zoom); c.update(dt); }
+        pennyBoard.update(dt);
         for (const c of leaving) { c.setBubbleZoom(zoom); c.update(dt); }
         // Phase 3: no café, coffee or errand trips; workers stay at their desks.
         void updateCafeteria; void updateCoffeeRuns; void updateErrands;
