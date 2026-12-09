@@ -77,6 +77,9 @@
     "vite": "^5.4.8"
   },
   "overrides": {
+    "pixi.js": {
+      "@xmldom/xmldom": "^0.8.15"
+    },
     "app-builder-lib": {
       "@electron/rebuild": "$@electron/rebuild"
     }
