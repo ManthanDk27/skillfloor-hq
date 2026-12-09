@@ -5,6 +5,7 @@ import { Application, Container, Graphics, Ticker, Texture } from 'pixi.js';
 // PixiJS uses new Function() internally, blocked by Electron CSP — this patches it.
 import 'pixi.js/unsafe-eval';
 import { useStore, type Agent } from '@/store/store';
+import { setBossAnchor } from './bossAnchor';
 import { TiledMapRenderer } from './TiledMapRenderer';
 import { Camera } from './Camera';
 import { Character, paintCup } from './Character';
@@ -362,6 +363,14 @@ export function OfficeFloor() {
       const mapRenderer = new TiledMapRenderer(resolveThemeMap(theme), tilesetTextures, backdropTexture);
       world.addChild(mapRenderer.getContainer());
       const charLayer = mapRenderer.getCharacterContainer();
+      setBossAnchor(() => {
+        const boss = useStore.getState().agents.find((x) => x.isGod);
+        const rt = boss ? runtimes.get(boss.id) : undefined;
+        if (!rt) return null;
+        const p = rt.character.bubbleAnchor();
+        const g = charLayer.toGlobal(p);
+        return { x: g.x, y: g.y };
+      });
       await addOfficeFront(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
       const updateDoors = await addOfficeDoors(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
       // Click card: what a worker (or the whole team, for the Boss) has done,

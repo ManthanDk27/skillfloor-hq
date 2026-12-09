@@ -4715,6 +4715,23 @@ function startAgent(opts: AgentSpawnOptions, owner: Electron.WebContents | null)
  *  (the grid is cleared first, like the relaunch after an install), a binary
  *  still missing runs its installer, and the manual rung just draws the card
  *  again. Only a spawn that stopped at the card can be resumed this way. */
+/** SkillFloor: is the claude CLI signed in? Asks `claude auth status` (its own
+ *  answer, so it holds on every OS and for API keys too). A fixed command line
+ *  with no renderer input, so the shell is safe. null when it cannot tell. */
+ipcMain.handle('claude:authStatus', () => new Promise<boolean | null>((done) => {
+  let out = '';
+  let child: ReturnType<typeof spawn>;
+  try {
+    child = spawn('claude auth status', { shell: true, windowsHide: true, env: process.env });
+  } catch { done(null); return; }
+  const timer = setTimeout(() => { try { child.kill(); } catch { /* gone */ } done(null); }, 20_000);
+  child.stdout?.on('data', (b: Buffer) => { out += b.toString('utf8'); });
+  child.on('error', () => { clearTimeout(timer); done(null); });
+  child.on('close', () => {
+    clearTimeout(timer);
+    try { done(Boolean((JSON.parse(out.slice(out.indexOf('{'))) as { loggedIn?: unknown }).loggedIn)); } catch { done(null); }
+  });
+}));
 /** I2 part 2: the sign in modal's buttons. The link opened is the one main
  *  read from the CLI, never a string the renderer sends; a pasted code goes
  *  into the pty followed by Enter, as the person would have typed it;

@@ -178,6 +178,8 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
     ? t('queueComposer.heldDraft', { name: agent.name })
     : block === 'picker'
     ? t('queueComposer.heldPicker', { name: agent.name })
+    : block === 'setup'
+    ? `held: ${agent.name} is still connecting to Claude. Messages go out once that's done.`
     : block === 'exited'
     ? t('queueComposer.heldExited', { name: agent.name })
     : asking

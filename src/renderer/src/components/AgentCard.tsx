@@ -15,6 +15,7 @@ import type { AgentProvider } from '@shared/agentProvider';
 import type { AgentExit } from '@shared/agentExit';
 import { Ago } from './agentRow/Ago';
 import { ContextGauge, contextPercent, percentColor, segmentsOf } from './agentRow/ContextGauge';
+import { useClaudeSignIn, startBossSignIn } from '@/store/bossSignIn';
 
 export interface AgentCardProps {
   name: string;
@@ -95,9 +96,12 @@ export function AgentCard({
   // SURFACE, everyone shares the same 1px panel border, and selection is one
   // accent-independent ring, identical on every card, god included.
   const selectionRing = selected ? '0 0 0 2px var(--cth-primary)' : '';
+  // SkillFloor: the Boss's card says so when Claude is not signed in.
+  const signIn = useClaudeSignIn();
+  const notSignedIn = !!isGod && signIn.signedIn === false;
   const lift = (isGod ? -2 : 0) - (hover ? 1 : 0) - (selected ? 1 : 0);
   const godSurface: React.CSSProperties = isGod
-    ? { boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)' }
+    ? { boxShadow: `inset 0 0 0 ${notSignedIn ? 3 : 2}px ${notSignedIn ? '#C0533F' : 'var(--cth-ink-300)'}` }
     : {};
   const dropShadow = isGod
     ? `2px 3px 0 0 rgba(26,19,32,${hover ? 0.2 : 0.14})`
@@ -225,7 +229,9 @@ export function AgentCard({
                   style={{ flexShrink: 0, fontFamily: 'var(--cth-font-mono, ui-monospace, Menlo, monospace)', fontSize: 10, color: 'var(--cth-ink-500)', cursor: onTaskNoteClick ? 'pointer' : undefined }}
                 >{ticketId}</span>
               )}
-              <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{liveText}</span>
+              {notSignedIn
+                ? <span data-not-signed-in style={{ flex: 1, minWidth: 0, fontWeight: 700, color: '#C0533F', whiteSpace: 'nowrap' }}>● not connected</span>
+                : <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{liveText}</span>}
               {!exit && <Ago ts={lastTs} style={{ fontSize: 10 }} />}
             </div>
             {/* God: voice on its own compact row, above the gauge as before. */}
@@ -234,6 +240,18 @@ export function AgentCard({
                 style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, overflow: 'hidden', height: 14 }}
                 onClick={(e) => e.stopPropagation()}
               >
+                {notSignedIn && (
+                  <button
+                    type="button"
+                    data-boss-sign-in
+                    onClick={(e) => { e.stopPropagation(); startBossSignIn(); }}
+                    style={{
+                      fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 11, lineHeight: '14px',
+                      padding: '0 10px', border: 'none', borderRadius: 4, cursor: 'pointer',
+                      background: 'var(--cth-primary)', color: 'var(--cth-primary-text)'
+                    }}
+                  >{signIn.flow === 'waiting' ? 'Finish in browser…' : 'Connect'}</button>
+                )}
               </div>
             )}
             {/* The gauge, pinned to the card's bottom edge. */}

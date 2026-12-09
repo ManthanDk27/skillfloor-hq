@@ -611,6 +611,9 @@ export function isTerminalAutomationSafe(ptyId: string, now = Date.now()): boole
   // Batch 2: the terminal belongs to the card, the installer or the login.
   // A queued message typed there would be read by the wrong program.
   if (entry.cliMissing || entry.cliSetup) return false;
+  // SkillFloor: Claude's own first-run and sign in screens take Enter as an
+  // answer, so a queued message typed there is lost (it ate a real one).
+  if (onSetupScreen(entry)) return false;
   return canAutomateTerminal(automationStateOf(entry, now), now);
 }
 
@@ -639,6 +642,34 @@ export function terminalScreenLines(ptyId: string, grid?: { cols: number; rows: 
   } catch {
     return null; // never let a buffer read break delivery
   }
+}
+
+/** Claude's first-run and sign in screens, read from the rows on screen now
+ *  (not the scrollback, so a screen already answered does not hold). */
+const SETUP_SCREEN = /choose the text style|select login method|paste code here if prompted|security notes:|do you trust the files|press enter to continue/i;
+function onSetupScreen(entry: TerminalEntry): boolean {
+  if (entry.exited) return false;
+  try {
+    const buf = entry.term.buffer.active;
+    let text = '';
+    for (let y = buf.baseY; y < buf.baseY + entry.term.rows; y++) text += (buf.getLine(y)?.translateToString(true) ?? '') + ' ';
+    return SETUP_SCREEN.test(text);
+  } catch { return false; }
+}
+
+/** SkillFloor sign in: the last rows of this pty's buffer as text, opened or
+ *  not (xterm parses writes before open). Only read to spot the CLI's own
+ *  sign in screens; null when there is no live terminal. */
+export function terminalTailText(ptyId: string, rows = 40): string | null {
+  const entry = pool.get(ptyId);
+  if (!entry || entry.exited) return null;
+  try {
+    const buf = entry.term.buffer.active;
+    const end = buf.baseY + entry.term.rows;
+    const out: string[] = [];
+    for (let y = Math.max(0, end - rows); y < end; y++) out.push(buf.getLine(y)?.translateToString(true) ?? '');
+    return out.join(String.fromCharCode(10));
+  } catch { return null; }
 }
 
 /** Main's question while it submits into this pty (autosend): the screen,
@@ -862,6 +893,7 @@ export function terminalAutomationBlockFor(
   if (!ptyId) return null;
   const entry = pool.get(ptyId);
   if (!entry) return null;
+  if (onSetupScreen(entry)) return 'setup';
   return terminalAutomationBlock(automationStateOf(entry, now), now);
 }
 

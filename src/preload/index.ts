@@ -822,6 +822,8 @@ const api = {
     ipcRenderer.on(channel, listener);
     return () => ipcRenderer.removeListener(channel, listener);
   },
+  /** SkillFloor: whether the claude CLI is signed in (null: cannot tell). */
+  claudeAuthStatus: (): Promise<boolean | null> => ipcRenderer.invoke('claude:authStatus'),
   /** The modal's buttons. open-link opens the link MAIN read from the CLI,
    *  never one the renderer hands over; paste writes a code into the pty;
    *  dismiss closes the modal for this ask. */
