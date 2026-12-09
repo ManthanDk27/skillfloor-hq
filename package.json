@@ -2,10 +2,10 @@
   "name": "skillfloor-hq",
   "version": "0.1.0",
   "private": true,
-  "description": "Clones for you and your team, working 24/7 — a free, local-first multi-agent harness that turns the CLI coding agent you already run into a clone of you, coordinating an office of agents on your machine.",
+  "description": "A pixel office for Claude Code: the Boss takes your request, a Manager runs a team of skill workers, and you watch the work happen. Free and local.",
   "main": "out/main/index.js",
   "author": "Manthan Dakkhankar",
-  "homepage": "https://skillfloordiffl.in/",
+  "homepage": "https://github.com/ManthanDk27/skillfloor-hq",
   "repository": {
     "type": "git",
     "url": "https://github.com/ManthanDk27/skillfloor-hq.git"

@@ -399,6 +399,14 @@ export function OfficeFloor() {
         }, () => { /* keep the last figures */ });
       };
       readPennyLimits();
+      // The app asks the engines for fresh figures just after start; read again then.
+      for (const ms of [6_000, 15_000]) window.setTimeout(() => { if (mountIdRef.current === mountId) readPennyLimits(); }, ms);
+      // The Penny button in the top bar opens the same reset card.
+      const onPennyButton = () => {
+        if (mountIdRef.current !== mountId) { window.removeEventListener('skillfloor:penny', onPennyButton); return; }
+        pennyBoard.togglePop();
+      };
+      window.addEventListener('skillfloor:penny', onPennyButton);
       const pennyTimer = window.setInterval(() => {
         if (mountIdRef.current !== mountId) { window.clearInterval(pennyTimer); return; }
         readPennyLimits();

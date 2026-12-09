@@ -5102,8 +5102,11 @@ ipcMain.handle('dialog:chooseFolder', async (evt) => {
 function defaultProjectsParent(): string {
   // The same folder the Boss makes new projects in (hive.ts PROJECT FOLDERS), so
   // a project started from the button and one the Boss starts sit side by side.
+  // SkillFloor: exactly where the Boss makes them, <hive>/projects.
+  const hiveRoot = hive.root();
+  if (hiveRoot) return join(hiveRoot, 'projects');
   const home = readConfig().harnessHome;
-  return home ? join(home, 'projects') : join(app.getPath('documents'), 'SkillFloor Projects');
+  return home ? join(home, 'hive', 'projects') : join(app.getPath('documents'), 'SkillFloor Projects');
 }
 ipcMain.handle('project:defaultParent', () => defaultProjectsParent());
 ipcMain.handle('project:create', async (_evt, req: unknown) => {

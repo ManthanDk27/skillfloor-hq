@@ -11,7 +11,8 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useStore, type Agent } from '@/store/store';
 import { parseTasks, type HiveTask } from './TasksKanban';
 
-type FileRow = { name: string; rel: string };
+/** A file of a project: its name, its path inside `base`, and the folder that holds the project. */
+type FileRow = { name: string; rel: string; base: string };
 type Project = { key: string; tasks: HiveTask[]; started: number };
 
 const projectOf = (t: HiveTask): string => {
@@ -33,6 +34,14 @@ export function ResultsTab({ agent }: { agent: Agent }) {
   const openFileInIde = useStore((s) => s.openFileInIde);
   // The office folder: the Boss's, whichever agent the panel shows.
   const root = people.find((a) => a.isGod)?.cwd ?? agent.cwd;
+  // SkillFloor: a project sits in the office folder or in <hive>/projects
+  // (where the Boss and New project make them); look in both.
+  const bases = useMemo(() => {
+    const home = window.cth.harnessHomeSync?.();
+    const hiveProjects = home ? `${home.replace(/[\\/]+$/, '')}/hive/projects` : null;
+    return hiveProjects ? [root, hiveProjects] : [root];
+  }, [root]);
+  const [baseOf, setBaseOf] = useState<Record<string, string>>({});
   const [tasks, setTasks] = useState<HiveTask[]>([]);
   const [files, setFiles] = useState<Record<string, FileRow[]>>({});
   const [ran, setRan] = useState<{ name: string; output: string } | null>(null);
@@ -62,22 +71,29 @@ export function ResultsTab({ agent }: { agent: Agent }) {
     const keys = projects.slice(0, 6).map((p) => p.key).filter((k) => k !== 'Other jobs');
     void (async () => {
       const next: Record<string, FileRow[]> = {};
+      const bases_: Record<string, string> = {};
       for (const k of keys) {
-        const top = await window.cth.listDir(root, k).catch(() => null);
+        let top: Awaited<ReturnType<typeof window.cth.listDir>> | null = null;
+        let base = root;
+        for (const b of bases) {
+          top = await window.cth.listDir(b, k).catch(() => null);
+          if (top && top.ok) { base = b; break; }
+        }
         if (!top || !top.ok) continue;
+        bases_[k] = base;
         const rows: FileRow[] = [];
         for (const e of top.entries) {
           if (e.name.startsWith('.')) continue;
-          if (!e.isDir) { rows.push({ name: e.name, rel: `${k}/${e.name}` }); continue; }
-          const sub = await window.cth.listDir(root, `${k}/${e.name}`).catch(() => null);
-          if (sub && sub.ok) for (const f of sub.entries) if (!f.isDir && !f.name.startsWith('.')) rows.push({ name: `${e.name}/${f.name}`, rel: `${k}/${e.name}/${f.name}` });
+          if (!e.isDir) { rows.push({ name: e.name, rel: `${k}/${e.name}`, base }); continue; }
+          const sub = await window.cth.listDir(base, `${k}/${e.name}`).catch(() => null);
+          if (sub && sub.ok) for (const f of sub.entries) if (!f.isDir && !f.name.startsWith('.')) rows.push({ name: `${e.name}/${f.name}`, rel: `${k}/${e.name}/${f.name}`, base });
         }
         next[k] = rows.slice(0, 40);
       }
-      if (alive) setFiles(next);
+      if (alive) { setFiles(next); setBaseOf(bases_); }
     })();
     return () => { alive = false; };
-  }, [projects, root]);
+  }, [projects, root, bases]);
 
   const nameOf = (id?: string): string =>
     !id ? 'Boss' : ([...people, ...gone].find((a) => a.id === id)?.name ?? id.replace(/^worker-/, ''));
@@ -99,17 +115,17 @@ ${t.result ?? ''}`.toLowerCase().indexOf(base);
   };
   const reviewed = (p: Project): boolean => p.tasks.some((t) => isReview(t) && t.status === 'done' && !/fail/i.test(t.result ?? ''));
 
-  const preview = async (rel: string) => {
-    const r = await window.cth.previewOpen(root, rel);
+  const preview = async (f: FileRow) => {
+    const r = await window.cth.previewOpen(f.base, f.rel);
     setNote(r.ok ? `Opened ${r.url}` : (r.error ?? 'Could not open the preview.'));
   };
   const run = async (f: FileRow) => {
     setRan({ name: f.name, output: 'Running…' });
-    const r = await window.cth.previewRun(root, f.rel);
+    const r = await window.cth.previewRun(f.base, f.rel);
     setRan({ name: f.name, output: r.output });
   };
-  const open = (rel: string) => openFileInIde(`${root.replace(/[\\/]+$/, '')}/${rel}`, undefined, root);
-  const reveal = (rel: string) => { void window.cth.revealPath(`${root.replace(/[\\/]+$/, '')}/${rel}`); };
+  const open = (f: FileRow) => openFileInIde(`${f.base.replace(/[\\/]+$/, '')}/${f.rel}`, undefined, f.base);
+  const reveal = (base: string, rel: string) => { void window.cth.revealPath(`${base.replace(/[\\/]+$/, '')}/${rel}`); };
 
   if (!current) {
     return (
@@ -157,9 +173,9 @@ ${t.result ?? ''}`.toLowerCase().indexOf(base);
                 <div style={{ fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</div>
                 <div style={{ ...MUTED, fontSize: 11 }}>{t ? nameOf(t.assignee) : 'in the project folder'}{state}</div>
               </div>
-              {WEB.test(f.name) && <button style={BTN_MAIN} onClick={() => void preview(f.rel)}>Preview</button>}
+              {WEB.test(f.name) && <button style={BTN_MAIN} onClick={() => void preview(f)}>Preview</button>}
               {RUN.test(f.name) && <button style={BTN} onClick={() => void run(f)}>Run</button>}
-              <button style={BTN} onClick={() => open(f.rel)}>Open</button>
+              <button style={BTN} onClick={() => open(f)}>Open</button>
             </div>
           );
         })}
@@ -173,11 +189,11 @@ ${t.result ?? ''}`.toLowerCase().indexOf(base);
             <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
               {main && (
                 <button style={{ ...BTN_MAIN, background: '#F1B53D', borderColor: '#F1B53D', color: '#1E2B24' }}
-                  onClick={() => (WEB.test(main.name) ? void preview(main.rel) : void run(main))}>
+                  onClick={() => (WEB.test(main.name) ? void preview(main) : void run(main))}>
                   ▶ Open the finished product
                 </button>
               )}
-              <button style={{ ...BTN, background: 'transparent', color: '#fff', borderColor: '#F1B53D' }} onClick={() => reveal(p.key)}>Show in folder</button>
+              <button style={{ ...BTN, background: 'transparent', color: '#fff', borderColor: '#F1B53D' }} onClick={() => reveal(baseOf[p.key] ?? root, p.key)}>Show in folder</button>
             </div>
           </div>
         )}

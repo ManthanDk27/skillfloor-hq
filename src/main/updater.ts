@@ -180,6 +180,9 @@ function runCheck(): Promise<{ ok: boolean; error?: string }> {
         emit({ state: 'error', message: error });
         resolve({ ok: false, error });
       };
+      // SkillFloor: no published release yet (or the repo is still private)
+      // means there is nothing newer, not an error.
+      if (!r.ok && r.error === 'GitHub answered 404') { emit({ state: 'not-available' }); resolve({ ok: true }); return; }
       if (!r.ok) { fail(r.error); return; }
       const rel = (r.json ?? {}) as { tag_name?: unknown; html_url?: unknown; body?: unknown };
       const tag = typeof rel.tag_name === 'string' ? rel.tag_name : '';

@@ -482,7 +482,12 @@ export function App() {
           <span aria-hidden style={{ marginRight: 6 }}>{'➕'}</span>New project
         </button>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={PILL_PENNY}><span aria-hidden style={{ marginRight: 6 }}>{'🪙'}</span>Penny</span>
+          <button
+            className="cth-titlebar-nodrag"
+            title="Your Claude limits and when they reset"
+            onClick={() => window.dispatchEvent(new Event('skillfloor:penny'))}
+            style={PILL_PENNY}
+          ><span aria-hidden style={{ marginRight: 6 }}>{'🪙'}</span>Penny</button>
           <span style={{ ...PILL_LIMITS, padding: '1px 4px', display: 'inline-flex', alignItems: 'center' }}><LimitsChip /></span>
         </span>
         <button

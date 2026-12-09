@@ -215,7 +215,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
   // at the config-write boundary AND at ensureHarnessHome's mkdir, so every
   // downstream reader still sees one absolute path. No new IPC surface.
   useEffect(() => {
-    if (!home) setHome('~/HarnessAgents');
+    if (!home) setHome('~/SkillFloorHQ');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
