@@ -16,7 +16,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # The type check needs no native build: skip install scripts, so the
+      # node-pty rebuild (which needs Visual Studio) never runs here.
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Typecheck (node + web)
         run: npm run typecheck
