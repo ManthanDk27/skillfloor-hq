@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import brandLogoFull from '@brand/logo-full.png?url';
 import { Trans, useTranslation } from 'react-i18next';
 import { PixelPanel } from './PixelPanel';
 import { PixelButton } from './PixelButton';
@@ -288,6 +289,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
     }}>
       {/* SkillFloor HQ: the floors of the tower, bottom floor first. */}
       <aside style={{ background: 'var(--cth-cream-200)', padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto' }}>
+        <img src={brandLogoFull} alt="SkillFloor HQ" style={{ width: '100%', maxWidth: 200, alignSelf: 'center', imageRendering: 'pixelated' }} />
         <h2 style={{ margin: 0, fontFamily: 'var(--cth-font-display)', fontSize: 11, color: 'var(--cth-lemon)' }}>Moving in</h2>
         <ol aria-label="Setup steps" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
           {STEP_LABELS.map(([k, label], i) => {

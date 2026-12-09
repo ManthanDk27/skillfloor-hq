@@ -1,3 +1,4 @@
+import { isReviewerTemp } from '@/store/staff';
 import { useStore } from '@/store/store';
 import { useTaskLedger } from '@/store/taskLedger';
 
@@ -36,7 +37,7 @@ function Stat({ icon, label, value, sub }: { icon: string; label: string; value:
 export function StatCards() {
   const agents = useStore((s) => s.agents);
   const { tasks } = useTaskLedger(5000);
-  const workers = agents.filter((a) => !a.isGod);
+  const workers = agents.filter((a) => !a.isGod && !isReviewerTemp(a));
   const active = workers.filter((a) => a.status === 'working' || a.status === 'thinking').length;
   const all = tasks ?? [];
   const done = all.filter((x) => x.status === 'done').length;

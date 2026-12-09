@@ -9,6 +9,7 @@ import { IntegrityBanner } from './components/IntegrityBanner';
 import { crashReloadAtBoot } from './components/crashReload';
 import { holdBootSplash } from './components/bootSplash';
 import brandLogo from '@brand/logo.png?url';
+import brandLogoFull from '@brand/logo-full.png?url';
 import './design/global.css';
 import './i18n';
 // Stamps data-cth-season on <html> before the first paint, so the painter
@@ -26,9 +27,9 @@ document.head.appendChild(favicon);
 const splashMark = document.querySelector('#cth-splash .mk');
 if (splashMark) {
   const img = document.createElement('img');
-  img.src = brandLogo;
+  img.src = brandLogoFull;
   img.alt = 'SkillFloor HQ';
-  img.style.cssText = 'height:56px;width:auto;display:block';
+  img.style.cssText = 'height:180px;width:auto;display:block;image-rendering:pixelated';
   splashMark.replaceWith(img);
 }
 

@@ -1,3 +1,4 @@
+import { STAFF_LOOKS } from '@/store/staff';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SpritePortrait } from './SpritePortrait';
@@ -35,7 +36,7 @@ export function CharacterPicker({ value, onPick, accent, scale = 2, avatars: ava
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <Group title={t('avatars.picker.cast')}>
-        {OFFICE_CAST.map((c) => (
+        {OFFICE_CAST.filter((c) => !STAFF_LOOKS.has(c.name)).map((c) => (
           <Tile
             key={c.name}
             {...tileProps}

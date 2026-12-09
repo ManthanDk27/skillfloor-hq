@@ -1,3 +1,4 @@
+import { isReviewerTemp } from '@/store/staff';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '@/store/store';
 import { tasksOf, useTaskLedger } from '@/store/taskLedger';
@@ -27,7 +28,7 @@ function fmtTokens(n?: number): string | null {
 
 export function TeamCards() {
   const { t } = useTranslation();
-  const agents = useStore((s) => s.agents);
+  const agents = useStore((s) => s.agents).filter((a) => !isReviewerTemp(a));
   const select = useStore((s) => s.select);
   const selectedId = useStore((s) => s.selectedId);
   const { tasks } = useTaskLedger(5000);

@@ -40,6 +40,7 @@ import { canDeliverToAgent, canSendNowMidTurn, deliverWithAcknowledgement, promp
 import { forgetExitedTerminals } from '../../../shared/openQuestion';
 import { openQuestions } from '@/store/openQuestions';
 import { OFFICE_CAST, DEFAULT_CHARACTER } from '@/scene/office/castRoster';
+import { STAFF_LOOKS } from '@/store/staff';
 import { terminalWorkOrderPrompt } from '../../../shared/terminalWorkOrder';
 
 const GOD_ID = 'god';
@@ -63,6 +64,8 @@ const QUIESCE_POLL_MS = 4000;
 // After a god/agent spawn, hold off the inbox-wake + queue-drain typers for this
 // long while the readiness handshake + provider-specific boot sequence runs.
 const BOOT_GRACE_MS = 35_000;
+/** SkillFloor: how long a finished worker stays on the floor before it leaves. */
+const FINISHED_LINGER_MS = 30_000;
 /** SkillFloor: no Remote Control on boot (local only). */
 const SKILLFLOOR_REMOTE_CONTROL = false;
 // Delay before typing a one-time TUI protocol seed into a fresh worker (3b) —
@@ -1516,6 +1519,17 @@ export function useHive(config: HarnessConfig | null): void {
       // express: an agent named something else that should still look like a
       // particular character. Unknown values fall through to the inference rather
       // than breaking the card.
+      // SkillFloor: a worker with no look of its own gets one nobody on the
+      // floor is wearing (never a staff look), so two workers never look alike.
+      const freeWorkerLook = (id: string) => {
+        const looks = OFFICE_CAST.map((m) => m.name).filter((n) => !STAFF_LOOKS.has(n));
+        const worn = new Set(useStore.getState().agents.map((a) => a.character));
+        const free = looks.filter((n) => !worn.has(n));
+        let h = 0;
+        for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        const pool = free.length ? free : looks;
+        return pool.length ? pool[h % pool.length] : DEFAULT_CHARACTER;
+      };
       const castMember = (q?: string) =>
         q ? OFFICE_CAST.find((m) => m.name === q || m.displayName.toLowerCase() === q)?.name : undefined;
       // SkillFloor HQ: on a reload main can announce the orchestrator before this
@@ -1524,7 +1538,7 @@ export function useHive(config: HarnessConfig | null): void {
       const character = isGodRec ? 'michael' :
         castMember(rec.character?.trim().toLowerCase()) ??
         castMember((rec.name || rec.id).toLowerCase()) ??
-        DEFAULT_CHARACTER;
+        freeWorkerLook(rec.id);
       // Accent is otherwise hashed from the worker id, which is stable but not
       // choosable. An unrecognised accent keeps the hash.
       const askedAccent = SPAWN_ACCENTS.find((a) => a === rec.accent?.trim().toLowerCase());
@@ -1556,7 +1570,16 @@ export function useHive(config: HarnessConfig | null): void {
       useStore.getState().addAgent(agent, { keepSelection: true });
     });
     const offArchive = window.cth.onHiveAgentArchived?.((e) => {
-      if (e?.id) useStore.getState().archiveAgent(e.id);
+      if (!e?.id) return;
+      // SkillFloor: a worker that finished stays on the floor a moment, marked
+      // done, so its walk to the Reviewer and "finished a task" can play; then
+      // it leaves. One the person archives by hand still goes at once.
+      const a = useStore.getState().agents.find((x) => x.id === e.id);
+      if (!a || a.isGod) { useStore.getState().archiveAgent(e.id); return; }
+      useStore.getState().updateAgent(e.id, { status: 'success', action: 'done' });
+      setTimeout(() => {
+        if (useStore.getState().agents.some((x) => x.id === e.id)) useStore.getState().archiveAgent(e.id);
+      }, FINISHED_LINGER_MS);
     });
     return () => { offSpawn?.(); offArchive?.(); };
   }, [config?.onboardingComplete]);

@@ -1,3 +1,4 @@
+import { isReviewerTemp } from '@/store/staff';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { StatCards } from './StatCards';
 import { useShallow } from 'zustand/react/shallow';
@@ -28,7 +29,7 @@ export function AgentStrip({ config }: AgentStripProps) {
   // its own agent (StripEntry, below). The roster's ids change when an agent
   // is added, removed or reordered, and for nothing else, so the pty parser's
   // per chunk writes never render the strip.
-  const ids = useStore(useShallow((s) => s.agents.map((a) => a.id)));
+  const ids = useStore(useShallow((s) => s.agents.filter((a) => !isReviewerTemp(a)).map((a) => a.id)));
   const restorableAgents = useStore(s => s.restorableAgents);
   const selectedId = useStore(s => s.selectedId);
   const setAddAgentOpen = useStore(s => s.setAddAgentOpen);

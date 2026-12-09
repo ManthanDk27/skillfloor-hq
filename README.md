@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./docs/media/og-landing.png" alt="SkillFloor HQ: coolest app to use agents. Run an office of AI agents on subscriptions you already pay for." width="900">
+<img src="./brand/logo-full.png" alt="SkillFloor HQ logo: a pixel office desk above the name" width="420">
 
 # SkillFloor HQ
 

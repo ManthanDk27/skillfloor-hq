@@ -1501,7 +1501,8 @@ function teardownPty(id: string, reason: TeardownReason): void {
       // launch. The breaker's stop is held back from the automatic restore, so
       // a looping agent is not started again on its own.
       try {
-        if (wasWorker || reason === 'worker' || PERSON_ENDS.includes(reason)) {
+        // SkillFloor: a temp (worker-<id>) is one job; it never comes back at the next launch.
+        if (wasWorker || reason === 'worker' || PERSON_ENDS.includes(reason) || agentId.startsWith('worker-')) {
           hive.setArchived(agentId, true);
           hive.noteEndedOnItsOwn(agentId, null);
         } else if (reason === 'sleep') {
@@ -6913,6 +6914,23 @@ completionWatcher.start();
 
 /** A spawn-request god drops into HIVE_ROOT/spawn-requests/<id>.json. god authors
  *  these directly; `objective` and `cwd` are the only required fields. */
+/** SkillFloor: workers are named by the skill they use (React, Python, HTML…),
+ *  never a job title. A name that already holds a skill word is kept; else the
+ *  first skill word in the objective names it; else the name stays. */
+const SKILL_WORDS: ReadonlyArray<[RegExp, string]> = [
+  [/\breview/i, 'Reviewer'], [/\breact\b/i, 'React'], [/\btailwind/i, 'Tailwind'], [/\bnext\.?js\b/i, 'Next.js'],
+  [/\btypescript\b|\.tsx?\b/i, 'TypeScript'], [/\bpython\b|\.py\b/i, 'Python'], [/\bjava\b/i, 'Java'],
+  [/\bc\+\+|\.cpp\b/i, 'C++'], [/\bjavascript\b|\.js\b/i, 'JavaScript'], [/\bhtml\b|\.html?\b/i, 'HTML'],
+  [/\bcss\b/i, 'CSS'], [/\bgit(hub)?\b/i, 'GitHub'], [/\bsupabase\b/i, 'Supabase'], [/\bfigma\b/i, 'Figma'],
+  [/\btests?\b|\btesting\b/i, 'Tests'], [/\bdocs?\b|\breadme\b/i, 'Docs']
+];
+function skillfloorName(name: string, objective: string): string {
+  const own = SKILL_WORDS.find(([re]) => re.test(name));
+  if (own) return own[1] + (/\s(\d+)$/.exec(name)?.[0] ?? ''); // "Python Builder" -> "Python", "React 2" stays
+  const hit = SKILL_WORDS.find(([re]) => re.test(objective));
+  return hit ? hit[1] : name;
+}
+
 interface SpawnRequest {
   id?: string;
   /** What kind of request. 'slack' and 'inbound' requests (written by main for
@@ -7036,6 +7054,8 @@ function archiveRequest(filePath: string, sub: '.done' | '.failed', as = basenam
  *  own timestamp), falling back to the file's mtime when `created_at` is missing
  *  or unparseable. When neither yields a usable timestamp we DON'T count it
  *  (fail toward keeping the worker alive — the idle reaper is the backstop). */
+/** SkillFloor: when this app run started (restored temps' done reports count from here). */
+const APP_STARTED_AT = Date.now();
 function workerSignaledDone(workerId: string, spawnedAt: number): { body: string; at: number } | null {
   const root = hive.root();
   if (!root) return null;
@@ -7334,7 +7354,7 @@ async function processSpawnRequest(filePath: string, from: string): Promise<void
   const meta: AgentMeta = {
     id: workerId,
     // A clone is named after its source: `<agent name> (temp)`.
-    name: clone ? `${clone.name} (temp)` : typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : `Temp ${reqId.slice(0, 12)}`,
+    name: clone ? `${clone.name} (temp)` : skillfloorName(typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : `Temp ${reqId.slice(0, 12)}`, typeof raw.objective === 'string' ? raw.objective : ''),
     provider,
     // "temp" is the word on every screen and in every prompt (0.4.11). The id
     // prefix stays `worker-`: it is a contract with the ledger, the reaper and
@@ -7558,6 +7578,16 @@ async function ephemeralWorkerTick(): Promise<void> {
     //     no hive archive, no hive:agentArchived, frozen floor cards, and god
     //     kept mailing dead agents (seen live 2026-08-16 with worker-business/
     //     worker-qa/worker-bizreview). A double teardown is a harmless no-op.
+    // SkillFloor: a temp the app restored after a restart is not in liveWorkers,
+    // so its done report never released it (it sat on the floor for good).
+    // Release one that reported done since this launch the same way.
+    for (const p of ptyManager.list()) {
+      if (!p.id.startsWith('worker-') || liveWorkers.has(p.id)) continue;
+      if (workerSignaledDone(p.id, APP_STARTED_AT) === null) continue;
+      console.log(`[worker] restored ${p.id} signaled done — releasing`);
+      ptyManager.kill(p.id);
+      teardownPty(p.id, 'worker');
+    }
     for (const [workerId, rec] of [...liveWorkers]) {
       if (rec.releasing) continue;
       const done = workerSignaledDone(workerId, rec.spawnedAt);

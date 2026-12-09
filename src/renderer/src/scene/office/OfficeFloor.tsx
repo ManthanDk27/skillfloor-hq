@@ -6,6 +6,7 @@ import { Application, Container, Graphics, Ticker, Texture } from 'pixi.js';
 import 'pixi.js/unsafe-eval';
 import { useStore, type Agent } from '@/store/store';
 import { setBossAnchor } from './bossAnchor';
+import { isReviewerTemp } from '@/store/staff';
 import { TiledMapRenderer } from './TiledMapRenderer';
 import { Camera } from './Camera';
 import { Character, paintCup } from './Character';
@@ -96,6 +97,10 @@ interface Runtime {
   busySince?: number;
   /** After the Reviewer: off for coffee or gone home until the next task. */
   afterReview?: boolean;
+  /** SkillFloor: pending 'no work, go to the break room or home'. */
+  offTimer?: ReturnType<typeof setTimeout>;
+  /** SkillFloor: has had work at least once (a new hire waits at the desk for it). */
+  hasWorked?: boolean;
   /** Break-room chair this worker sits on (index), if any. */
   cafeSeat?: number;
   /** Walked out of the entrance and vanished. */
@@ -521,7 +526,8 @@ export function OfficeFloor() {
         const visiting = (name: SpotName) => spots[name].holders.some((id) => !!id && runtimes.get(id)?.character.isVisiting());
         const godId = useStore.getState().agents.find((a) => a.isGod)?.id;
         setPose(godId ? runtimes.get(godId)?.character : undefined, 'michael', visiting('boss') ? 'point' : null);
-        revT = visiting('reviewer') ? revT + dt : 0;
+        revT = visiting('reviewer') || reviewerBusy ? revT + dt : 0;
+        if (reviewerBusy && revT > 3) revT = 0.01; // keep reading and stamping while she reviews
         setPose(staffByName.get('angela'), 'angela',
           revT <= 0 ? null : revT < 0.8 ? 'read' : revT < 1.5 ? 'stamp' : revT < 2.2 ? 'stamp-done' : 'approve');
         pennyT = Math.max(0, pennyT - dt);
@@ -529,6 +535,8 @@ export function OfficeFloor() {
         setPose(staffByName.get('toby'), 'toby', pennyT <= 0 ? null : pt < 0.9 ? 'count' : pt < 1.8 ? 'coins' : 'glad');
       };
       const trips = new Map<string, { spot: SpotName; then: (c: Character) => void }>();
+      let reviewerBusy = false;
+      let reviewerIds = new Set<string>();
       const lineUp = (name: SpotName) => {
         const sp = spots[name];
         // Two places outside the door; anyone further back waits at their desk.
@@ -538,18 +546,23 @@ export function OfficeFloor() {
       // walk out of the entrance and vanish until the next task.
       const breakChairs: (string | null)[] = [null, null];
       // Recent activity (the Needs you tab's list): names come from the store.
+      /** SkillFloor: last known name, for the line logged after the agent is gone. */
+      const lastName = new Map<string, string>();
+      /** Workers walking out of the door after leaving the floor (still animated). */
+      const leaving = new Set<Character>();
       const nameOf = (id: string) => useStore.getState().agents.find((a) => a.id === id)?.name ?? 'Someone';
-      const afterReview = (id: string) => {
+      const afterReview = (id: string, handedIn = true) => {
         const rt = runtimes.get(id);
         if (!rt) return;
-        logFloorEvent('🔍', `Reviewer approved ${nameOf(id)}'s work`);
+        if (handedIn) logFloorEvent('📥', `${nameOf(id)} handed in their work`, 'to the Reviewer');
+        if (rt.offTimer) { clearTimeout(rt.offTimer); rt.offTimer = undefined; }
         rt.afterReview = true;
         const c = rt.character;
         const seat = breakChairs.indexOf(null);
         if (seat >= 0 && Math.random() < 0.5) {
           breakChairs[seat] = id;
           rt.cafeSeat = seat;
-          logFloorEvent('☕', `${nameOf(id)} took a coffee break`, 'after review');
+          logFloorEvent('☕', `${nameOf(id)} took a coffee break`, handedIn ? 'after review' : 'no work right now');
           c.visit(routePoint('coffee'), 'up', 1.5, () => {
             if (rt.cafeSeat !== seat) return;
             c.walkToPointAndThen(routePoint(`cafe${seat}`), () => { if (rt.cafeSeat === seat) c.sitInPlace('down'); });
@@ -563,6 +576,17 @@ export function OfficeFloor() {
             c.setBaseAlpha(0);
           });
         }
+      };
+      /** No work for a while: off to the break room or home (once). */
+      const OFF_DUTY_MS = 20_000;
+      const offDutySoon = (id: string, rt: Runtime) => {
+        if (rt.offTimer || rt.afterReview || !rt.hasWorked) return;
+        rt.offTimer = setTimeout(() => {
+          rt.offTimer = undefined;
+          const a = useStore.getState().agents.find((x) => x.id === id);
+          if (!a || a.isGod || rt.afterReview || trips.has(id)) return;
+          if (a.status === 'idle' || a.status === 'success') afterReview(id, false);
+        }, OFF_DUTY_MS);
       };
       const backToWork = (rt: Runtime, name: string) => {
         if (rt.away || rt.cafeSeat != null) logFloorEvent('👋', `${name} came back to work`);
@@ -1752,14 +1776,25 @@ export function OfficeFloor() {
         cancelTrip(id);
         if (rt.cafeSeat != null) breakChairs[rt.cafeSeat] = null;
         rt.screen?.destroy();
-        rt.character.hide(0);
-        // give the fade-out a moment, then destroy
-        setTimeout(() => rt.character.destroy(), 700);
         runtimes.delete(id);
+        const c = rt.character;
+        const gone = () => { leaving.delete(c); c.hide(0); setTimeout(() => c.destroy(), 700); };
+        // SkillFloor: a worker who is still on the floor walks out of the door
+        // before leaving, instead of vanishing where they stand.
+        if (rt.away) { gone(); return; }
+        logFloorEvent('🚪', `${lastName.get(id) ?? 'A worker'} went home`, 'job finished');
+        lastName.delete(id);
+        c.hideThought();
+        let done = false;
+        const leave = () => { if (!done) { done = true; gone(); } };
+        leaving.add(c);
+        c.walkToPointAndThen(routePoint('door'), leave);
+        setTimeout(leave, 20_000); // never stuck on the floor if the walk is cut short
       };
 
       // Map an agent's store state onto its on-floor character.
       const applyState = (agent: Agent, rt: Runtime, force = false) => {
+        lastName.set(agent.id, agent.name);
         const changed = force
           || rt.prevStatus !== agent.status
           || rt.prevAction !== agent.action
@@ -1774,9 +1809,11 @@ export function OfficeFloor() {
         const wasBusy = rt.prevStatus === 'working' || rt.prevStatus === 'thinking' || rt.prevStatus === 'compacting';
         const isBusy = agent.status === 'working' || agent.status === 'thinking' || agent.status === 'compacting';
         if (isBusy && !wasBusy) rt.busySince = Date.now();
-        const finishedWork = !force && !agent.isGod
-          && wasBusy && (agent.status === 'idle' || agent.status === 'success')
-          && rt.busySince !== undefined && Date.now() - rt.busySince >= CHEER_MIN_BUSY_MS;
+        const finishedWork = !force && !agent.isGod && (
+          (wasBusy && (agent.status === 'idle' || agent.status === 'success')
+            && rt.busySince !== undefined && Date.now() - rt.busySince >= CHEER_MIN_BUSY_MS)
+          // SkillFloor: a temp that reported done (marked success before it leaves).
+          || (agent.status === 'success' && rt.prevStatus !== 'success'));
         if (!isBusy) rt.busySince = undefined;
         rt.prevStatus = agent.status;
         rt.prevAction = agent.action;
@@ -1873,6 +1910,8 @@ export function OfficeFloor() {
               logFloorEvent('📨', `Boss called ${agent.name}`, 'new task');
               requestVisit(agent.id, 'boss', (ch) => ch.sitAtDesk(true));
             }
+            if (rt.offTimer) { clearTimeout(rt.offTimer); rt.offTimer = undefined; }
+            rt.hasWorked = true;
             if (trips.get(agent.id)?.spot !== 'boss') c.sitAtDesk(true);
             c.showThought(activity(agent), agent.carrying);
             break;
@@ -1907,13 +1946,11 @@ export function OfficeFloor() {
           case 'success':
             c.setStatusGlyph('success');
             if (agent.isGod) { c.hideThought(); c.sitAtDesk(true); break; }
-            c.startWandering();
-            if (finishedWork) {
-              c.cheer();
-              c.showThought(t(CHEER_KEYS[Math.floor(Math.random() * CHEER_KEYS.length)]));
-            } else {
-              c.hideThought();
-            }
+            // SkillFloor: no wandering (it read as standing up and sitting down
+            // again); with no work they go to the break room or home.
+            c.sitAtDesk(false);
+            c.hideThought();
+            offDutySoon(agent.id, rt);
             break;
           case 'ghost':
             c.setStatusGlyph('none');
@@ -1931,13 +1968,27 @@ export function OfficeFloor() {
               c.cheer();
               c.showThought(t(CHEER_KEYS[Math.floor(Math.random() * CHEER_KEYS.length)]));
             }
-            else { c.startWandering(); c.showThought(activity(agent, t('office.activity.idle'))); }
+            else { c.sitAtDesk(false); c.hideThought(); offDutySoon(agent.id, rt); }
             break;
         }
       };
 
       const syncAgents = () => {
-        const { agents } = useStore.getState();
+        const all = useStore.getState().agents;
+        // SkillFloor: a review temp the Boss starts IS the office Reviewer: it
+        // gets no desk of its own; her figure shows the review instead.
+        const reviewing = all.filter(isReviewerTemp);
+        const busy = reviewing.some((a) => a.status === 'working' || a.status === 'thinking');
+        const angela = staffByName.get('angela');
+        if (angela) {
+          if (busy) angela.showThought('checking the work 🔍'); else if (reviewerBusy) angela.hideThought();
+        }
+        for (const id of reviewerIds) {
+          if (!reviewing.some((a) => a.id === id)) logFloorEvent('🔍', 'Reviewer finished checking the work');
+        }
+        reviewerIds = new Set(reviewing.map((a) => a.id));
+        reviewerBusy = busy;
+        const agents = all.filter((a) => !isReviewerTemp(a));
         const present = new Set(agents.map((a) => a.id));
         for (const id of Array.from(runtimes.keys())) {
           if (!present.has(id)) removeCharacter(id);
@@ -2143,6 +2194,7 @@ export function OfficeFloor() {
           rt.character.update(dt);
         }
         for (const c of staff) { c.setBubbleZoom(zoom); c.update(dt); }
+        for (const c of leaving) { c.setBubbleZoom(zoom); c.update(dt); }
         // Phase 3: no café, coffee or errand trips; workers stay at their desks.
         void updateCafeteria; void updateCoffeeRuns; void updateErrands;
         updateDoors(dt, everyoneFeet());
