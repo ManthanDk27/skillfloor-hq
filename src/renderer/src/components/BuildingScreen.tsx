@@ -3,9 +3,18 @@
 import { useEffect } from 'react';
 import { useStore } from '@/store/store';
 import { providerPreset, type AgentProvider } from '@shared/agentProvider';
+import { ProviderLogo } from './ProviderLogo';
 import towerUrl from '@/assets/building/tower.webp?url';
 
 const BASE_FLOORS: AgentProvider[] = ['claude', 'codex', 'gemini'];
+/** Where the four name plates sit on the tower picture, top to bottom (% of its height). */
+const PLATES = [25.0, 40.6, 55.9, 71.0];
+const SIGN: React.CSSProperties = {
+  position: 'absolute', left: '50%', transform: 'translate(-50%, -50%)', whiteSpace: 'nowrap',
+  fontFamily: 'var(--cth-font-display)', pointerEvents: 'none'
+};
+/** Each tool's own brand colour for its logo. */
+const BRAND: Partial<Record<AgentProvider, string>> = { claude: '#D97757', codex: '#10A37F', gemini: '#4285F4' };
 const BUSY = new Set(['thinking', 'working', 'compacting', 'typing', 'looping']);
 
 function fmtTokens(n: number): string {
@@ -58,21 +67,38 @@ export function BuildingScreen({ onClose, onAddFloor, onOpenOtherOffice }: Build
       }}
     >
       <div style={{ position: 'relative', overflow: 'hidden' }}>
-        <img
-          src={towerUrl}
-          alt="The tower, one floor per AI tool"
-          style={{
-            position: 'absolute', left: '50%', bottom: 0, transform: 'translateX(-50%)',
-            height: '92%', width: 'auto', filter: 'brightness(.7) saturate(.9)'
-          }}
-        />
+        {/* SkillFloor: the tower with its name on the roof sign and each floor's
+            name on its plate; a floor's plate glows while its workers are busy. */}
+        <div style={{
+          position: 'absolute', left: '50%', bottom: 0, transform: 'translateX(-50%)',
+          height: '92%', containerType: 'size', aspectRatio: '793 / 496'
+        }}>
+          <img src={towerUrl} alt="The tower, one floor per AI tool"
+            style={{ height: '100%', width: '100%', objectFit: 'contain', display: 'block' }} />
+          <div style={{ ...SIGN, top: '9.8%', fontSize: '3cqh', color: '#7A1E1E', letterSpacing: '.04em' }}>SkillFloor HQ</div>
+          {PLATES.map((top, i) => {
+            const f = i < 3 ? floors[2 - i] : null; // top plate is floor 3; the last plate is the lobby
+            const name = f ? f.label.split(' · ')[0].replace(/ CLI$/, '') : 'Lobby';
+            return (
+              <div key={i} style={{
+                ...SIGN, top: `${top}%`, fontSize: '1.25cqh', color: f && f.busy > 0 ? '#5A3A00' : '#3B3226',
+                textShadow: f && f.busy > 0 ? '0 0 6px #FFD66B' : 'none'
+              }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '.5em' }}>
+                  {f && <ProviderLogo provider={f.p} size="1.5cqh" color={BRAND[f.p] ?? '#3B3226'} />}
+                  {name}
+                </span>
+              </div>
+            );
+          })}
+        </div>
       </div>
       <aside style={{
-        background: 'rgba(16, 21, 42, .65)', borderLeft: '2px solid var(--cth-cream-300)',
+        background: 'var(--cth-cream-50)', borderLeft: '2px solid var(--cth-cream-300)',
         padding: '56px 22px 22px', display: 'flex', flexDirection: 'column', gap: 10, overflow: 'auto'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h2 style={{ margin: 0, fontFamily: 'var(--cth-font-display)', fontSize: 12, color: 'var(--cth-lemon)' }}>Floors</h2>
+          <h2 style={{ margin: 0, fontFamily: 'var(--cth-font-display)', fontSize: 12, color: 'var(--cth-ink-900)' }}>Floors</h2>
           <button onClick={onClose} style={GHOST}>Back to office</button>
         </div>
         {floors.map((f) => (
@@ -84,12 +110,15 @@ export function BuildingScreen({ onClose, onAddFloor, onOpenOtherOffice }: Build
               borderColor: f.busy > 0 ? 'var(--cth-lemon)' : 'transparent'
             }}
           >
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <ProviderLogo provider={f.p} size={20} color={BRAND[f.p] ?? 'var(--cth-ink-700)'} />
             <i style={{
               width: 14, height: 14, display: 'block',
-              background: f.count > 0 ? 'var(--cth-lemon)' : '#141a30',
+              background: f.count > 0 ? 'var(--cth-lemon)' : 'var(--cth-cream-300)',
               boxShadow: f.busy > 0 ? '0 0 8px var(--cth-lemon)' : 'none',
               border: '2px solid var(--cth-cream-300)'
             }} />
+            </span>
             <span style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
               {f.label}
               <small style={{ color: 'var(--cth-ink-500)', fontSize: 12 }}>{f.status}</small>
@@ -120,7 +149,7 @@ export function BuildingScreen({ onClose, onAddFloor, onOpenOtherOffice }: Build
 }
 
 const ROW: React.CSSProperties = {
-  display: 'grid', gridTemplateColumns: '14px 1fr auto', gap: 10, alignItems: 'center',
+  display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: 10, alignItems: 'center',
   padding: '10px 12px', borderRadius: 6, background: 'var(--cth-cream-200)',
   border: '2px solid transparent', color: 'var(--cth-ink-900)', fontSize: 14,
   fontFamily: 'var(--cth-font-ui)', cursor: 'pointer'

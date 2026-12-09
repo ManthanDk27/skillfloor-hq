@@ -91,7 +91,8 @@ export function isStaleTerminalPicker(
 
 /** Why automation may not own the prompt right now, or null when it may. */
 /** 'setup': SkillFloor, the CLI's first-run or sign in screens are up. */
-export type TerminalAutomationBlock = 'exited' | 'picker' | 'draft' | 'settling' | 'setup' | null;
+/** 'question': SkillFloor, Claude is asking the person a multiple-choice question on screen. */
+export type TerminalAutomationBlock = 'exited' | 'picker' | 'draft' | 'settling' | 'setup' | 'question' | null;
 
 export function terminalAutomationBlock(
   state: TerminalAutomationState,

@@ -45,7 +45,7 @@ export function NeedsYouEmpty() {
   // "use my browser?"), which sets no status: it only waits.
   const asking = (a: { ptyId?: string }): boolean => {
     const b = a.ptyId ? terminalAutomationBlockFor(a.ptyId) : null;
-    return b === 'setup' || b === 'picker';
+    return b === 'setup' || b === 'picker' || b === 'question';
   };
   const stuck = agents.filter((a) => a.status === 'blocked' || asking(a));
   const requestTab = useStore((s) => s.requestCommandCenterTab);
@@ -65,7 +65,7 @@ export function NeedsYouEmpty() {
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: 'block', fontWeight: 700, fontSize: 15, color: 'var(--cth-ink-900)' }}>{a.name} needs you</span>
                 <span style={{ display: 'block', fontSize: 12, color: 'var(--cth-ink-500)' }}>
-                  {a.status !== 'blocked' && asking(a) ? 'Claude is asking them a question in their terminal' : (a.action || 'waiting for your answer in their terminal')}
+                  {a.status !== 'blocked' && asking(a) ? (a.isGod ? 'He is asking you a question in his terminal' : 'Claude is asking them a question in their terminal') : (a.action || 'waiting for your answer in their terminal')}
                 </span>
               </span>
               <button onClick={() => { select(a.id); requestTab('terminal'); }} style={{

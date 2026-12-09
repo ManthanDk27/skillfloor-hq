@@ -757,6 +757,7 @@
       "terminal": "Terminal",
       "floor": "Monitor",
       "tasks": "Tasks",
+      "results": "Results",
       "human": "Needs you",
       "triggers": "triggers",
       "history": "history",

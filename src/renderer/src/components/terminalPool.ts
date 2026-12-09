@@ -613,7 +613,7 @@ export function isTerminalAutomationSafe(ptyId: string, now = Date.now()): boole
   if (entry.cliMissing || entry.cliSetup) return false;
   // SkillFloor: Claude's own first-run and sign in screens take Enter as an
   // answer, so a queued message typed there is lost (it ate a real one).
-  if (onSetupScreen(entry)) return false;
+  if (onSetupScreen(entry) || onQuestionScreen(entry)) return false;
   return canAutomateTerminal(automationStateOf(entry, now), now);
 }
 
@@ -647,6 +647,17 @@ export function terminalScreenLines(ptyId: string, grid?: { cols: number; rows: 
 /** Claude's first-run and sign in screens, read from the rows on screen now
  *  (not the scrollback, so a screen already answered does not hold). */
 const SETUP_SCREEN = /choose the text style|select login method|paste code here if prompted|security notes:|do you trust the files|press enter to continue|extension detected|enter to confirm/i;
+/** SkillFloor: Claude's own question card (AskUserQuestion) is waiting for the person. */
+const QUESTION_SCREEN = /enter to select\s*·\s*↑\/↓ to navigate/i;
+function onQuestionScreen(entry: TerminalEntry): boolean {
+  if (entry.exited) return false;
+  try {
+    const buf = entry.term.buffer.active;
+    let text = '';
+    for (let y = buf.baseY; y < buf.baseY + entry.term.rows; y++) text += (buf.getLine(y)?.translateToString(true) ?? '') + ' ';
+    return QUESTION_SCREEN.test(text);
+  } catch { return false; }
+}
 function onSetupScreen(entry: TerminalEntry): boolean {
   if (entry.exited) return false;
   try {
@@ -894,6 +905,7 @@ export function terminalAutomationBlockFor(
   const entry = pool.get(ptyId);
   if (!entry) return null;
   if (onSetupScreen(entry)) return 'setup';
+  if (onQuestionScreen(entry)) return 'question';
   return terminalAutomationBlock(automationStateOf(entry, now), now);
 }
 

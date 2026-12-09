@@ -27,6 +27,7 @@ import { initUpdateNotice } from './updater';
 import { RealtimeFloorWatcher } from './realtimeFloorWatcher';
 import { readConfig, writeConfig, setAgentMcp, setAgentSkillOff, setAgentCodexMemory, saveAvatar, deleteAvatar, resetConfig, onConfigWritten, configFileStamp, ensureHarnessHome, ensureClaudePermissionsAccepted, configIntegrityIssues, configDamagedPath, setGraphicsMode, allowCodexLayerFolders, withdrawCodexLayerFolder, modelForRole, HEARTBEAT_MISSION, COMPACT_MAINTENANCE_MISSION, type HarnessConfig, type ScheduledMission, pruneRecentHivesOnDisk } from './config';
 import { asAttachWant, attachDialogOptions, attachName } from '../shared/attachDialog';
+import { openPreview, runFile } from './preview';
 import { listDir, readFileText, readFileBinary, writeFileText, statAbs, expandTilde, folderState, searchInRoot, makeDirIn, createFileIn, renameIn, safeResolve, type SearchOptions } from './fs';
 import { readToolsStatus } from './toolsStatus';
 import type { UsageLimitsReadOptions } from '../shared/usageLimits';
@@ -5872,6 +5873,15 @@ ipcMain.handle('missions:save', (_evt, missions: unknown) => {
 });
 ipcMain.handle('workers:history', () => listWorkerHistory());
 
+// SkillFloor: Results tab, preview a page on 127.0.0.1 or run one script.
+ipcMain.handle('preview:open', (_evt, root: unknown, rel: unknown) => {
+  if (typeof root !== 'string' || typeof rel !== 'string') return { ok: false, error: 'invalid args' };
+  return openPreview(root, rel);
+});
+ipcMain.handle('preview:run', (_evt, root: unknown, rel: unknown) => {
+  if (typeof root !== 'string' || typeof rel !== 'string') return { ok: false, output: 'invalid args' };
+  return runFile(root, rel);
+});
 ipcMain.handle('fs:listDir', (_evt, root: unknown, rel: unknown) => {
   if (typeof root !== 'string' || typeof rel !== 'string') return { ok: false, error: 'invalid args' };
   return listDir(root, rel);

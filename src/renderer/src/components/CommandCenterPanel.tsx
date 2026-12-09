@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ResultsTab } from './ResultsTab';
 import { useTranslation } from 'react-i18next';
 import { PixelPanel } from './PixelPanel';
 import { PixelBadge } from './PixelBadge';
@@ -41,7 +42,7 @@ import { applyFloorDelivery } from './floorDelivery';
 // Both the AskMe (#human) tab and the Triggers tab live here. Triggers replaced
 // the old Schedules tab: schedules are now one of four trigger types, and the
 // whole surface lives in ./triggers (see src/shared/triggers.ts for the contract).
-type CCTab = 'chat' | 'terminal' | 'floor' | 'tasks' | 'human' | 'triggers' | 'trigger-history'
+type CCTab = 'chat' | 'terminal' | 'floor' | 'tasks' | 'results' | 'human' | 'triggers' | 'trigger-history'
   | 'memory' | 'graph' | 'activity' | 'skills' | 'workers';
 
 /** A GitHub issue as returned by `window.cth.githubIssues` (labels/assignees flattened). */
@@ -58,6 +59,7 @@ interface GHIssue {
 const TAB_BOX: Partial<Record<string, string>> = {
   terminal: '#121416',
   tasks: '#DBECF6',
+  results: '#E4F1E6',
   workers: '#E8E2F6',
   human: '#FAE2DE'
 };
@@ -73,6 +75,7 @@ const TABS: { key: CCTab; labelKey: string; icon: Parameters<typeof Icon>[0]['na
   { key: 'terminal', labelKey: 'commandCenter.tabs.terminal', icon: 'terminal' },
   { key: 'floor', labelKey: 'commandCenter.tabs.floor', icon: 'mcp' },
   { key: 'tasks', labelKey: 'commandCenter.tabs.tasks', icon: 'check' },
+  { key: 'results', labelKey: 'commandCenter.tabs.results', icon: 'sparkle' },
   { key: 'human', labelKey: 'commandCenter.tabs.human', icon: 'bell' },
   { key: 'triggers', labelKey: 'commandCenter.tabs.triggers', icon: 'clock' },
   { key: 'trigger-history', labelKey: 'commandCenter.tabs.history', icon: 'ledger' },
@@ -103,7 +106,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
   }, [showHistory, tab]);
   // SkillFloor HQ: docked, the panel shows only Terminal, Tasks, Team and Needs you.
   // Focus mode still shows every tab.
-  const DOCKED: CCTab[] = ['chat', 'terminal', 'tasks', 'workers', 'human'];
+  const DOCKED: CCTab[] = ['chat', 'terminal', 'tasks', 'results', 'workers', 'human'];
   const visibleTabs = TABS
     .filter((t) => t.key !== 'trigger-history' || showHistory)
     .filter((t) => fullscreen || DOCKED.includes(t.key))
@@ -323,6 +326,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
         )}
         {tab === 'floor' && <FloorTab seed={dispatchSeed} />}
         {tab === 'tasks' && <TasksKanban />}
+        {tab === 'results' && <ResultsTab agent={agent} />}
         {tab === 'human' && <AskMeTab />}
         {tab === 'triggers' && <TriggersTab />}
         {tab === 'trigger-history' && <TriggerHistoryTab />}

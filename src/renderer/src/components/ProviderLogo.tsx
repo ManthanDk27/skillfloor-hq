@@ -43,8 +43,8 @@ export function hasBrandMark(provider: AgentProvider): boolean {
 
 export interface ProviderLogoProps {
   provider: AgentProvider;
-  /** Edge length in px (square). Default 18. */
-  size?: number;
+  /** Edge length in px (square), or a CSS length such as '1.6cqh'. Default 18. */
+  size?: number | string;
   /** Overrides the fill/stroke color; defaults to currentColor (inherits ink). */
   color?: string;
 }

@@ -6,17 +6,36 @@ import { useEffect, useRef, useState } from 'react';
 import type { Agent } from '@/store/store';
 import type { HistoryItem } from '@shared/history';
 import { MessageQueueComposer } from './MessageQueueComposer';
+import { MarkdownPreview } from '@/markdown/MarkdownPreview';
+import { isInboxNudge } from '@shared/hiveNudge';
+import { useStore } from '@/store/store';
 import bossPortraitUrl from '@/assets/people/boss-portrait.png?url';
 
 type Row =
   | { kind: 'me'; id: string; text: string }
   | { kind: 'boss'; id: string; text: string }
-  | { kind: 'steps'; id: string; tools: string[] };
+  | { kind: 'steps'; id: string; tools: string[] }
+  | { kind: 'note'; id: string; notes: Note[] };
+
+/** SkillFloor: one message the app passed to the Boss from a worker. */
+type Note = { from: string; act: string; subject: string };
+
+/** Read the worker messages out of an app-made inbox note (never shown raw). */
+function notesOf(text: string): Note[] {
+  const out: Note[] = [];
+  for (const block of text.split(/\n\s*\n/)) {
+    const field = (k: string) => new RegExp(`^${k}: (.*)$`, 'm').exec(block)?.[1]?.trim() ?? '';
+    const from = field('from');
+    if (from) out.push({ from, act: field('type').replace(/\s*\(.*\)$/, ''), subject: field('subject') });
+  }
+  return out;
+}
 
 function toRows(items: HistoryItem[]): Row[] {
   const rows: Row[] = [];
   for (const it of items) {
-    if (it.kind === 'user') rows.push({ kind: 'me', id: it.id, text: it.text });
+    if (it.kind === 'user' && isInboxNudge(it.text)) rows.push({ kind: 'note', id: it.id, notes: notesOf(it.text) });
+    else if (it.kind === 'user') rows.push({ kind: 'me', id: it.id, text: it.text });
     else if (it.kind === 'assistant') {
       if (it.text.trim()) rows.push({ kind: 'boss', id: it.id, text: it.text });
     } else if (it.kind === 'tool') {
@@ -30,6 +49,10 @@ function toRows(items: HistoryItem[]): Row[] {
 }
 
 export function BossChat({ agent }: { agent: Agent }) {
+  const people = useStore((s) => s.agents);
+  const gone = useStore((s) => s.archivedAgents);
+  const nameOf = (id: string) =>
+    [...people, ...gone].find((a) => a.id === id)?.name ?? (id === 'user' ? 'You' : id.replace(/^worker-/, ''));
   const [rows, setRows] = useState<Row[]>([]);
   const [unavailable, setUnavailable] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
@@ -86,7 +109,15 @@ export function BossChat({ agent }: { agent: Agent }) {
         ) : r.kind === 'boss' ? (
           <div key={r.id} style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
             <img src={bossPortraitUrl} alt="Boss" style={{ width: 30, height: 30, objectFit: 'contain', flexShrink: 0 }} />
-            <div style={BUBBLE}>{r.text}</div>
+            <div style={{ ...BUBBLE, whiteSpace: 'normal', overflowWrap: 'break-word', overflowX: 'auto' }}><MarkdownPreview source={r.text} variant="card" /></div>
+          </div>
+        ) : r.kind === 'note' ? (
+          <div key={r.id} style={{ marginLeft: 38, display: 'flex', flexDirection: 'column', gap: 3 }}>
+            {r.notes.map((n, i) => (
+              <div key={i} style={{ fontSize: 12, color: 'var(--cth-ink-700)' }}>
+                📨 <b>{nameOf(n.from)}</b> {ACT_WORDS[n.act] ?? 'sent a note'}{n.subject ? `: ${n.subject}` : ''}
+              </div>
+            ))}
           </div>
         ) : (
           <div key={r.id} style={{ marginLeft: 38, fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-500)' }}>
@@ -106,6 +137,12 @@ function summarize(tools: string[]): string {
   for (const t of tools) counts.set(t, (counts.get(t) ?? 0) + 1);
   return [...counts].map(([t, n]) => (n > 1 ? `${t} ×${n}` : t)).join(' · ');
 }
+
+/** Worker message types, in plain words. */
+const ACT_WORDS: Record<string, string> = {
+  done: 'reported done', request: 'asked for something', inform: 'sent an update',
+  question: 'asked a question', blocked: 'is stuck', reply: 'replied'
+};
 
 const BUBBLE: React.CSSProperties = {
   maxWidth: '85%', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',

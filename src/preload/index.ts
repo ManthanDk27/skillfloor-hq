@@ -972,6 +972,12 @@ const api = {
     ipcRenderer.invoke('folder:state', path),
 
   // ─── Filesystem (sandboxed to cwd) ───────────────────────────────────────
+  /** SkillFloor: open a page from the project folder in a preview window (127.0.0.1 only). */
+  previewOpen: (root: string, rel: string): Promise<{ ok: boolean; url?: string; error?: string }> =>
+    ipcRenderer.invoke('preview:open', root, rel),
+  /** SkillFloor: run one .py or .js file in the project folder (20 s max) and get its output. */
+  previewRun: (root: string, rel: string): Promise<{ ok: boolean; output: string; code?: number | null }> =>
+    ipcRenderer.invoke('preview:run', root, rel),
   listDir: (root: string, rel: string): Promise<
     { ok: true; entries: DirEntry[]; path: string } | { ok: false; error: string }
   > => ipcRenderer.invoke('fs:listDir', root, rel),

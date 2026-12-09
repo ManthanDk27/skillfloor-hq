@@ -368,6 +368,8 @@ canvas, img, svg { image-rendering: pixelated; image-rendering: crisp-edges; }
      card: the ASK ME column is narrow and does not scroll sideways. */
   overflow-wrap: anywhere;
 }
+/* SkillFloor: table cells keep their words whole; the table scrolls sideways instead. */
+.cth-md-card th, .cth-md-card td { overflow-wrap: normal; word-break: normal; }
 .cth-md-card > :first-child { margin-top: 0; }
 .cth-md-card > :last-child { margin-bottom: 0; }
 .cth-md-card p { margin: 1.1em 0; }
