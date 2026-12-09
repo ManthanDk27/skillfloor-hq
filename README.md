@@ -5,6 +5,7 @@
 ### Watch your AI team work, in a tiny pixel office.
 
 <a href="https://github.com/ManthanDk27/skillfloor-hq/releases/latest"><img src="https://img.shields.io/badge/Download-Windows-5E8C6A?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
+<a href="https://github.com/ManthanDk27/skillfloor-hq/releases/latest"><img src="https://img.shields.io/badge/Download-Mac%20(beta)-8A8A8A?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac, beta"></a>
 
 <img src="https://img.shields.io/badge/version-0.1.0-F1B53D?style=flat-square" alt="Version 0.1.0">
 <img src="https://img.shields.io/badge/platform-Windows-5E8C6A?style=flat-square" alt="Platform: Windows">
@@ -40,6 +41,11 @@ check, then head home.
 1. **Install.** Download the setup file from [Releases](https://github.com/ManthanDk27/skillfloor-hq/releases/latest)
    and run it. Windows may show "Windows protected your PC": click **More info**, then **Run anyway**.
    The installer is not signed yet.
+
+   **Mac (beta, not fully tested):** download the `.dmg` for your Mac (`arm64` for Apple Silicon,
+   `x64` for Intel), open it and drag SkillFloor HQ to Applications. The first time, right-click
+   the app and choose **Open**, then **Open** again, because it is not signed by Apple yet.
+   If something breaks on a Mac, please open an issue.
 2. **Connect to Claude.** The Boss asks you to connect once. Click **Connect to Claude** and finish
    in your browser.
 3. **Give the Boss a job.** Type it in the **Queue** box, for example *"make a page that says hello"*,
