@@ -18,7 +18,7 @@ import { PennyBoard, type BoardMeter } from './pennyBoard';
 import { readTaskLedger, refreshTaskLedger, tasksOf } from '@/store/taskLedger';
 import { logFloorEvent } from '@/store/floorActivity';
 import { setOfficeRoutes, routePoint } from './officeRoutes';
-import { addOfficeFront, addOfficeDoors, seatPoseAt, sharpenFloorTexts } from './officeFront';
+import { addOfficeFront, addOfficeDoors, meetingSeats, seatPoseAt, sharpenFloorTexts } from './officeFront';
 import { MessageEnvelope, type MessageAct } from './MessageEnvelope';
 import { hexToNumber, DEFAULT_CHARACTER, castMemberFor } from './cast';
 import { subscribeAvatars } from './avatarRegistry';
@@ -506,7 +506,14 @@ export function OfficeFloor() {
           }
         }
       };
-      addZoneSeats('boardroom');       // conference room overflow
+      // SkillFloor: overflow goes to the meeting-room chairs (the old boardroom
+      // zone tiles no longer match the art and left extra workers on a wall).
+      const meetingSeatAt = new Map<number, ReturnType<typeof meetingSeats>[number]>();
+      for (const m of meetingSeats(mapRenderer.width * mapRenderer.tileSize)) {
+        meetingSeatAt.set(seatTiles.length, m); // its own seat even when two share a floor tile
+        seatTiles.push(mapRenderer.pixelToTile(m.walk.x, m.walk.y - 1));
+      }
+      void addZoneSeats;
       // The bottom-right open area is the cafeteria (break room) — see the
       // coffee-break director below. It is deliberately NOT added as overflow
       // desk seating, so the café tables stay free for breaks.
@@ -1717,10 +1724,11 @@ export function OfficeFloor() {
           return;
         }
         const mapW = mapRenderer.width * mapRenderer.tileSize;
-        const pose = seatPoseAt(seatTile, mapW, mapRenderer.tileSize);
+        const meeting = seatIndex != null ? meetingSeatAt.get(seatIndex) : undefined;
+        const pose = meeting?.pose ?? seatPoseAt(seatTile, mapW, mapRenderer.tileSize);
         // Workers stand 50 art px left of the chair (preview 3), then slide in.
         const artK = mapW / 1672;
-        const homePoint = !agent.isGod && pose ? { x: pose.x - 50 * artK, y: pose.z + 45 * artK } : undefined;
+        const homePoint = meeting ? meeting.walk : !agent.isGod && pose ? { x: pose.x - 50 * artK, y: pose.z + 45 * artK } : undefined;
         const character = new Character({
           agentId: agent.id,
           displayName: agent.name,
@@ -1728,7 +1736,7 @@ export function OfficeFloor() {
           frames,
           seatTile,
           // SkillFloor HQ: the Boss sits behind his desk facing the room.
-          seatDirection: agent.isGod ? 'down' : facingForSeat(seatTile),
+          seatDirection: agent.isGod ? 'down' : meeting?.face ?? facingForSeat(seatTile),
           spawnTile: agent.isGod ? seatTile : entrance, // captain starts at the reserved chair; others walk in
           glowColor: colors.accent[agent.accent] ?? hexToNumber(member.shirt),
           onClick: (id) => { useStore.getState().select(id); toggleCard(id); },
@@ -1745,7 +1753,7 @@ export function OfficeFloor() {
         // beside the monitor, exactly where the tileset's baked-in mug used
         // to sit before we cleared it (desks start clean now; cups only exist
         // where an agent actually carried one).
-        if (homePoint && pose) {
+        if (homePoint && pose && !meeting) {
           // Preview 3 workstation: its monitor types while the worker is busy.
           rt.screen = new WorkScreen(pose, mapW);
           charLayer.addChild(rt.screen.container);

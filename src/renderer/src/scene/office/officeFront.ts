@@ -29,6 +29,20 @@ const PIECES: Array<[string, number, number, number]> = [
   ['penny-desk-back.png', 1056, 160, 346],
 ];
 
+/** Meeting-room chairs, for workers beyond the 12 desks: three in front of the
+ *  table (backs to us, like a desk) and three behind it (facing the room).
+ *  `walk` is the floor spot they walk to before sliding into the chair. */
+const MEETING: Array<{ x: number; y: number; z: number; face: 'up' | 'down'; walk: { x: number; y: number } }> = [
+  ...[700, 775, 850].map((x) => ({ x, y: 296, z: 250, face: 'up' as const, walk: { x, y: 330 } })),
+  ...[696, 768, 841].map((x) => ({ x, y: 160, z: 112, face: 'down' as const, walk: { x: x < 760 ? 640 : 900, y: 160 } })),
+];
+
+/** The meeting-room seats in map px: where to walk, how to sit, which way to face. */
+export function meetingSeats(mapWidthPx: number): Array<{ walk: { x: number; y: number }; pose: { x: number; y: number; z: number }; face: 'up' | 'down' }> {
+  const k = mapWidthPx / ART_W;
+  return MEETING.map((m) => ({ walk: { x: m.walk.x * k, y: m.walk.y * k }, pose: { x: m.x * k, y: m.y * k, z: m.z * k }, face: m.face }));
+}
+
 /** Seated poses in art px (preview 3): feet x/y and draw depth. At a
  *  workstation the body sits 12 px higher than preview 3's spot, so the
  *  shoulders fill the chair back with no gap beside them. */
@@ -38,6 +52,7 @@ const SEATS: Array<{ x: number; y: number; z: number }> = [
   { x: 269, y: 264, z: 200 },                                              // the Boss, red armchair
   { x: 180, y: 604 - 8, z: 520 },                                          // the Reviewer, hands on the desk
   { x: 1163, y: 224, z: 148 },                                             // Penny, like the Reviewer
+  ...MEETING.map((m) => ({ x: m.x, y: m.y, z: m.z })),
 ];
 
 /** The seated pose (map px) for a seat tile: the nearest preview 3 seat within
