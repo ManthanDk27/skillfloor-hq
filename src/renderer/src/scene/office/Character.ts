@@ -121,13 +121,17 @@ interface CharacterOptions {
   homePoint?: { x: number; y: number };
   /** False: never show the pulsing work glow (the Boss, Reviewer, Penny). */
   glow?: boolean;
+  /** Pixels of legs hidden while seated at `seatPose` where no chair or desk
+   *  front piece covers them (the meeting-room chairs). Default 0. */
+  seatCrop?: number;
 }
 
 export class Character {
   readonly agentId: string;
   private readonly nameTagMode: 'atDesk' | 'never';
-  private readonly seatPose?: { x: number; y: number; z: number };
-  private readonly homePoint?: { x: number; y: number };
+  private seatPose?: { x: number; y: number; z: number };
+  private homePoint?: { x: number; y: number };
+  private seatCrop = 0;
   /** True while `path` holds map px points (routes) rather than tiles. */
   private pathPx = false;
   private readonly glowAllowed: boolean;
@@ -216,6 +220,7 @@ export class Character {
     this.nameTagMode = options.nameTagMode ?? 'atDesk';
     this.seatPose = options.seatPose;
     this.homePoint = options.homePoint;
+    this.seatCrop = options.seatCrop ?? 0;
     Character.all.add(this);
     this.glowAllowed = options.glow !== false;
     this.mapRenderer = options.mapRenderer;
@@ -345,6 +350,17 @@ export class Character {
     this.walkToDeskAndSit(working);
   }
 
+  /** Move this worker's home to another seat (a freed desk), then walk there
+   *  and sit. Same fields the constructor sets. */
+  reseat(seat: { seatTile: { x: number; y: number }; seatDirection: Direction; seatPose?: { x: number; y: number; z: number }; homePoint?: { x: number; y: number }; seatCrop?: number }, working: boolean): void {
+    this.deskTile = seat.seatTile;
+    this.seatDirection = seat.seatDirection;
+    this.seatPose = seat.seatPose;
+    this.homePoint = seat.homePoint;
+    this.seatCrop = seat.seatCrop ?? 0;
+    this.sitAtDesk(working);
+  }
+
   /** Walk to the home desk (if away) and sit. `working` toggles the focus halo.
    *  Shared by sitAtDesk (real work/wait) and the idle-loop rest. */
   private walkToDeskAndSit(working: boolean): void {
@@ -365,7 +381,7 @@ export class Character {
     const already = this.isSittingAtDesk();
     this.applySitPose(this.seatDirection);
     if (this.seatPose) {
-      this.sprite.setSeatedCrop(0);
+      this.sprite.setSeatedCrop(this.seatCrop);
       if (this.slide) this.sprite.setPosition(this.slide.fx, this.slide.fy); // keep easing
       else if (already) this.sprite.setPosition(this.seatPose.x, this.seatPose.y);
       else this.startSlide(this.px, this.py, this.seatPose.x, this.seatPose.y);

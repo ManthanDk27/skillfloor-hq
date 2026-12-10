@@ -10,6 +10,9 @@ import { isReviewerTemp } from '@/store/staff';
 import { TiledMapRenderer } from './TiledMapRenderer';
 import { Camera } from './Camera';
 import { Character, paintCup } from './Character';
+import type { Direction } from './CharacterSprite';
+/** Legs hidden on a meeting-room chair (art px of the 32 px sprite). */
+const MEETING_LEG_CROP = 9;
 import { DeskScreen } from './DeskScreen';
 import { WorkScreen } from './officeAnims';
 import { getHabitPose } from './teamArt';
@@ -1698,6 +1701,22 @@ export function OfficeFloor() {
         }
       });
 
+      // Everything a worker needs to sit at seat `i` (map px).
+      const seatInfo = (i: number | null, isGod: boolean) => {
+        const seatTile: Tile = (i != null ? seatTiles[i] : undefined)
+          ?? mapRenderer.getSpawnPoint('entrance')
+          ?? { x: 2, y: 2 };
+        const mapW = mapRenderer.width * mapRenderer.tileSize;
+        const meeting = i != null ? meetingSeatAt.get(i) : undefined;
+        const pose = meeting?.pose ?? seatPoseAt(seatTile, mapW, mapRenderer.tileSize);
+        // Workers stand 50 art px left of the chair (preview 3), then slide in.
+        const artK = mapW / 1672;
+        const homePoint = meeting ? meeting.walk : !isGod && pose ? { x: pose.x - 50 * artK, y: pose.z + 45 * artK } : undefined;
+        const seatDirection: Direction = isGod ? 'down' : meeting?.face ?? facingForSeat(seatTile);
+        // Meeting chairs have no front piece to hide the legs: crop them instead.
+        return { seatTile, meeting, pose, homePoint, seatDirection, seatCrop: meeting ? MEETING_LEG_CROP : 0 };
+      };
+
       const addCharacter = async (agent: Agent) => {
         // A custom avatar or a preset is not in the theme's roster; castMemberFor
         // gives it the same shape, and the painter draws it from its recipe.
@@ -1705,9 +1724,8 @@ export function OfficeFloor() {
         const charName = theme.cast.byName[agent.character] || custom ? agent.character : theme.cast.defaultCharacter;
         const member = theme.cast.byName[charName] ?? custom ?? theme.cast.byName[theme.cast.defaultCharacter];
         const seatIndex = claimSeat(agent);
-        const seatTile: Tile = (seatIndex != null ? seatTiles[seatIndex] : undefined)
-          ?? mapRenderer.getSpawnPoint('entrance')
-          ?? { x: 2, y: 2 };
+        const seat = seatInfo(seatIndex, !!agent.isGod);
+        const seatTile = seat.seatTile;
         const waitTile = waitTiles[(seatIndex ?? 0) % waitTiles.length];
         let frames: Awaited<ReturnType<typeof theme.cast.getFrames>>;
         try {
@@ -1724,11 +1742,7 @@ export function OfficeFloor() {
           return;
         }
         const mapW = mapRenderer.width * mapRenderer.tileSize;
-        const meeting = seatIndex != null ? meetingSeatAt.get(seatIndex) : undefined;
-        const pose = meeting?.pose ?? seatPoseAt(seatTile, mapW, mapRenderer.tileSize);
-        // Workers stand 50 art px left of the chair (preview 3), then slide in.
-        const artK = mapW / 1672;
-        const homePoint = meeting ? meeting.walk : !agent.isGod && pose ? { x: pose.x - 50 * artK, y: pose.z + 45 * artK } : undefined;
+        const { meeting, pose, homePoint } = seat;
         const character = new Character({
           agentId: agent.id,
           displayName: agent.name,
@@ -1736,7 +1750,8 @@ export function OfficeFloor() {
           frames,
           seatTile,
           // SkillFloor HQ: the Boss sits behind his desk facing the room.
-          seatDirection: agent.isGod ? 'down' : meeting?.face ?? facingForSeat(seatTile),
+          seatDirection: seat.seatDirection,
+          seatCrop: seat.seatCrop,
           spawnTile: agent.isGod ? seatTile : entrance, // captain starts at the reserved chair; others walk in
           glowColor: colors.accent[agent.accent] ?? hexToNumber(member.shirt),
           onClick: (id) => { useStore.getState().select(id); toggleCard(id); },
@@ -1817,7 +1832,27 @@ export function OfficeFloor() {
           cleanCups = Math.min(MAX_CUPS, cleanCups + 1);
           drawTray();
         }
-        if (rt.seatIndex != null) seatClaims.delete(rt.seatIndex);
+        if (rt.seatIndex != null) {
+          seatClaims.delete(rt.seatIndex);
+          // A desk came free: the first worker in a meeting chair moves to it.
+          if (!meetingSeatAt.has(rt.seatIndex) && rt.seatIndex !== GOD_SEAT) {
+            const freed = rt.seatIndex;
+            const waiting = [...runtimes.values()].find((o) => o !== rt && o.seatIndex != null && meetingSeatAt.has(o.seatIndex));
+            if (waiting) {
+              seatClaims.delete(waiting.seatIndex!);
+              seatClaims.add(freed);
+              waiting.seatIndex = freed;
+              const seat = seatInfo(freed, false);
+              if (seat.homePoint && seat.pose) {
+                waiting.screen?.destroy();
+                waiting.screen = new WorkScreen(seat.pose, mapRenderer.width * mapRenderer.tileSize);
+                charLayer.addChild(waiting.screen.container);
+              }
+              const agent = useStore.getState().agents.find((a) => a.id === waiting.character.agentId);
+              waiting.character.reseat(seat, agent?.status === 'working');
+            }
+          }
+        }
         cancelTrip(id);
         if (rt.cafeSeat != null) breakChairs[rt.cafeSeat] = null;
         rt.screen?.destroy();

@@ -40,7 +40,7 @@ import { canDeliverToAgent, canSendNowMidTurn, deliverWithAcknowledgement, promp
 import { forgetExitedTerminals } from '../../../shared/openQuestion';
 import { openQuestions } from '@/store/openQuestions';
 import { OFFICE_CAST, DEFAULT_CHARACTER } from '@/scene/office/castRoster';
-import { STAFF_LOOKS } from '@/store/staff';
+import { STAFF_LOOKS, isReviewerTemp } from '@/store/staff';
 import { terminalWorkOrderPrompt } from '../../../shared/terminalWorkOrder';
 
 const GOD_ID = 'god';
@@ -1535,9 +1535,13 @@ export function useHive(config: HarnessConfig | null): void {
       // SkillFloor HQ: on a reload main can announce the orchestrator before this
       // window has carded it; it is still the Boss, not a worker.
       const isGodRec = rec.id === GOD_ID;
-      const character = isGodRec ? 'michael' :
-        castMember(rec.character?.trim().toLowerCase()) ??
-        castMember((rec.name || rec.id).toLowerCase()) ??
+      // The Boss, Manager and Penny looks belong to the fixed staff: a worker
+      // asking for one (by look or by name) gets a free worker look instead.
+      const workerLook = (q?: string) => { const n = castMember(q); return n && !STAFF_LOOKS.has(n) ? n : undefined; };
+      const isManagerTemp = isReviewerTemp({ isGod: false, name: rec.name || rec.id, id: rec.id } as Agent);
+      const character = isGodRec ? 'michael' : isManagerTemp ? 'angela' :
+        workerLook(rec.character?.trim().toLowerCase()) ??
+        workerLook((rec.name || rec.id).toLowerCase()) ??
         freeWorkerLook(rec.id);
       // Accent is otherwise hashed from the worker id, which is stable but not
       // choosable. An unrecognised accent keeps the hash.
