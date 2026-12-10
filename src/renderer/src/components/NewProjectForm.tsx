@@ -75,7 +75,7 @@ export function NewProjectForm({ onCreated, onCancel, createLabel = 'Create proj
 }
 
 const INPUT: CSSProperties = {
-  background: '#141a30', border: '2px solid var(--cth-cream-300)', borderRadius: 6,
+  background: '#fff', border: '2px solid var(--cth-cream-300)', borderRadius: 6,
   color: 'var(--cth-ink-900)', padding: '10px 12px', fontFamily: 'var(--cth-font-ui)', fontSize: 15, outline: 'none'
 };
 const LINK: CSSProperties = {

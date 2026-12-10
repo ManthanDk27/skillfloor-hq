@@ -18,7 +18,9 @@ permissions:
 jobs:
   mac:
     name: Build Mac (Apple Silicon and Intel)
-    runs-on: macos-latest
+    timeout-minutes: 60
+    # Intel Mac machine: easier to get than Apple Silicon, and it still builds both.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
         with:

@@ -684,7 +684,15 @@ export function App() {
               onCreated={(path, next) => {
                 setConfig(next);
                 setNewProjectOpen(false);
-                showToast(`Project ready: ${path}. Tell the Boss what to build in it.`, { wrap: true });
+                // Hand the new folder straight to the Boss: his box opens with it filled in.
+                const st = useStore.getState();
+                const boss = st.agents.find((a) => a.isGod);
+                if (boss) {
+                  st.setDraft(boss.id, `Work in the project folder ${path}\nBuild: `);
+                  st.requestCommandCenterTab('chat');
+                  window.setTimeout(() => window.dispatchEvent(new CustomEvent('cth:focus-composer', { detail: { id: boss.id } })), 300);
+                }
+                showToast(`Project ready: ${path}. Type what to build in the Boss's box.`, { wrap: true });
               }}
             />
           </div>
