@@ -13,12 +13,12 @@ export interface CardInfo {
   team: boolean;       // the Boss: counts are the whole team's
 }
 
-const W = 112;            // card width (map px)
+const W = 132;            // card width (map px)
 const PAD = 5;
-const FONT = 'monospace';
+const FONT = 'Inter, "Segoe UI", sans-serif'; // same face as Penny's card, readable at small sizes
 const SHOW_SECONDS = 6;   // fully visible
 const FADE_SECONDS = 0.6;
-const Z = 60000;          // above name tags and signs
+const Z = 2_000_000;      // above name tags (50000 + y) and signs, so no bubble covers the card
 
 const STATUS: Record<string, [string, number]> = {
   working: ['working', 0x5ee07a],
@@ -28,7 +28,7 @@ const STATUS: Record<string, [string, number]> = {
   compacting: ['tidying up', 0x9b7ede],
   looping: ['stuck', 0xff9f43],
   success: ['done', 0x5ee07a],
-  idle: ['idle', 0x9aa4b8],
+  idle: ['idle', 0xc4ccdc],
 };
 
 export class InfoCard {
@@ -95,28 +95,28 @@ export class InfoCard {
     const text = (s: string, x: number, size: number, color: number, bold = false, wrap = 0) => {
       const t = new Text({
         text: s, resolution: 8,
-        style: { fontFamily: FONT, fontSize: size, fill: color, fontWeight: bold ? 'bold' : 'normal', wordWrap: wrap > 0, wordWrapWidth: wrap, breakWords: true },
+        style: { fontFamily: FONT, fontSize: size, fill: color, fontWeight: bold ? '800' : '600', wordWrap: wrap > 0, wordWrapWidth: wrap, breakWords: true },
       });
       t.position.set(x, y);
       this.body.addChild(t);
       return t;
     };
     const [label, color] = STATUS[info.status] ?? [info.status, 0x9aa4b8];
-    text(info.name, PAD, 6.5, 0xffd479, true);
-    const st = text(`● ${label}`, 0, 5.5, color);
+    text(info.name, PAD, 7.5, 0xffd479, true);
+    const st = text(`● ${label}`, 0, 6.5, color);
     st.x = W - PAD - st.width;
     y += 10;
-    const nowLabel = text('Now:', PAD, 5.5, 0xf4e7c8, true);
-    const now = text(info.now.trim() || (info.team ? 'running the office' : '—'), PAD + nowLabel.width + 3, 5.5, 0xffffff, false, W - PAD * 2 - nowLabel.width - 3);
+    const nowLabel = text('Now:', PAD, 6.5, 0xf4e7c8, true);
+    const now = text(info.now.trim() || (info.team ? 'running the office' : '—'), PAD + nowLabel.width + 3, 6.5, 0xffffff, false, W - PAD * 2 - nowLabel.width - 3);
     y += Math.max(8, now.height) + 2;
-    text(info.team ? 'Team finished:' : 'Done:', PAD, 5.5, 0xf4e7c8, true);
+    text(info.team ? 'Team finished:' : 'Done:', PAD, 6.5, 0xf4e7c8, true);
     y += 8;
     const done = info.done.slice(-3);
-    if (done.length === 0) { text('nothing yet', PAD + 4, 5.5, 0x9aa4b8); y += 8; }
-    for (const d of done) { const t = text(`✓ ${d}`, PAD + 4, 5.5, 0xaadcb4, false, W - PAD * 2 - 4); y += t.height + 1; }
+    if (done.length === 0) { text('nothing yet', PAD + 4, 6.5, 0xc4ccdc); y += 8; }
+    for (const d of done) { const t = text(`✓ ${d}`, PAD + 4, 6.5, 0xc8f5d2, false, W - PAD * 2 - 4); y += t.height + 1; }
     y += 3;
     const leftN = info.total - info.doneCount;
-    text(info.total === 0 ? 'Left: no tasks yet' : `Left: ${leftN} of ${info.total} tasks`, PAD, 5.5, 0xf4e7c8, true);
+    text(info.total === 0 ? 'Left: no tasks yet' : `Left: ${leftN} of ${info.total} tasks`, PAD, 6.5, 0xf4e7c8, true);
     y += 9;
     const bar = new Graphics();
     const bw = W - PAD * 2;
