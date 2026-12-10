@@ -31,7 +31,6 @@ import { useAppTheme, toggleAppTheme } from '@/design/theme';
 import { normalizeSeason, setSeason } from '@/design/season';
 import { GlyphSprite } from '@/components/RoleGlyph';
 import { LimitsChip } from '@/components/limits/LimitsChip';
-import { BuildingScreen } from '@/components/BuildingScreen';
 import { NewProjectForm } from '@/components/NewProjectForm';
 import { ProjectSwitcher } from '@/components/ProjectSwitcher';
 import { showToast } from '@/components/toast';
@@ -156,7 +155,6 @@ const PILL_NEW_BASE = topPill('var(--cth-primary)', 'var(--cth-primary)', 'var(-
 const PILL_NEW: CSSProperties = { ...PILL_NEW_BASE, display: 'inline-flex', alignItems: 'center' };
 const PILL_PENNY = topPill('#F3E4BC', '#DCAB3C', '#5A400A');
 const PILL_LIMITS = topPill('#CFE5E9', '#4F9FAF', '#14464F');
-const PILL_BUILDING = topPill('#E0DAF2', '#9482D3', '#3C2C78');
 const PILL_SETTINGS = topPill('#F3DACA', '#D99168', '#6E381A');
 
 export function App() {
@@ -301,7 +299,6 @@ export function App() {
   // 0.5.3, B21: "New Floor" (the File menu, Cmd/Ctrl+Shift+N) asks where to
   // start. Main pushes the ask to the focused window; the modal does the rest.
   const [newFloorOpen, setNewFloorOpen] = useState(false);
-  const [buildingOpen, setBuildingOpen] = useState(false);
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   useEffect(() => window.cth.onFloorPickerOpen(() => setNewFloorOpen(true)), []);
 
@@ -491,13 +488,6 @@ export function App() {
           ><span aria-hidden style={{ marginRight: 6 }}>{'🪙'}</span>Penny</button>
           <span style={{ ...PILL_LIMITS, padding: '1px 4px', display: 'inline-flex', alignItems: 'center' }}><LimitsChip /></span>
         </span>
-        <button
-          className="cth-titlebar-nodrag"
-          onClick={() => setBuildingOpen(true)}
-          style={PILL_BUILDING}
-        >
-          <span aria-hidden style={{ marginRight: 6 }}>{'🏢'}</span>Building
-        </button>
         <button
           className="cth-titlebar-nodrag cth-settings-btn"
           onClick={() => window.dispatchEvent(new CustomEvent('cth:open-settings'))}
@@ -699,13 +689,6 @@ export function App() {
             />
           </div>
         </div>
-      )}
-      {buildingOpen && (
-        <BuildingScreen
-          onClose={() => setBuildingOpen(false)}
-          onAddFloor={() => { setBuildingOpen(false); setAddAgentOpen(true); }}
-          onOpenOtherOffice={() => { setBuildingOpen(false); setNewFloorOpen(true); }}
-        />
       )}
       {newFloorOpen && <NewFloorPicker config={config} onClose={() => setNewFloorOpen(false)} />}
     </div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { TasksKanban } from './TasksKanban';
 import { isReviewerTemp } from '@/store/staff';
 import { useStore } from '@/store/store';
 import { useTaskLedger } from '@/store/taskLedger';
@@ -49,17 +50,34 @@ function Stat({ icon, label, value, sub, small, onClick, open }: {
 }
 
 /** A card floating above `anchor` (fixed, so the scrolling strip can't clip it). */
-function Pop({ anchor, title, children }: { anchor: HTMLElement | null; title: string; children: ReactNode }) {
+function Pop({ anchor, title, children, board, onClose }: {
+  anchor: HTMLElement | null; title: string; children: ReactNode;
+  /** SkillFloor HQ: the big task-board pop-up, in the Tasks tab's light blue, with a close button. */
+  board?: boolean; onClose?: () => void;
+}) {
   if (!anchor) return null;
   const r = anchor.getBoundingClientRect();
   return (
     <div role="dialog" aria-label={title} style={{
       position: 'fixed', bottom: window.innerHeight - r.top + 8, right: Math.max(8, window.innerWidth - r.right),
-      width: 320, maxHeight: 360, overflowY: 'auto', zIndex: 50, padding: '12px 14px', boxSizing: 'border-box',
-      background: 'var(--cth-paper-100)', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.18), inset 0 0 0 2px var(--cth-primary)',
+      width: board ? 'min(760px, calc(100vw - 32px))' : 320, maxHeight: board ? 'min(620px, 72vh)' : 360,
+      overflowY: 'auto', zIndex: 50, padding: board ? 0 : '12px 14px', boxSizing: 'border-box',
+      background: board ? 'var(--sf-tab-tasks)' : 'var(--cth-paper-100)', borderRadius: 10,
+      boxShadow: '0 6px 24px rgba(0,0,0,0.18), inset 0 0 0 2px var(--cth-primary)',
       fontFamily: 'var(--cth-font-ui)', fontSize: 13, color: 'var(--cth-ink-900)'
     }}>
-      <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 8 }}>{title}</div>
+      <div style={{
+        fontSize: board ? 17 : 14, fontWeight: 800, marginBottom: board ? 0 : 8,
+        display: 'flex', alignItems: 'center', gap: 8, padding: board ? '12px 14px 4px' : 0
+      }}>
+        <span style={{ flex: 1 }}>{title}</span>
+        {onClose && (
+          <button type="button" onClick={onClose} aria-label="Close" style={{
+            border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 18, lineHeight: 1,
+            color: 'var(--cth-ink-900)', padding: '2px 6px'
+          }}>✕</button>
+        )}
+      </div>
       {children}
     </div>
   );
@@ -98,9 +116,9 @@ export function StatCards() {
   const pennyRef = useRef<HTMLDivElement>(null);
   const [limits, setLimits] = useState<{ five: Meter | null; week: Meter | null } | null>(null);
   const toggle = (which: 'tasks' | 'penny') => setOpen((o) => (o === which ? null : which));
-  // A pop closes on its own after a few seconds.
+  // A pop closes on its own after a few seconds; the task board stays until closed.
   useEffect(() => {
-    if (!open) return;
+    if (!open || open === 'tasks') return;
     const t = window.setTimeout(() => setOpen(null), POP_MS);
     return () => window.clearTimeout(t);
   }, [open]);
@@ -167,12 +185,9 @@ export function StatCards() {
       </button>
 
       {open === 'tasks' && (
-        <Pop anchor={tasksRef.current} title={`Tasks done (${done.length} of ${all.length})`}>
-          {done.length === 0
-            ? <div style={{ color: 'var(--cth-ink-500)' }}>Nothing finished yet.</div>
-            : <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                {done.slice().reverse().map((t) => <li key={t.id}>{t.title}</li>)}
-              </ol>}
+        <Pop board anchor={tasksRef.current} onClose={() => setOpen(null)}
+          title={all.length ? `Tasks done ${done.length} of ${all.length}` : 'Tasks'}>
+          <TasksKanban />
         </Pop>
       )}
       {open === 'penny' && (

@@ -104,9 +104,10 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
   useEffect(() => {
     if (!showHistory && tab === 'trigger-history') setTab('terminal');
   }, [showHistory, tab]);
-  // SkillFloor HQ: docked, the panel shows only Terminal, Tasks, Team and Needs you.
+  // SkillFloor HQ: docked, the panel shows Boss chat, Terminal, Results and Needs you.
+  // Tasks open from the Tasks box at the bottom; Team was removed (user's choice).
   // Focus mode still shows every tab.
-  const DOCKED: CCTab[] = ['chat', 'terminal', 'tasks', 'results', 'workers', 'human'];
+  const DOCKED: CCTab[] = ['chat', 'terminal', 'results', 'human'];
   const visibleTabs = TABS
     .filter((t) => t.key !== 'trigger-history' || showHistory)
     .filter((t) => fullscreen || DOCKED.includes(t.key))
