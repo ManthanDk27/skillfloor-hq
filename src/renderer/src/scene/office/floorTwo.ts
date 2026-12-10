@@ -36,7 +36,7 @@ export function floorTwoStaff(mapWidthPx: number): Array<{ name: 'angela' | 'tob
   const at = (x: number, y: number, z: number): Pose => ({ x: (FLOOR2_X + x) * k, y: y * k, z: z * k });
   return [
     { name: 'angela', label: 'Manager', pose: at(225, 213, 137) },
-    { name: 'toby', label: 'Penny', pose: at(837, 180, 110) },
+    { name: 'toby', label: 'Penny', pose: at(837, 160, 100) },
   ];
 }
 
