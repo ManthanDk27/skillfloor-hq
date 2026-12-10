@@ -30,6 +30,7 @@ import { UpdateBadge } from '@/components/UpdateBadge';
 import { useAppTheme, toggleAppTheme } from '@/design/theme';
 import { normalizeSeason, setSeason } from '@/design/season';
 import { GlyphSprite } from '@/components/RoleGlyph';
+import { PixelIcon } from './components/PixelIcon';
 import { LimitsChip } from '@/components/limits/LimitsChip';
 import { NewProjectForm } from '@/components/NewProjectForm';
 import { ProjectSwitcher } from '@/components/ProjectSwitcher';
@@ -131,31 +132,6 @@ function toggleFocusMode(): void {
     ?? st.agents.find((x) => x.ptyId);
   if (target) st.setFullscreen(target.id);
 }
-
-const TOP_BUTTON: CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-  width: 28, height: 28, padding: 0,
-  background: 'var(--cth-paper-100)',
-  boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-  border: 'none', cursor: 'pointer',
-  color: 'var(--cth-ink-900)'
-};
-
-const TOP_TEXT_BUTTON: CSSProperties = {
-  background: 'transparent', border: '2px solid var(--cth-cream-300)', borderRadius: 8,
-  color: 'var(--cth-ink-900)', padding: '5px 12px', cursor: 'pointer',
-  fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 12
-};
-
-/** SkillFloor HQ: each top bar button has its own colour (fill, border, text). */
-function topPill(fill: string, edge: string, text: string): CSSProperties {
-  return { ...TOP_TEXT_BUTTON, background: fill, borderColor: edge, color: text };
-}
-const PILL_NEW_BASE = topPill('var(--cth-primary)', 'var(--cth-primary)', 'var(--cth-primary-text)');
-const PILL_NEW: CSSProperties = { ...PILL_NEW_BASE, display: 'inline-flex', alignItems: 'center' };
-const PILL_PENNY = topPill('var(--sf-penny-bg, #F3E4BC)', 'var(--sf-penny-edge, #DCAB3C)', 'var(--sf-penny-ink, #5A400A)');
-const PILL_LIMITS = topPill('var(--sf-limits-bg, #CFE5E9)', 'var(--sf-limits-edge, #4F9FAF)', 'var(--sf-limits-ink, #14464F)');
-const PILL_SETTINGS = topPill('var(--sf-settings-bg, #F3DACA)', 'var(--sf-settings-edge, #D99168)', 'var(--sf-settings-ink, #6E381A)');
 
 export function App() {
   // Point every {{godName}} string at the orchestrator's real, renameable name.
@@ -468,7 +444,7 @@ export function App() {
           userSelect: 'none'
         }}
       >
-        {/* SkillFloor HQ: the night-tower top bar (floor, project, Penny, Building, Settings). */}
+        {/* SkillFloor HQ: the night-tower top bar (menu, project, Penny, limits, Settings). */}
         <WindowMenuButton />
         {/* The name in the logo's own lettering. */}
         <img src={brandWordmark} alt="SkillFloor HQ" style={{ height: 34, display: 'block', flexShrink: 0 }} />
@@ -477,47 +453,42 @@ export function App() {
           fallbackName={(config?.registeredRepos?.at(-1) ?? godAgent?.cwd ?? '').split(/[\\/]/).filter(Boolean).pop()}
           onNewProject={() => setNewProjectOpen(true)}
         />
-        <button
-          className="cth-titlebar-nodrag"
-          onClick={() => setNewProjectOpen(true)}
-          style={{ ...PILL_NEW, marginLeft: 'auto' }}
-        >
-          <span aria-hidden style={{ marginRight: 6 }}>{'➕'}</span>New project
-        </button>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        {/* SkillFloor HQ: the control deck, plain keys in one strip, only the icons coloured. */}
+        <span className="sf-deck" style={{ marginLeft: 'auto' }}>
+          <button className="cth-titlebar-nodrag sf-deck-key" onClick={() => setNewProjectOpen(true)}>
+            <PixelIcon name="plus" color="var(--sf-icon-mint)" />New project
+          </button>
           <button
-            className="cth-titlebar-nodrag"
+            className="cth-titlebar-nodrag sf-deck-key"
             title="Your Claude limits and when they reset"
             onClick={() => window.dispatchEvent(new Event('skillfloor:penny'))}
-            style={PILL_PENNY}
-          ><span aria-hidden style={{ marginRight: 6 }}>{'🪙'}</span>Penny</button>
-          <span style={{ ...PILL_LIMITS, padding: '1px 4px', display: 'inline-flex', alignItems: 'center' }}><LimitsChip /></span>
+          ><PixelIcon name="coin" color="var(--sf-icon-gold)" />Penny</button>
+          <span className="sf-deck-key sf-deck-limits"><LimitsChip /></span>
+          <button
+            className="cth-titlebar-nodrag cth-settings-btn sf-deck-key"
+            onClick={() => window.dispatchEvent(new CustomEvent('cth:open-settings'))}
+          >
+            <PixelIcon name="gear" color="var(--sf-icon-sky)" size={18} />Settings
+          </button>
         </span>
-        <button
-          className="cth-titlebar-nodrag cth-settings-btn"
-          onClick={() => window.dispatchEvent(new CustomEvent('cth:open-settings'))}
-          style={PILL_SETTINGS}
-        >
-          <span aria-hidden style={{ marginRight: 6 }}>{'⚙️'}</span>Settings
-        </button>
-        <button
-          className="cth-titlebar-nodrag cth-tip"
-          onClick={flipTheme}
-          data-tip={appThemeNow === 'dark' ? 'Light theme' : 'Dark theme'}
-          aria-label={appThemeNow === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-          style={{ ...TOP_BUTTON, fontSize: 16 }}
-        >
-          {appThemeNow === 'dark' ? '☀' : '☾'}
-        </button>
-        <button
-          className="cth-titlebar-nodrag cth-tip"
-          onClick={toggleFocusMode}
-          data-tip={fullscreenAgentId ? 'Exit focus mode (Esc)' : 'Focus mode'}
-          aria-label="Toggle focus mode"
-          style={TOP_BUTTON}
-        >
-          {fullscreenAgentId ? <CollapseGlyph /> : <ExpandGlyph />}
-        </button>
+        <span className="sf-deck">
+          <button
+            className="cth-titlebar-nodrag cth-tip sf-deck-key sf-deck-square"
+            onClick={flipTheme}
+            data-tip={appThemeNow === 'dark' ? 'Light theme' : 'Dark theme'}
+            aria-label={appThemeNow === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          >
+            <PixelIcon name={appThemeNow === 'dark' ? 'sun' : 'moon'} />
+          </button>
+          <button
+            className="cth-titlebar-nodrag cth-tip sf-deck-key sf-deck-square"
+            onClick={toggleFocusMode}
+            data-tip={fullscreenAgentId ? 'Exit focus mode (Esc)' : 'Focus mode'}
+            aria-label="Toggle focus mode"
+          >
+            <PixelIcon name={fullscreenAgentId ? 'collapse' : 'expand'} />
+          </button>
+        </span>
       </div>
 
       {/* Role-glyph symbol defs, injected once. Cross-file <use> does not
@@ -708,35 +679,7 @@ export function App() {
   );
 }
 
-/** Corner brackets pointing out — enter the fullscreen terminal. Clean
- *  strokes, not the 16x16 pixel set: at this size a pixel-grid glyph reads as
- *  a rendering artifact next to the OS window controls. */
-function ExpandGlyph() {
-  return (
-    <svg
-      width="16" height="16" viewBox="0 0 16 16" fill="none"
-      stroke="currentColor" strokeWidth={1.4}
-      strokeLinecap="round" strokeLinejoin="round"
-      aria-hidden="true" focusable="false"
-    >
-      <path d="M6.2 3H3v3.2M9.8 3H13v3.2M6.2 13H3V9.8M9.8 13H13V9.8" />
-    </svg>
-  );
-}
 
-/** The same brackets turned inward — leave fullscreen. */
-function CollapseGlyph() {
-  return (
-    <svg
-      width="16" height="16" viewBox="0 0 16 16" fill="none"
-      stroke="currentColor" strokeWidth={1.4}
-      strokeLinecap="round" strokeLinejoin="round"
-      aria-hidden="true" focusable="false"
-    >
-      <path d="M3 6.2h3.2V3M13 6.2H9.8V3M3 9.8h3.2V13M13 9.8H9.8V13" />
-    </svg>
-  );
-}
 
 /** A wrench. The previous glyph was a hub with eight radiating spokes, which at
  *  18px is indistinguishable from a sun — sitting immediately beside a theme

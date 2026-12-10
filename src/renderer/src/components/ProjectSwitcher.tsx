@@ -1,6 +1,7 @@
 /* SkillFloor HQ: the project button in the middle of the top bar. Each project is its
    own office (its own Boss chat, tasks, workers, memory and skills). The list shows the
    projects still in progress; picking one stops this office and opens that one. */
+import { PixelIcon } from './PixelIcon';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useStore } from '@/store/store';
 
@@ -51,7 +52,7 @@ export function ProjectSwitcher({ fallbackName, onNewProject }: { fallbackName?:
         onClick={() => { if (!open) load(); setOpen(!open); setConfirm(null); }}
         style={PILL}
       >
-        <span aria-hidden>{'📁'}</span>
+        <PixelIcon name="folder" color="var(--sf-icon-gold)" />
         <span style={{ color: 'var(--cth-ink-500)', fontWeight: 600 }}>Project</span>
         <span style={{ fontFamily: 'var(--sf-font-title)', color: 'var(--cth-ink-900)', fontWeight: 900, fontSize: 16, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
         <span aria-hidden style={{ fontSize: 11, color: 'var(--cth-ink-700)' }}>{'▾'}</span>
@@ -105,8 +106,8 @@ export function ProjectSwitcher({ fallbackName, onNewProject }: { fallbackName?:
 
 const PILL: CSSProperties = {
   display: 'inline-flex', alignItems: 'center', gap: 8, maxWidth: 380, cursor: 'pointer', font: 'inherit',
-  padding: '4px 14px', borderRadius: 999, background: 'var(--cth-paper-100)',
-  border: '2px solid var(--cth-ink-900)', boxShadow: '0 2px 0 var(--cth-ink-900)'
+  height: 32, padding: '0 12px', background: 'var(--cth-paper-100)',
+  border: 'none', boxShadow: '0 0 0 2px var(--sf-line)'
 };
 const MENU: CSSProperties = {
   position: 'absolute', top: 'calc(100% + 8px)', left: '50%', transform: 'translateX(-50%)', zIndex: 1000,

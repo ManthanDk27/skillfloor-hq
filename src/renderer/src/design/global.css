@@ -485,11 +485,8 @@ canvas, img, svg { image-rendering: pixelated; image-rendering: crisp-edges; }
 .sf-chip-btn.sf-lift:hover { box-shadow: 0 0 0 2px var(--sf-line), 0 3px 0 2px var(--sf-line); }
 .sf-send.sf-lift:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--sf-line), 0 6px 0 2px var(--sf-line); }
 
-/* SkillFloor HQ: Space station colours for the top bar buttons and the Office status box. */
+/* SkillFloor HQ: Space station colours for the Office status box. */
 :root[data-cth-theme='dark'] {
-  --sf-penny-bg: #FFB547; --sf-penny-edge: #FFB547; --sf-penny-ink: #1A1206;
-  --sf-limits-bg: #1E2F5C; --sf-limits-edge: #7AA7FF; --sf-limits-ink: #EAF2FF;
-  --sf-settings-bg: #7AA7FF; --sf-settings-edge: #7AA7FF; --sf-settings-ink: #06101C;
   --sf-status-ok: #4F7DFF; --sf-status-bad: #B8324A;
 }
 
@@ -500,3 +497,17 @@ canvas, img, svg { image-rendering: pixelated; image-rendering: crisp-edges; }
 
 /* SkillFloor HQ: the small Run key on an Extras tile. */
 .sf-send.sf-send-sm { font-size: 12px; padding: 2px 8px; margin: 0 2px 4px 2px; box-shadow: 0 0 0 2px var(--sf-line), 0 3px 0 2px var(--sf-line); }
+
+/* SkillFloor HQ: the top bar control deck. Plain keys in a dark strip; only the icons are coloured. */
+:root { --sf-icon-mint: #3FA66B; --sf-icon-gold: #D99A1E; --sf-icon-sky: #4C7FD9; }
+:root[data-cth-theme='dark'] { --sf-icon-mint: #5EF0B0; --sf-icon-gold: #FFB547; --sf-icon-sky: #7AA7FF; }
+.sf-deck { display: inline-flex; gap: 2px; padding: 3px; background: var(--sf-line); flex-shrink: 0; }
+.sf-deck-key { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border: none; cursor: pointer;
+  background: var(--cth-paper-100); color: var(--cth-ink-900); font-family: var(--cth-font-ui); font-weight: 800; font-size: 13px; white-space: nowrap; }
+button.sf-deck-key:hover { background: var(--cth-cream-50); }
+button.sf-deck-key:active { transform: translateY(1px); }
+.sf-deck-key:focus-visible { outline: 2px solid var(--sf-icon-sky); outline-offset: -2px; }
+.sf-deck-square { width: 34px; padding: 0; justify-content: center; }
+.sf-deck-limits { padding: 0 4px; cursor: default; }
+.sf-deck-limits .cth-lim-chip { border-color: transparent; background: transparent; }
+.sf-deck-limits .cth-lim-chip > * { border-left-color: transparent !important; }
