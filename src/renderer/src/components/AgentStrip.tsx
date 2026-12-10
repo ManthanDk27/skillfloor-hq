@@ -32,7 +32,6 @@ export function AgentStrip({ config }: AgentStripProps) {
   const ids = useStore(useShallow((s) => s.agents.filter((a) => !isReviewerTemp(a)).map((a) => a.id)));
   const restorableAgents = useStore(s => s.restorableAgents);
   const selectedId = useStore(s => s.selectedId);
-  const setAddAgentOpen = useStore(s => s.setAddAgentOpen);
   const reorderAgents = useStore(s => s.reorderAgents);
   // Shared with the fullscreen roster so both show one restore in progress.
   const { restoring, autoRestoring, restoreTeam } = useRestoreTeam(config);
@@ -136,17 +135,7 @@ export function AgentStrip({ config }: AgentStripProps) {
         />
       ))}
       {menu.element}
-      <PixelButton
-        variant="secondary"
-        size="lg"
-        // SkillFloor HQ: a card-sized box beside the workers, with a clear border.
-        style={{ alignSelf: 'center', flexShrink: 0, height: CARD_H, padding: '0 28px', background: 'var(--cth-cream-50)', boxShadow: 'inset 0 0 0 2px var(--cth-primary)', borderRadius: 'var(--cth-radius)', color: 'var(--cth-primary)', fontWeight: 700 }}
-        onClick={() => setAddAgentOpen(true)}
-      >
-        <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', whiteSpace: 'nowrap' }}>
-          <Icon name="plus" /> {t('agentStrip.addAgent')}
-        </span>
-      </PixelButton>
+      {/* SkillFloor: no Add agent button; the Boss hires workers as the job needs. */}
       <StatCards />
       {/* ONE restore control, pinned to the strip's right edge. Busy (manual OR
           boot auto-restore) collapses to a single disabled "restoring your
