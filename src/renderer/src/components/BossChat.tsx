@@ -7,7 +7,7 @@ import type { Agent } from '@/store/store';
 import type { HistoryItem } from '@shared/history';
 import { MessageQueueComposer } from './MessageQueueComposer';
 import { MarkdownPreview } from '@/markdown/MarkdownPreview';
-import { isInboxNudge } from '@shared/hiveNudge';
+import { isInboxNudge, isStartupMessage } from '@shared/hiveNudge';
 import { useStore } from '@/store/store';
 import bossPortraitUrl from '@/assets/people/boss-portrait.png?url';
 
@@ -34,6 +34,8 @@ function notesOf(text: string): Note[] {
 function toRows(items: HistoryItem[]): Row[] {
   const rows: Row[] = [];
   for (const it of items) {
+    // App-made startup messages (and the old orientation) are not the person's words.
+    if (it.kind === 'user' && (isStartupMessage(it.text) || it.text.trimStart().startsWith("You're online as Michael"))) continue;
     if (it.kind === 'user' && isInboxNudge(it.text)) rows.push({ kind: 'note', id: it.id, notes: notesOf(it.text) });
     else if (it.kind === 'user') rows.push({ kind: 'me', id: it.id, text: it.text });
     else if (it.kind === 'assistant') {
@@ -55,6 +57,13 @@ export function BossChat({ agent }: { agent: Agent }) {
     [...people, ...gone].find((a) => a.id === id)?.name ?? (id === 'user' ? 'You' : id.replace(/^worker-/, ''));
   const [rows, setRows] = useState<Row[]>([]);
   const [unavailable, setUnavailable] = useState(false);
+  const [project, setProject] = useState<string>();
+  useEffect(() => {
+    void window.cth.projects.list().then((l) => {
+      const here = l.projects.find((p) => l.current && p.home.toLowerCase() === l.current.toLowerCase());
+      setProject(here?.name);
+    }).catch(() => undefined);
+  }, []);
   const logRef = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
 
@@ -98,7 +107,7 @@ export function BossChat({ agent }: { agent: Agent }) {
           <div style={{ margin: 'auto', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
             <img src={bossPortraitUrl} alt="" style={{ width: 56, height: 56, objectFit: 'contain' }} />
             <p style={{ margin: 0, fontSize: 14, color: 'var(--cth-ink-700)', maxWidth: 260 }}>
-              Tell me what to build. I&apos;ll call the workers it needs and keep you posted here.
+              {project ? <>Hi! I&apos;m the Boss of <b>{project}</b>. </> : null}Tell me what to build. I&apos;ll call the workers it needs and keep you posted here.
             </p>
           </div>
         )}

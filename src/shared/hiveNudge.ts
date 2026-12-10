@@ -260,3 +260,7 @@ export function wakeIds(text: string): { filed: string[]; yours: string[] } {
 export function isInboxNudge(text: string): boolean {
   return text.trim().startsWith(NUDGE_HEAD);
 }
+
+/** SkillFloor HQ: first line of an app-made startup message to the Boss; the chat hides it. */
+export const STARTUP_MARK = '[SkillFloor: project opened]';
+export const isStartupMessage = (text: string): boolean => text.trimStart().startsWith(STARTUP_MARK);

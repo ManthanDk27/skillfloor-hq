@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useStore, type Agent, type QueuedMessage, type StationKind, type ToolKind } from '@/store/store';
 import { startedRowPatch } from './startedRow';
+import { parseTasks } from '@/components/TasksKanban';
+import { STARTUP_MARK } from '@shared/hiveNudge';
 import {
   buildSpawnCommand,
   ASSISTANT_MODEL,
@@ -115,15 +117,13 @@ function withStandingContext(agent: Agent, text: string, style: string | undefin
   return withResponseStyle(agent, withStandingGoal(agent, text), style);
 }
 
-// The first thing Michael (god) is told on a fresh spawn — orient him and put
-// him to work running the floor. Kept terse and action-oriented.
-const INITIAL_GOD_PROMPT = [
-  "You're online as Michael, the orchestrator of the hive. Get oriented, then start running the floor:",
-  '1. Read your memory.md and drain every message in your inbox.',
-  '2. Review board.md + tasks.json and the current roster of agents (active vs archived).',
-  '3. Check fleet health: read fleet.json in the hive root for every agent\'s live tokens, cost, status, breaker level, and inbox backlog (`claude agents` will NOT show your hive\'s agents). Flag anyone stalled, over-budget, or breaker-armed.',
-  '4. Skim COMMANDS.md (hive root) for the Claude Code commands you can use.',
-  'Then begin orchestrating: triage requests, delegate work to the team, and keep everyone unblocked. You are fully autonomous — there is no approval queue, so handle tool-permission prompts in this session yourself (the human can approve them remotely from their phone).'
+// SkillFloor HQ: no orientation on every start (it cost ~56k tokens and showed in the
+// chat as if the person wrote it). Only when the project has unfinished tasks is the
+// Boss asked, in a message the chat hides, for a short catch-up.
+const catchUpPrompt = (open: number): string => [
+  STARTUP_MARK,
+  `The human just opened this project. ${open === 1 ? '1 task is' : `${open} tasks are`} not done yet in tasks.json.`,
+  'Read tasks.json only. In two or three short lines, tell the human what is still open and where it was left, then wait for them. Do not start any work yet.'
 ].join('\n');
 
 /**
@@ -647,8 +647,10 @@ export function useHive(config: HarnessConfig | null): void {
             // main process hands it back as seedPrompt — type it FIRST (identity), then
             // the orientation kick. Serialized by main's per-terminal chain so they can't jam. (ondev-b)
             if (res.seedPrompt) await submitToPty(GOD_PTY, res.seedPrompt, godProvider, { agentId: GOD_ID, source: 'god-boot' });
-            await submitToPty(GOD_PTY, INITIAL_GOD_PROMPT, godProvider, { agentId: GOD_ID, source: 'god-boot' });
           }
+          // A catch-up only when there is unfinished work; a new or finished project costs nothing.
+          const open = parseTasks(await window.cth.hiveTasks().catch(() => null)).filter((x) => x.status !== 'done').length;
+          if (!cancelled && open > 0) await submitToPty(GOD_PTY, catchUpPrompt(open), godProvider, { agentId: GOD_ID, source: 'god-boot' });
         } catch { /* PTY may have died during startup */ }
         finally { bootGraceUntil.current[GOD_ID] = 0; }
       })();
