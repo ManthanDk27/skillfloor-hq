@@ -49,6 +49,12 @@ let holds = 0;
 /** The shell is on screen and its gate decides. */
 let shellClaimed = false;
 const facts = new Set<SplashFact>();
+/** SkillFloor HQ: rooms fill in at least this far apart, so you see them one by one. */
+const ROOM_GAP_MS = 400;
+/** How long the finished blueprint (all rooms, APPROVED) stays up before it fades. */
+const DONE_HOLD_MS = 700;
+let nextRoomAt = 0;
+let roomsDoneAt = 0;
 
 /** main.tsx, before React's first render: take the loader out of #root, so the render does not
  *  replace it, put it over the window, and start the ceiling. */
@@ -60,6 +66,8 @@ export function holdBootSplash(doc: Document = document, ceilingMs = SPLASH_CEIL
   heldAt = typeof performance !== 'undefined' ? performance.now() : 0;
   splash.style.zIndex = SPLASH_Z;
   doc.body.appendChild(splash);
+  // Facts noted while the modules were still loading, before there was a loader to fill.
+  [...facts].forEach((f, i) => fillRoom(splash, f, i + 1));
   ceiling = setTimeout(() => releaseBootSplash('ceiling'), ceilingMs);
   // The root's crash box ("Reload the window") must not wait under the loader.
   const root = doc.getElementById('root');
@@ -87,7 +95,8 @@ export function releaseBootSplash(why: SplashRelease): void {
   const still = !!win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   // A crash box must not wait; anything else lets the loading bar finish.
   const since = typeof performance !== 'undefined' ? performance.now() - heldAt : SPLASH_MIN_MS;
-  const wait = why === 'error' ? 0 : Math.max(0, SPLASH_MIN_MS - since);
+  const now = typeof performance !== 'undefined' ? performance.now() : 0;
+  const wait = why === 'error' ? 0 : Math.max(0, SPLASH_MIN_MS - since, why === 'ready' ? roomsDoneAt - now : 0);
   setTimeout(() => frame(() => frame(() => {
     splash.style.pointerEvents = 'none';
     if (still) { splash.remove(); return; }
@@ -123,7 +132,21 @@ export function claimForShell(): void {
 export function noteSplashFact(fact: SplashFact): void {
   if (facts.has(fact)) return;
   facts.add(fact);
+  if (el) fillRoom(el, fact, facts.size);
   releaseIfReady();
+}
+
+/** SkillFloor HQ: the blueprint fills in a fact's room (index.html), paced so the rooms do
+ *  not all light at once when the data lands together. */
+function fillRoom(splash: HTMLElement, fact: SplashFact, n: number): void {
+  const now = performance.now();
+  const at = Math.max(now, nextRoomAt);
+  nextRoomAt = at + ROOM_GAP_MS;
+  roomsDoneAt = at + DONE_HOLD_MS;
+  setTimeout(() => {
+    splash.querySelector(`[data-room="${fact}"]`)?.classList.add('on');
+    splash.setAttribute('data-n', String(n));
+  }, at - now);
 }
 
 /** The facts still missing, for a test or a look in the console. */
@@ -147,6 +170,8 @@ export function _resetBootSplashForTests(): void {
   if (ceiling !== null) clearTimeout(ceiling);
   watch?.disconnect();
   el = null;
+  nextRoomAt = 0;
+  roomsDoneAt = 0;
   releasedBy = null;
   ceiling = null;
   watch = null;

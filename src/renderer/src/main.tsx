@@ -29,7 +29,7 @@ if (splashMark) {
   const img = document.createElement('img');
   img.src = brandLogoFull;
   img.alt = 'SkillFloor HQ';
-  img.style.cssText = 'height:180px;width:auto;display:block;image-rendering:pixelated';
+  img.style.cssText = 'width:100%;height:auto;display:block;image-rendering:pixelated';
   splashMark.replaceWith(img);
 }
 

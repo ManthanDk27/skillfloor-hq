@@ -12,40 +12,66 @@
          rather than fetched from fonts.googleapis.com, which is blocked in
          mainland China. The CSP above no longer allows either Google font host. -->
     <style>
-      html, body { background: #1d2540; }
+      html, body { background: #1d4f8f; }
+      /* SkillFloor HQ: the start screen is a blueprint of the office. Each room fills in with
+         colour when its part of the app is ready (bootSplash.ts sets .on and data-n). */
       #cth-splash {
-        position: fixed; inset: 0; overflow: hidden;
-        background: radial-gradient(ellipse at 50% 30%, #2c3a6b 0%, #1d2540 70%); color: #eef3f6;
-        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+        position: fixed; inset: 0; overflow: hidden; color: #e8f2ff;
+        background: #1d4f8f;
+        background-image: linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+        background-size: 24px 24px;
+        font-family: "Nunito", "Inter", "Segoe UI", system-ui, sans-serif;
+        display: flex; align-items: center; justify-content: center; gap: 4vw; padding: 4vh 4vw; box-sizing: border-box;
       }
-      #cth-splash .tower { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(62vw, 78vh); }
-      #cth-splash .tower img { display: block; width: 100%; filter: brightness(.42) saturate(.7) hue-rotate(-10deg); }
-      /* night wash over the daytime art: a navy sky that fades out toward the street */
-      #cth-splash .tower::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-        background: linear-gradient(rgba(29,37,64,.75), rgba(29,37,64,.25) 45%, rgba(29,37,64,.1)); }
-      #cth-splash .glow { position: absolute; left: 22%; right: 22%; top: 46%; height: 11%; background: #ffc54d; mix-blend-mode: screen; opacity: .55; z-index: 1; animation: cth-glow 2.4s ease-in-out infinite; }
-      #cth-splash .sign {
-        position: absolute; left: 50%; top: 4%; transform: translateX(-50%);
-        width: 34%; height: 11%; display: grid; place-items: center;
-        font-family: "Press Start 2P", monospace; font-size: clamp(8px, 1.2vw, 14px); color: #6E1423; text-shadow: 0 0 6px #ffd98a; z-index: 1;
-      }
-      #cth-splash .load { position: absolute; top: 9vh; z-index: 2; font-weight: 600; left: 0; right: 0; text-align: center; font-size: 14px; color: #c3cbe0; }
-      #cth-splash .bar { width: 220px; height: 8px; margin: 12px auto 0; background: #283257; border: 2px solid #3a4672; }
-      #cth-splash .bar i { display: block; height: 100%; width: 0; background: #ffc54d; animation: cth-fill 2.6s linear forwards; }
-      @keyframes cth-glow { 50% { opacity: .35; } }
-      @keyframes cth-fill { to { width: 100%; } }
-      @media (prefers-reduced-motion: reduce) { #cth-splash .glow, #cth-splash .bar i { animation: none; width: 100%; } }
+      #cth-splash .plan { position: relative; width: min(60vw, 100vh); aspect-ratio: 1670 / 942; flex-shrink: 0; }
+      #cth-splash .plan img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      #cth-splash .plan .base { filter: grayscale(1) contrast(1.6) brightness(1.5); mix-blend-mode: screen; opacity: .55; }
+      #cth-splash .room { opacity: 0; transition: opacity .5s ease-out; }
+      #cth-splash .room.on { opacity: 1; }
+      #cth-splash .room[data-room="orchestrator"] { clip-path: inset(2% 71% 56% 1%); }
+      #cth-splash .room[data-room="board"] { clip-path: inset(2% 39% 60% 30%); }
+      #cth-splash .room[data-room="roster"] { clip-path: inset(42% 18% 12% 29%); }
+      #cth-splash .room[data-room="screen"] { clip-path: inset(2% 1% 55% 79%); }
+      #cth-splash .side { width: min(24vw, 300px); flex-shrink: 0; }
+      #cth-splash .block { border: 3px solid #e8f2ff; padding: 14px 16px; }
+      #cth-splash .block img { width: 100% !important; height: auto !important; margin-bottom: 8px; }
+      #cth-splash .row { display: flex; justify-content: space-between; border-top: 2px solid rgba(255,255,255,.45); padding: 6px 0; font-size: 14px; font-weight: 700; }
+      #cth-splash .row b { font-weight: 900; }
+      #cth-splash .load { margin-top: 18px; font-size: 15px; font-weight: 800; }
+      #cth-splash .bar { height: 12px; margin-top: 10px; border: 2px solid #e8f2ff; }
+      #cth-splash .bar i { display: block; height: 100%; width: 6%; background: #e8f2ff; transition: width .4s ease-out; }
+      #cth-splash[data-n="1"] .bar i { width: 25%; }
+      #cth-splash[data-n="2"] .bar i { width: 50%; }
+      #cth-splash[data-n="3"] .bar i { width: 75%; }
+      #cth-splash[data-n="4"] .bar i { width: 100%; }
+      #cth-splash .stamp { display: inline-block; margin-top: 18px; transform: rotate(-8deg) scale(1.6); opacity: 0;
+        border: 4px solid #FF6B6B; color: #FF6B6B; padding: 8px 12px; font-family: "Press Start 2P", monospace; font-size: 14px;
+        transition: opacity .25s ease-out, transform .25s ease-out; }
+      #cth-splash[data-n="4"] .stamp { opacity: 1; transform: rotate(-8deg) scale(1); }
+      @media (prefers-reduced-motion: reduce) { #cth-splash .room, #cth-splash .bar i, #cth-splash .stamp { transition: none; } }
     </style>
   </head>
   <body>
     <div id="root">
-      <div id="cth-splash">
-        <div class="tower">
-          <img src="./src/assets/building/tower.webp" alt="" />
-          <div class="glow"></div>
-          <div class="sign">SKILLFLOOR HQ</div>
+      <div id="cth-splash" data-n="0">
+        <div class="plan" aria-hidden="true">
+          <img class="base" src="./src/assets/office/office-map.webp" alt="" />
+          <img class="room" data-room="orchestrator" src="./src/assets/office/office-map.webp" alt="" />
+          <img class="room" data-room="board" src="./src/assets/office/office-map.webp" alt="" />
+          <img class="room" data-room="roster" src="./src/assets/office/office-map.webp" alt="" />
+          <img class="room" data-room="screen" src="./src/assets/office/office-map.webp" alt="" />
         </div>
-        <div class="load">Turning on the lights…<div class="bar"><i></i></div></div>
+        <div class="side">
+          <div class="block">
+            <span class="mk"></span>
+            <div class="row"><span>Boss office</span><b>Boss</b></div>
+            <div class="row"><span>Meeting room</span><b>Tasks</b></div>
+            <div class="row"><span>Desks</span><b>Team</b></div>
+            <div class="row"><span>Builder</span><b>Claude</b></div>
+          </div>
+          <div class="load" role="status">Drawing your office…<div class="bar"><i></i></div></div>
+          <div class="stamp">APPROVED</div>
+        </div>
       </div>
     </div>
     <script type="module" src="./src/main.tsx"></script>
