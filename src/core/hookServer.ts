@@ -267,6 +267,12 @@ export class HookServer {
       return this.health();
     }
     if (this.server?.listening && this.bound) {
+      // Windows: while we listen, no other process can create a pipe of this name
+      // (libuv makes the first instance exclusive), so the path cannot be replaced.
+      // The probe below only misfired there: a busy main thread answered its ping
+      // after 750 ms, the pipe read as 'other', and our own abandoned listener then
+      // kept the name, so the rebind failed until the app restarted.
+      if (process.platform === 'win32') return this.health();
       // Cheap check first (POSIX): the file at the path is still the one we bound.
       if (this.mark && sameMark(this.mark, markOf(sock))) return this.health();
       // Definitive check: does connecting to the path reach US?
