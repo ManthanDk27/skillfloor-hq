@@ -8,6 +8,7 @@
 
 <a href="https://github.com/ManthanDk27/skillfloor-hq/releases/latest"><img src="https://img.shields.io/badge/Download-Windows-5E8C6A?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
 <a href="https://github.com/ManthanDk27/skillfloor-hq/releases/latest"><img src="https://img.shields.io/badge/Download-Mac%20(beta)-8A8A8A?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac, beta"></a>
+<a href="https://github.com/ManthanDk27/skillfloor-hq/releases/download/v0.2.0/SkillFloorHQ-launch.mp4"><img src="https://img.shields.io/badge/%E2%96%B6%20Watch-the%20launch%20video-7A5AF5?style=for-the-badge" alt="Watch the launch video"></a>
 
 <img src="https://img.shields.io/badge/version-0.2.0-F1B53D?style=flat-square" alt="Version 0.2.0">
 <img src="https://img.shields.io/badge/platform-Windows-5E8C6A?style=flat-square" alt="Platform: Windows">
