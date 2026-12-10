@@ -26,11 +26,9 @@ import { TASK_HYGIENE_DEFAULTS, TASK_HYGIENE_KEYS, resolveTaskHygiene, type Task
 import { settingsKit } from './settings/classicChrome';
 import { createSettingsDraft } from './settings/draftStore';
 import { InfoTip, SettingsFrameProvider } from './settings/SettingsFrame';
-import { IntegrationsScreen } from './integrations/IntegrationsScreen';
 import { guardedLeave } from './settings/leaveGuard';
 import { editFor, keyTask, keyTaskId, type KeyBroker } from './settings/providerKeys';
 import { McpDefaultsSettings } from './McpDefaultsSettings';
-import { AgentMcpGrants } from './AgentMcpGrants';
 
 export interface SettingsModalProps {
   config: HarnessConfig;
@@ -67,11 +65,19 @@ function clearLocalState(): void {
    footer are all DEFINED ONCE, in settings/classicChrome.ts, so no tab looks
    subtly unlike its neighbours. */
 
-export type Section = 'General' | 'Prerequisites' | 'Agents & Models' | 'Autonomy & Budgets' | 'Integrations' | 'MCP Servers' | 'Voice' | 'Memory & Knowledge';
+export type Section = 'General' | 'Prerequisites' | 'Agents & Models' | 'Autonomy & Budgets' | 'Integrations' | 'MCP Servers' | 'Voice' | 'Memory & Knowledge' | 'Advanced';
 /* Integrations is ONE section of Settings: the Integrations screen, with its
    own draft and its own Save. */
-// SkillFloor HQ: tokens first, then the team.
-const NAV_SECTIONS: Section[] = ['Autonomy & Budgets', 'Agents & Models', 'General', 'Integrations', 'MCP Servers', 'Memory & Knowledge', 'Prerequisites'];
+// SkillFloor HQ: three tabs. General (everyday), Team & spending (shown under the
+// 'Autonomy & Budgets' id), Advanced (everything a normal user never needs).
+const NAV_SECTIONS: Section[] = ['General', 'Autonomy & Budgets', 'Advanced'];
+const NAV_LABELS: Partial<Record<Section, string>> = { 'General': 'General', 'Autonomy & Budgets': 'Team & spending', 'Advanced': 'Advanced' };
+/** Old section ids (deep links from elsewhere) land on the tab that holds them now. */
+const TAB_OF: Record<Section, Section> = {
+  'General': 'General', 'Prerequisites': 'General', 'Integrations': 'General', 'Voice': 'General',
+  'Agents & Models': 'Autonomy & Budgets', 'Autonomy & Budgets': 'Autonomy & Budgets', 'Memory & Knowledge': 'Autonomy & Budgets',
+  'MCP Servers': 'Advanced', 'Advanced': 'Advanced'
+};
 /** i18n key for each nav section's label — the Section values themselves stay
  *  as stable identifiers (tab state, deep links). */
 const NAV_SECTION_KEYS: Record<Section, string> = {
@@ -82,6 +88,7 @@ const NAV_SECTION_KEYS: Record<Section, string> = {
   'Integrations': 'integrations.screen.title',
   'MCP Servers': 'settings.nav.mcpServers',
   'Voice': 'settings.nav.voice',
+  'Advanced': 'settings.agentsModels.advanced',
   'Memory & Knowledge': 'settings.nav.memoryKnowledge'
 };
 
@@ -98,7 +105,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
   const godName = useStore((s) => s.agents.find((a) => a.isGod)?.name) ?? 'the orchestrator';
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [activeSection, setActiveSection] = useState<Section>(initialSection && NAV_SECTIONS.includes(initialSection) ? initialSection : 'Autonomy & Budgets');
+  const [activeSection, setActiveSection] = useState<Section>(initialSection ? TAB_OF[initialSection] : 'General');
   /** The one draft every section file stages into (settings/draftStore.ts). */
   const [draft] = useState(createSettingsDraft);
   useSyncExternalStore(draft.subscribe, draft.version);
@@ -597,7 +604,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         onClick={() => { if (section !== activeSection) guardedLeave(() => setActiveSection(section)); }}
                         style={navRow(active)}
                       >
-                        {section === 'MCP Servers' ? t(NAV_SECTION_KEYS[section], 'MCP SERVERS') : t(NAV_SECTION_KEYS[section])}
+                        {NAV_LABELS[section] ?? t(NAV_SECTION_KEYS[section])}
                       </button>
                     );
                   })}
@@ -631,17 +638,6 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           }}>{config.harnessHome ?? '—'}</span>
                           <PixelButton variant="secondary" size="sm" onClick={pickNewHome}>{t('settings.change')}</PixelButton>
                         </div>
-                        <div data-open-last-hive style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 12 }}>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>{t('settings.general.openLastHive')}</span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
-                              {t('settings.general.openLastHiveDesc')}
-                            </span>
-                          </div>
-                          <PixelButton variant={openLastHive ? 'primary' : 'secondary'} size="sm" onClick={toggleOpenLastHive}>
-                            {openLastHive ? t('common.on') : t('common.off')}
-                          </PixelButton>
-                        </div>
                       </div>
 
                       <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
@@ -663,11 +659,6 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                               {keepAwake ? t('common.on') : t('common.off')}
                             </PixelButton>
                           </div>
-                          <label style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-                            Sleep agents after inactivity (minutes)
-                            <input aria-label="Agent sleep timeout in minutes" type="number" min={1} step={1} value={idleMinutes}
-                              onChange={(e) => { const value = Number(e.target.value); if (Number.isFinite(value) && value >= 1) { setIdleMinutes(value); stage({ agentIdleMinutes: value }); } }} />
-                          </label>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                               <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>{t('settings.general.simpleMode')}</span>
@@ -679,6 +670,33 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                               {simpleMode ? t('common.on') : t('common.off')}
                             </PixelButton>
                           </div>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                  {/* SkillFloor HQ: ADVANCED, part 1 (moved out of General). */}
+                  {activeSection === 'Advanced' && (
+                    <>
+                      <div>
+                        <div style={sectionHead}>Start-up and display</div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                          <div data-open-last-hive style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                              <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>{t('settings.general.openLastHive')}</span>
+                              <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                                {t('settings.general.openLastHiveDesc')}
+                              </span>
+                            </div>
+                            <PixelButton variant={openLastHive ? 'primary' : 'secondary'} size="sm" onClick={toggleOpenLastHive}>
+                              {openLastHive ? t('common.on') : t('common.off')}
+                            </PixelButton>
+                          </div>
+                          <label style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13, color: 'var(--cth-ink-900)' }}>
+                            Sleep agents after inactivity (minutes)
+                            <input aria-label="Agent sleep timeout in minutes" type="number" min={1} step={1} value={idleMinutes}
+                              style={{ ...slackInputStyle, width: 100 }}
+                              onChange={(e) => { const value = Number(e.target.value); if (Number.isFinite(value) && value >= 1) { setIdleMinutes(value); stage({ agentIdleMinutes: value }); } }} />
+                          </label>
                           {/* Graphics: Auto, GPU or CPU only, from the next start. */}
                           <GraphicsSetting />
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
@@ -709,7 +727,11 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           </div>
                         </div>
                       </div>
+                    </>
+                  )}
 
+                  {activeSection === 'General' && (
+                    <>
                       <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
 
                       {/* Language — app UI language (i18n) */}
@@ -779,7 +801,14 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                             {autoCompactOn ? t('common.on') : t('common.off')}
                           </PixelButton>
                         </div>
-                        <div style={{ height: 10 }} />
+                      </div>
+                    </>
+                  )}
+
+                  {activeSection === 'Advanced' && (
+                    <>
+                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                             <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
@@ -804,9 +833,15 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                       whether this machine has them. It was a Command Center tab,
                       which was the wrong home: it is machine-wide state, not
                       something about the agent whose terminal you are reading. */}
-                  {activeSection === 'Prerequisites' && <SetupPanel onDone={onClose} />}
+                  {activeSection === 'General' && (
+                    <>
+                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <SetupPanel onDone={onClose} />
+                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                    </>
+                  )}
 
-                  {activeSection === 'Agents & Models' && (
+                  {activeSection === 'Autonomy & Budgets' && (
                     <>
                       <div>
                         <div style={sectionHead}>
@@ -831,6 +866,12 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                       </div>
 
                       <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                    </>
+                  )}
+
+                  {activeSection === 'Advanced' && (
+                    <>
+                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
 
                       <AiEnginesSettings config={config} />
 
@@ -851,7 +892,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                       {/* Advanced */}
                       <div>
                         <div style={sectionHead}>
-                          {t('settings.agentsModels.advanced')}
+                          Runs
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                           <span style={{ fontSize: 13, color: 'var(--cth-ink-900)' }}>{t('settings.agentsModels.maxTurns')}</span>
@@ -949,6 +990,17 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                               {brkEnabled ? t('common.on') : t('common.off')}
                             </PixelButton>
                           </div>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {activeSection === 'Advanced' && (
+                    <>
+                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
+                      <div>
+                        <div style={sectionHead}>Circuit breaker limits</div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                           <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
                             <label style={{ display: 'flex', flexDirection: 'column', gap: 4, ...slackLabelStyle }}>
                               {t('settings.autonomy.velocity')}
@@ -1024,8 +1076,9 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                   )}
 
 
-                  {activeSection === 'Memory & Knowledge' && (
+                  {activeSection === 'Autonomy & Budgets' && (
                     <>
+                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
                       <div>
                         <div style={sectionHead}>
                           {t('settings.memory.semanticMemory')}
@@ -1079,60 +1132,23 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <CodexMemorySwitches config={config} />
                       </div>
-
-                      <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
-
-                      {/* Knowledge Graph — enterprise multimodal context for agents */}
-                      <div>
-                        <div style={sectionHead}>
-                          {t('settings.memory.kg')}
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
-                              {t('settings.memory.kgTitle')}
-                            </span>
-                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
-                              {t('settings.memory.kgDesc')}
-                            </span>
-                          </div>
-                          <PixelButton variant={kgEnabled ? 'primary' : 'secondary'} size="sm" onClick={toggleKg}>
-                            {kgEnabled ? t('common.on') : t('common.off')}
-                          </PixelButton>
-                        </div>
-                        {kgEnabled && (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
-                            <PixelButton variant="secondary" size="sm" onClick={addKgFiles} disabled={kgBusy}>
-                              {kgBusy ? t('settings.memory.adding') : t('settings.memory.addFiles')}
-                            </PixelButton>
-                            <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>
-                              {kgDocCount === 1
-                                ? t('settings.memory.docCount', { count: kgDocCount })
-                                : t('settings.memory.docCountPlural', { count: kgDocCount })}
-                            </span>
-                            {kgNote && <span style={{ fontSize: 12, color: 'var(--cth-mint)' }}>{kgNote}</span>}
-                          </div>
-                        )}
-                      </div>
                     </>
                   )}
 
-                  {/* Integrations keeps its own draft and its own Save. */}
-                  {activeSection === 'Integrations' && <IntegrationsScreen config={config} />}
-                  {/* MCP servers: the floor's defaults, then each agent's own grants. */}
-                  {activeSection === 'MCP Servers' && (
+                  {/* SkillFloor HQ: Integrations and the per-agent MCP list are gone; the floor's MCP defaults stay in Advanced. */}
+                  {activeSection === 'Advanced' && (
                     <>
-                      <McpDefaultsSettings config={config} />
                       <div style={sectionRule} />
-                      <AgentMcpGrants config={config} />
+                      <McpDefaultsSettings config={config} />
                     </>
                   )}
                   {/* Builds from source only: no row in a packaged app's nav, and no page behind a deep link either. */}
 
 
                   {/* 0.5.3, feature 24: the worktrees on disk, and a guarded delete. */}
-                  {activeSection === 'General' && (
+                  {activeSection === 'Advanced' && (
                     <>
+                      <div style={sectionRule} />
                       <WorktreesPanel />
                       <div style={sectionRule} />
                     </>
