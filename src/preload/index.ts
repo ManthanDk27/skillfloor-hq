@@ -1203,6 +1203,7 @@ const api = {
   /** Which external tools (uv, mempalace, git, each agent engine) are actually
    *  present on this machine, with a platform-resolved install command each. */
   toolsStatus: (): Promise<ToolStatus[]> => ipcRenderer.invoke('tools:status'),
+  runToolInstall: (id: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('tools:runInstall', id),
   /** Settings hero payload — plan + sponsor, fetched from the repo and cached. */
   heroPayload: (force?: boolean): Promise<{ hero: HeroPayload; fetchedAt: number; stale: boolean }> =>
     ipcRenderer.invoke('hero:payload', force),
@@ -1217,7 +1218,10 @@ const api = {
   officeSkills: {
     list: (): Promise<OfficeSkillRow[]> => ipcRenderer.invoke('officeSkills:list'),
     set: (id: string, on: boolean): Promise<OfficeSkillRow[]> => ipcRenderer.invoke('officeSkills:set', id, on),
-    reset: (): Promise<OfficeSkillRow[]> => ipcRenderer.invoke('officeSkills:reset')
+    reset: (): Promise<OfficeSkillRow[]> => ipcRenderer.invoke('officeSkills:reset'),
+    pickFolder: (): Promise<{ ok: true; folder: string; name: string; description: string; files: number; bytes: number } | { ok: false; error: string }> => ipcRenderer.invoke('officeSkills:pickFolder'),
+    addPicked: (): Promise<{ ok: true; name: string } | { ok: false; error: string }> => ipcRenderer.invoke('officeSkills:addPicked'),
+    addedHere: (folder: string): Promise<OfficeSkillRow[]> => ipcRenderer.invoke('officeSkills:addedHere', folder)
   },
   /** The browsable skills catalog (cached; `force` re-fetches). */
   skillsCatalog: (force?: boolean): Promise<{

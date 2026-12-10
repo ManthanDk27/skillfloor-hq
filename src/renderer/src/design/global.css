@@ -478,3 +478,9 @@ canvas, img, svg { image-rendering: pixelated; image-rendering: crisp-edges; }
   padding: 4px 12px; border: none; background: #b9b3d6;
   box-shadow: inset 0 3px 0 #dcd7f0, inset 0 -3px 0 #8a82b5, 0 0 0 2px #1a1320, 0 3px 0 2px #1a1320; }
 .sf-memory-key:active { transform: translateY(2px); box-shadow: inset 0 3px 0 #dcd7f0, inset 0 -3px 0 #8a82b5, 0 0 0 2px #1a1320, 0 1px 0 2px #1a1320; }
+
+/* SkillFloor HQ: buttons that lift a little when the mouse is on them. */
+.sf-lift { transition: transform 90ms ease-out; }
+.sf-lift:hover:not(:disabled) { transform: translateY(-3px); }
+.sf-chip-btn.sf-lift:hover { box-shadow: 0 0 0 2px var(--sf-line), 0 3px 0 2px var(--sf-line); }
+.sf-send.sf-lift:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--sf-line), 0 6px 0 2px var(--sf-line); }

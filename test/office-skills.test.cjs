@@ -28,3 +28,20 @@ test('a bad saved file keeps only true/false entries with a safe name', () => {
   assert.deepEqual(sanitizeChoices({ ok: true, bad: 'yes', '../x': false, 'own:a b': true }), { ok: true });
   assert.deepEqual(sanitizeChoices('nope'), {});
 });
+
+test('plugin skills are listed on, and an off one becomes a plugin:skill name', () => {
+  const { officePluginSkillsOff } = loadTs('src/shared/officeSkills.ts');
+  const { skillsOffSettings } = loadTs('src/shared/agentSkills.ts');
+  const plugins = [{ plugin: 'agent-skills', folder: 'test-driven-development', name: 'TDD', description: 'x' }];
+  const rows = officeSkillRows({ 'plugin:agent-skills:test-driven-development': false }, own, plugins);
+  const row = rows.find((r) => r.group === 'plugins');
+  assert.equal(row.on, false);
+  assert.deepEqual(officePluginSkillsOff(rows), ['agent-skills:test-driven-development']);
+  assert.deepEqual(skillsOffSettings(officePluginSkillsOff(rows)).deny, ['Skill(agent-skills:test-driven-development)', 'Skill(agent-skills:test-driven-development *)']);
+  assert.equal(officeSkillRows({}, own, plugins).find((r) => r.group === 'plugins').on, true);
+});
+
+test('a skill added in another project starts off here', () => {
+  const rows = officeSkillRows({}, [{ folder: 'x', name: 'x', description: '', addedElsewhere: true }]);
+  assert.equal(rows.find((r) => r.id === 'own:x').on, false);
+});

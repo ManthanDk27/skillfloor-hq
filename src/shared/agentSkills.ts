@@ -116,7 +116,8 @@ export function skillsOffSettings(names: readonly string[]): { deny: string[]; s
   // A Set, not `in`: a skill called `constructor` is not already listed.
   const seen = new Set<string>();
   for (const name of names) {
-    if (!isSkillName(name) || seen.has(name)) continue;
+    // A plugin's skill is `plugin:skill` (SkillFloor HQ, Settings > Skills).
+    if (!(isSkillName(name) || /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}:[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(name)) || name.includes('..') || seen.has(name)) continue;
     seen.add(name);
     deny.push(`Skill(${name})`, `Skill(${name} *)`);
     skillOverrides[name] = 'off';

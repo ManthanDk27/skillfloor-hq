@@ -1,6 +1,7 @@
 // First, for its side effect: the office's data folder is registered before any
 // other module here is evaluated (src/core/paths.ts).
-import { officeSkillList, setOfficeSkill, resetOfficeSkills } from './officeSkills';
+import { runToolInstall } from './runInstall';
+import { officeSkillList, setOfficeSkill, resetOfficeSkills, inspectSkillFolder, addSkillFromFolder, noteAddedHere } from './officeSkills';
 import './electronPaths';
 import { AgentDemand } from '../core/agentDemand';
 import { localDemandAllowed } from '../shared/localDemand';
@@ -37,7 +38,7 @@ import { applyGraphicsModeAtStartup, appliedGraphicsMode, graphicsStatus, logGra
 import { codexFolderListing, codexFoldersNeedingOk, codexLayerLoads, codexLayers, setsProjectRootMarkers } from './codexLayers';
 import { HistoryService } from './historyService';
 import { sessionTurnRead } from './sessionTurn';
-import { installSkill, listLocalSkills, loadCatalog, uninstallSkill, type LocalSkill } from './skills';
+import { installSkill, safeSkillDirName, listLocalSkills, loadCatalog, uninstallSkill, type LocalSkill } from './skills';
 import type { CodexHeldState, CodexWaitingFolder } from '../shared/codexFolders';
 import type { GraphicsStatusView } from '../shared/graphicsMode';
 import { createMissionScheduler, mergeSavedMissions, startArmingWatch, type ArmingWatch } from './automationArming';
@@ -5828,12 +5829,37 @@ ipcMain.handle('hive:agentDirectory', () => {
 });
 
 ipcMain.handle('tools:status', () => readToolsStatus(memory));
+// SkillFloor HQ: Settings > Tools "Run" (main/runInstall.ts). Only an id crosses.
+ipcMain.handle('tools:runInstall', (_evt, id: unknown) => runToolInstall(id));
 // SkillFloor HQ: Settings > Skills, saved per office (main/officeSkills.ts).
 ipcMain.handle('officeSkills:list', () => officeSkillList(readConfig().harnessHome));
 ipcMain.handle('officeSkills:set', (_evt, id: unknown, on: unknown) => {
   const home = readConfig().harnessHome;
   if (!home || typeof id !== 'string' || typeof on !== 'boolean') return officeSkillList(home);
   setOfficeSkill(home, id, on);
+  return officeSkillList(home);
+});
+// "+ Add skill": the folder is picked here and remembered, so the page never names a path.
+let pickedSkillFolder: string | null = null;
+ipcMain.handle('officeSkills:pickFolder', async (evt) => {
+  const win = BrowserWindow.fromWebContents(evt.sender);
+  const r = win ? await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: 'Pick a skill folder' }) : await dialog.showOpenDialog({ properties: ['openDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return { ok: false as const, error: '' };
+  const info = inspectSkillFolder(r.filePaths[0]);
+  pickedSkillFolder = info.ok ? r.filePaths[0] : null;
+  return info;
+});
+ipcMain.handle('officeSkills:addPicked', () => {
+  const home = readConfig().harnessHome;
+  if (!home || !pickedSkillFolder) return { ok: false as const, error: 'Pick a folder first.' };
+  const r = addSkillFromFolder(home, pickedSkillFolder);
+  pickedSkillFolder = null;
+  return r;
+});
+// After a link or Browse install (skills:install): on in this project, off elsewhere by default.
+ipcMain.handle('officeSkills:addedHere', (_evt, folder: unknown) => {
+  const home = readConfig().harnessHome;
+  if (home && typeof folder === 'string' && safeSkillDirName(folder) === folder && existsSync(join(homedir(), '.claude', 'skills', folder))) noteAddedHere(home, folder);
   return officeSkillList(home);
 });
 ipcMain.handle('officeSkills:reset', () => {

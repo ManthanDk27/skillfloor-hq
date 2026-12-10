@@ -17,7 +17,7 @@ import { releaseClaudeSession } from '../main/claudeSessionRelease';
 import { effectiveMcp, enabledCustomMcp, sanitizeAgentMcp } from '../shared/agentMcp';
 import { skillsOffFor, skillsOffSupported } from '../shared/agentSkills';
 import { skillRootsFor, skillsOffNamesOnDisk } from '../main/skillsOff';
-import { officeSkillsOffAt } from '../main/officeSkills';
+import { officePluginSkillsOffAt, officeSkillsOffAt } from '../main/officeSkills';
 import { expandTilde } from '../main/fs';
 import { getBranch, isRepo, addWorktree, discardNewWorktree } from '../main/git';
 import { linkWorktreeDeps } from '../main/worktreeDeps';
@@ -166,7 +166,8 @@ export function createSpawnAgent<O extends PtyOwner>(d: SpawnDeps<O>): (opts: Ag
     d.startedWithSkillsOff?.(agentId, [...folders]);
     // SkillFloor HQ: plus the skills switched off for this whole office (Settings > Skills).
     const all = [...new Set([...folders, ...officeSkillsOffAt(readConfig().harnessHome)])];
-    return skillsOffNamesOnDisk(all, [...skillRootsFor(cwd), skillsResourceDir()]);
+    const home = readConfig().harnessHome;
+    return [...skillsOffNamesOnDisk(all, [...skillRootsFor(cwd), skillsResourceDir()]), ...officePluginSkillsOffAt(home)];
   }
 
   async function spawnAgentCore(opts: AgentSpawnOptions, owner: O | null): Promise<SpawnResult> {

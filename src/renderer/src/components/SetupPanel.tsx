@@ -50,9 +50,17 @@ function StatusChip({ tool }: { tool: ToolStatus }) {
   );
 }
 
-function ToolRow({ tool }: { tool: ToolStatus }) {
+function ToolRow({ tool, onRan }: { tool: ToolStatus; onRan?: () => void }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const [ran, setRan] = useState<string | null>(null);
+  // SkillFloor HQ: Run opens a visible terminal with this tool's install (main/runInstall.ts).
+  const run = () => {
+    void window.cth.runToolInstall(tool.id).then((r) => {
+      setRan(r.ok ? 'Running in a terminal window. This list checks again by itself.' : (r.error ?? 'Could not open a terminal. Use Copy instead.'));
+      if (r.ok) onRan?.();
+    });
+  };
   const copy = () => {
     void navigator.clipboard.writeText(tool.installCommand).then(
       () => { setCopied(true); setTimeout(() => setCopied(false), 1200); },
@@ -91,23 +99,22 @@ function ToolRow({ tool }: { tool: ToolStatus }) {
 
       {/* Missing WITH a scripted install: the exact command, one click to copy. */}
       {!tool.found && tool.installCommand && (
-        <div style={{ display: 'flex', gap: 6, alignItems: 'stretch' }}>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <code style={{
-            flex: 1, minWidth: 0, fontFamily: 'var(--cth-font-mono)', fontSize: 11,
-            padding: '4px 6px', background: 'var(--cth-cream-100)',
-            boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-            color: 'var(--cth-ink-900)', overflowX: 'auto', whiteSpace: 'pre'
+            flex: 1, minWidth: 0, fontFamily: 'var(--cth-font-mono)', fontSize: 12,
+            padding: '6px 8px', background: 'var(--cth-cream-100)',
+            boxShadow: 'inset 0 0 0 2px var(--cth-ink-700)',
+            color: 'var(--cth-ink-900)', overflowX: 'auto', whiteSpace: 'pre', alignSelf: 'center'
           }}>{tool.installCommand}</code>
-          <button
-            onClick={copy}
-            style={{
-              flexShrink: 0, fontFamily: 'var(--cth-font-ui)', fontSize: 11, padding: '0 8px',
-              background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
-              border: 'none', cursor: 'pointer', color: 'var(--cth-ink-900)', position: 'relative', isolation: 'isolate'
-            }}
-          >{copied ? t('common.copy') + ' ✓' : t('common.copy')}{copied && <BooCopied />}</button>
+          <button type="button" className="sf-chip-btn sf-lift" onClick={copy} style={{ position: 'relative', isolation: 'isolate' }}>
+            {copied ? t('common.copy') + ' ✓' : t('common.copy')}{copied && <BooCopied />}
+          </button>
+          <button type="button" className="sf-send sf-lift" onClick={run} title="Opens a terminal window and runs this command there">
+            ▶ Run
+          </button>
         </div>
       )}
+      {ran && !tool.found && <div style={{ fontSize: 12, color: 'var(--cth-ink-700)' }}>{ran}</div>}
 
       {(tool.note || tool.docsUrl) && (
         <div style={{ fontSize: 11, color: 'var(--cth-ink-700)', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -139,6 +146,19 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
     finally { setBusy(false); }
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
+
+  // SkillFloor HQ: after Run, check quietly every 6 s for 5 minutes, so "Not set up"
+  // turns to "Ready" without a click. Each Run restarts the 5 minutes.
+  const [watchUntil, setWatchUntil] = useState(0);
+  useEffect(() => {
+    if (!watchUntil) return;
+    const iv = setInterval(() => {
+      if (Date.now() > watchUntil) { setWatchUntil(0); return; }
+      void window.cth.toolsStatus().then(setTools, () => { /* keep the last list */ });
+    }, 6000);
+    return () => clearInterval(iv);
+  }, [watchUntil]);
+  const onRan = useCallback(() => setWatchUntil(Date.now() + 5 * 60_000), []);
 
   // SkillFloor HQ: only Claude Code and Git are needed; everything else is optional
   // and folded away. Only what is needed is handed to the Boss to install.
@@ -193,7 +213,7 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div style={{ fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 14, color: 'var(--cth-ink-900)' }}>Needed</div>
-        {needed.map((tool) => <ToolRow key={tool.id} tool={tool} />)}
+        {needed.map((tool) => <ToolRow key={tool.id} tool={tool} onRan={onRan} />)}
       </div>
 
       {optional.length > 0 && (
@@ -213,7 +233,7 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
             }}>{t(section.titleKey)}</div>
             <div style={{ fontSize: 11, color: 'var(--cth-ink-700)', marginTop: -2 }}>{t(section.blurbKey)}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {rows.map((t) => <ToolRow key={t.id} tool={t} />)}
+              {rows.map((t) => <ToolRow key={t.id} tool={t} onRan={onRan} />)}
             </div>
           </div>
         );

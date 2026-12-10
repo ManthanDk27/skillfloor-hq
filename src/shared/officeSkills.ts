@@ -13,7 +13,7 @@
  * not listed: without it a worker cannot read its inbox.
  */
 
-export type OfficeSkillGroup = 'recommended' | 'optional' | 'own';
+export type OfficeSkillGroup = 'recommended' | 'optional' | 'own' | 'plugins';
 
 export interface OfficeSkillRow {
   id: string;
@@ -22,8 +22,19 @@ export interface OfficeSkillRow {
   group: OfficeSkillGroup;
   /** The skill folders this row switches. */
   folders: string[];
+  /** A plugin's skill: the name Claude Code calls it by, `plugin:skill`. */
+  call?: string;
+  /** Your own skill added with "+ Add skill" in another project: off here unless turned on. */
+  addedElsewhere?: boolean;
   on: boolean;
 }
+
+/** A skill from one of the person's Claude Code plugins. */
+export interface PluginSkill { plugin: string; folder: string; name: string; description: string }
+
+const NAME = '[A-Za-z0-9][A-Za-z0-9._-]{0,63}';
+/** `plugin:skill`, the name Claude Code gives a plugin's skill. */
+export const isPluginSkillName = (v: unknown): v is string => typeof v === 'string' && new RegExp(`^${NAME}:${NAME}$`).test(v) && !v.includes('..');
 
 /** Changes from the default, as saved in hive/skills.json. */
 export type OfficeSkillChoices = Record<string, boolean>;
@@ -47,25 +58,34 @@ export const BUILT_IN_SKILLS: Array<Omit<OfficeSkillRow, 'on'>> = [
 export const defaultOn = (group: OfficeSkillGroup): boolean => group !== 'optional';
 
 /** The full list with each row's state. `own`: skill folders in ~/.claude/skills. */
-export function officeSkillRows(choices: OfficeSkillChoices, own: Array<{ folder: string; name: string; description: string }>): OfficeSkillRow[] {
+export function officeSkillRows(
+  choices: OfficeSkillChoices,
+  own: Array<{ folder: string; name: string; description: string; addedElsewhere?: boolean }>,
+  plugins: PluginSkill[] = []
+): OfficeSkillRow[] {
   const builtInFolders = new Set(BUILT_IN_SKILLS.flatMap((s) => s.folders));
   const rows: Array<Omit<OfficeSkillRow, 'on'>> = [
     ...BUILT_IN_SKILLS,
     ...own.filter((s) => !builtInFolders.has(s.folder))
-      .map((s) => ({ id: `own:${s.folder}`, name: s.name, description: s.description, group: 'own' as const, folders: [s.folder] }))
+      .map((s) => ({ id: `own:${s.folder}`, name: s.name, description: s.description, group: 'own' as const, folders: [s.folder], ...(s.addedElsewhere ? { addedElsewhere: true } : {}) })),
+    ...plugins.filter((p) => isPluginSkillName(`${p.plugin}:${p.folder}`))
+      .map((p) => ({ id: `plugin:${p.plugin}:${p.folder}`, name: p.name, description: p.description, group: 'plugins' as const, folders: [], call: `${p.plugin}:${p.folder}` }))
   ];
-  return rows.map((r) => ({ ...r, on: typeof choices[r.id] === 'boolean' ? choices[r.id] : defaultOn(r.group) }));
+  return rows.map((r) => ({ ...r, on: typeof choices[r.id] === 'boolean' ? choices[r.id] : (r.addedElsewhere ? false : defaultOn(r.group)) }));
 }
 
 /** The skill folders turned off in this office. */
 export const officeSkillsOff = (rows: OfficeSkillRow[]): string[] => rows.filter((r) => !r.on).flatMap((r) => r.folders);
+
+/** The plugin skills turned off in this office, as `plugin:skill` names. */
+export const officePluginSkillsOff = (rows: OfficeSkillRow[]): string[] => rows.filter((r) => !r.on && r.call).map((r) => r.call!);
 
 /** Keeps only well formed entries from the saved file. */
 export function sanitizeChoices(raw: unknown): OfficeSkillChoices {
   const out: OfficeSkillChoices = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof v === 'boolean' && /^(own:)?[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(k)) out[k] = v;
+    if (typeof v === 'boolean' && new RegExp(`^((own:)?${NAME}|plugin:${NAME}:${NAME})$`).test(k)) out[k] = v;
   }
   return out;
 }
