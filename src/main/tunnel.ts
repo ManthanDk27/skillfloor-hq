@@ -88,34 +88,9 @@ let handlers: Record<string, Handler> | null = null;
 
 /** tunnelmole, with its exiting handlers replaced. Once per process. */
 function load(): Promise<(options: Options) => Promise<string>> {
-  loaded ??= (async () => {
-    const [{ tunnelmole }, { messageHandlers }, { eventHandler, URL_ASSIGNED }] = await Promise.all([
-      import('tunnelmole'),
-      import('tunnelmole/dist/message-handlers.js'),
-      import('tunnelmole/dist/src/events/event-handler.js')
-    ]);
-    const swapped = messageHandlers as unknown as Record<string, Handler>;
-    const original = swapped.hostnameAssigned;
-    swapped.hostnameAssigned = (message, websocket, options) => {
-      const kept = byOptions.get(options);
-      if (!kept) return original(message, websocket, options);
-      // Each tunnelmole() call leaves a listener for the library's URL event,
-      // which is never sent now. Nothing here waits on it.
-      eventHandler.removeAllListeners(URL_ASSIGNED);
-      kept.attach(options, websocket, typeof message.hostname === 'string' ? message.hostname : '');
-    };
-    swapped.clientDisconnect = (message, websocket, options) => {
-      log({ kind: 'tunnel-disconnect', tunnel: tunnelOf(options), exitCode: message.exitCode ?? null });
-      try { websocket.close(); } catch { /* already closed */ }
-    };
-    swapped.hostnameAlreadyTaken = (_message, websocket, options) => {
-      log({ kind: 'tunnel-refused', tunnel: tunnelOf(options), reason: 'hostname already taken' });
-      try { websocket.close(); } catch { /* already closed */ }
-    };
-    handlers = swapped;
-    return tunnelmole as (options: Options) => Promise<string>;
-  })();
-  loaded.catch(() => { loaded = null; });
+  // SkillFloor HQ ships without public tunnels: tunnelmole pulled in a vulnerable
+  // `toml` (no fix upstream). Webhooks and Slack still run on this computer.
+  loaded ??= Promise.reject(new Error('public tunnels are not included in SkillFloor HQ'));
   return loaded;
 }
 
