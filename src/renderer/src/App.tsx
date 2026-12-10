@@ -48,6 +48,7 @@ import { IdePanel } from '@/ide/IdePanel';
 import { IdeShortcut } from '@/ide/IdeShortcut';
 import { AppOverlaySlot } from '@/components/AppSlots';
 import brandLogo from '@brand/logo.png?url';
+import brandWordmark from '@brand/wordmark.png?url';
 import { OWN_FRAME, windowBarRef } from '@/design/windowChrome';
 import { WindowMenuButton } from '@/components/WindowMenuButton';
 
@@ -466,15 +467,27 @@ export function App() {
       >
         {/* SkillFloor HQ: the night-tower top bar (floor, project, Penny, Building, Settings). */}
         <WindowMenuButton />
-        <span style={{ fontFamily: 'var(--cth-font-ui)', fontWeight: 800, fontSize: 16, color: 'var(--cth-ink-900)' }}>
-          SkillFloor HQ
-        </span>
-        {(config?.registeredRepos?.length || godAgent?.cwd) && (
-          <span style={{ color: 'var(--cth-ink-500)' }}>
-            {/* The newest project; the Boss's own folder only before there is one. */}
-            Project: {(config?.registeredRepos?.at(-1) ?? godAgent?.cwd ?? '').split(/[\\/]/).filter(Boolean).pop()}
-          </span>
-        )}
+        {/* The name in the logo's own lettering. */}
+        <img src={brandWordmark} alt="SkillFloor HQ" style={{ height: 34, display: 'block', flexShrink: 0 }} />
+        {(() => {
+          // The newest project; the Boss's own folder only before there is one.
+          const projectPath = config?.registeredRepos?.at(-1) ?? godAgent?.cwd ?? '';
+          const projectName = projectPath.split(/[\\/]/).filter(Boolean).pop();
+          return projectName ? (
+            <span
+              title={projectPath}
+              style={{
+                marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 8, maxWidth: 360,
+                padding: '4px 14px', borderRadius: 999, background: 'var(--cth-paper-100)',
+                border: '2px solid var(--cth-ink-900)', boxShadow: '0 2px 0 var(--cth-ink-900)'
+              }}
+            >
+              <span aria-hidden>{'📁'}</span>
+              <span style={{ color: 'var(--cth-ink-500)', fontWeight: 600 }}>Project</span>
+              <span style={{ color: 'var(--cth-ink-900)', fontWeight: 800, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{projectName}</span>
+            </span>
+          ) : null;
+        })()}
         <button
           className="cth-titlebar-nodrag"
           onClick={() => setNewProjectOpen(true)}
