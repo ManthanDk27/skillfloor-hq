@@ -20,19 +20,13 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon';
 import { AppIcon } from './AppIcon';
 import { useStore } from '@/store/store';
-import { setupPrompt, type ToolStatus, type ToolKind } from '../../../shared/toolCatalog';
+import { setupPrompt, type ToolStatus } from '../../../shared/toolCatalog';
 import { PixelButton } from './PixelButton';
 import { ToolVersionNotice } from './ToolVersionNotice';
 import { BooCopied } from './season/Kit';
 
 /** SkillFloor HQ: the only tools the app needs. */
 const NEEDED = ['engine:claude', 'git'];
-
-const SECTIONS: { kind: ToolKind; titleKey: string; blurbKey: string }[] = [
-  { kind: 'prerequisite', titleKey: 'setupPanel.sections.prerequisites.title', blurbKey: 'setupPanel.sections.prerequisites.blurb' },
-  { kind: 'memory', titleKey: 'setupPanel.sections.memory.title', blurbKey: 'setupPanel.sections.memory.blurb' },
-  { kind: 'engine', titleKey: 'setupPanel.sections.engine.title', blurbKey: 'setupPanel.sections.engine.blurb' }
-];
 
 function StatusChip({ tool }: { tool: ToolStatus }) {
   const { t } = useTranslation();
@@ -132,6 +126,45 @@ function ToolRow({ tool, onRan }: { tool: ToolStatus; onRan?: () => void }) {
   );
 }
 
+/** SkillFloor HQ: how the Extras tab groups the optional tools. */
+const EXTRA_GROUPS: Array<{ title: string; wide: boolean; has: (t: ToolStatus) => boolean }> = [
+  { title: 'Memory', wide: true, has: (t) => t.kind === 'memory' || t.id === 'uv' },
+  { title: 'Other AI engines', wide: false, has: (t) => t.kind === 'engine' },
+  { title: 'Helper', wide: true, has: (t) => t.kind !== 'memory' && t.kind !== 'engine' && t.id !== 'uv' }
+];
+
+/** One extra as a small tile: logo, name, status, Run. "More" shows the full row below. */
+function ExtraTile({ tool, showWhy, open, onOpen, onRan }: { tool: ToolStatus; showWhy: boolean; open: boolean; onOpen: () => void; onRan: () => void }) {
+  const [msg, setMsg] = useState('');
+  const run = () => {
+    void window.cth.runToolInstall(tool.id).then((r) => {
+      setMsg(r.ok ? 'Running in a terminal window.' : (r.error ?? 'Could not open a terminal.'));
+      if (r.ok) onRan();
+    });
+  };
+  return (
+    <div style={{ padding: '8px 9px', display: 'flex', flexDirection: 'column', gap: 6, background: 'var(--cth-paper-100)',
+      boxShadow: open ? '0 0 0 2px var(--sf-line)' : 'inset 0 0 0 1px var(--cth-ink-300)' }}>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}>
+        <AppIcon id={tool.id} size={24} />
+        <span style={{ fontFamily: 'var(--sf-font-title)', fontWeight: 900, fontSize: 14, color: 'var(--cth-ink-900)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {tool.label.charAt(0).toUpperCase() + tool.label.slice(1)}
+        </span>
+      </div>
+      {showWhy && <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>{tool.note ?? tool.why}</div>}
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+        <StatusChip tool={tool} />
+        {!tool.found && tool.installCommand && <button type="button" className="sf-send sf-lift sf-send-sm" onClick={run}>▶ Run</button>}
+        <button type="button" onClick={onOpen} aria-expanded={open}
+          style={{ marginLeft: 'auto', border: 'none', background: 'none', cursor: 'pointer', fontSize: 12, color: 'var(--cth-ink-700)', textDecoration: 'underline' }}>
+          {open ? 'less' : 'more'}
+        </button>
+      </div>
+      {msg && <div style={{ fontSize: 11.5, color: 'var(--cth-ink-700)' }}>{msg}</div>}
+    </div>
+  );
+}
+
 export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
   const { t } = useTranslation();
   const [tools, setTools] = useState<ToolStatus[] | null>(null);
@@ -159,6 +192,8 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
     return () => clearInterval(iv);
   }, [watchUntil]);
   const onRan = useCallback(() => setWatchUntil(Date.now() + 5 * 60_000), []);
+  const [toolTab, setToolTab] = useState<'needed' | 'extras'>('needed');
+  const [openTool, setOpenTool] = useState<string | null>(null);
 
   // SkillFloor HQ: only Claude Code and Git are needed; everything else is optional
   // and folded away. Only what is needed is handed to the Boss to install.
@@ -211,35 +246,48 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
         </PixelButton>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <div style={{ fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 14, color: 'var(--cth-ink-900)' }}>Needed</div>
-        {needed.map((tool) => <ToolRow key={tool.id} tool={tool} onRan={onRan} />)}
+      {/* SkillFloor HQ: Needed | Extras, a pixel switch like Floor 1 / Floor 2. */}
+      <div role="tablist" aria-label="Tools" style={{ display: 'flex', boxShadow: '0 0 0 2px var(--sf-line)', width: 'max-content' }}>
+        {(['needed', 'extras'] as const).map((k) => {
+          const on = toolTab === k;
+          const list = k === 'needed' ? needed : optional;
+          return (
+            <button key={k} type="button" role="tab" aria-selected={on} onClick={() => { setToolTab(k); setOpenTool(null); }}
+              style={{ border: 'none', cursor: 'pointer', padding: '6px 16px', fontFamily: 'var(--sf-font-title)', fontWeight: 900, fontSize: 15,
+                background: on ? '#4caf50' : 'var(--cth-paper-100)', color: on ? '#fff' : 'var(--cth-ink-900)' }}>
+              {k === 'needed' ? 'Needed' : 'Extras'} <span style={{ fontSize: 12, opacity: 0.85 }}>{list.filter((x) => x.found).length}/{list.length}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div style={{ fontSize: 13, color: 'var(--cth-ink-700)', marginTop: -6 }}>
+        {toolTab === 'needed' ? 'What every user must have. Tap Extras to see memory and other AI engines.' : 'Not needed to use the app. Add them when you want more.'}
       </div>
 
-      {optional.length > 0 && (
-        <details style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <summary style={{ cursor: 'pointer', fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 14, color: 'var(--cth-ink-900)' }}>
-            Optional extras ({optional.filter((x) => x.found).length} of {optional.length} installed). Not needed to use the app.
-          </summary>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 10 }}>
-      {SECTIONS.map((section) => {
-        const rows = optional.filter((t) => t.kind === section.kind);
-        if (rows.length === 0) return null;
-        return (
-          <div key={section.kind} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{
-              fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 13, letterSpacing: 0.5,
-              color: 'var(--cth-ink-700)'
-            }}>{t(section.titleKey)}</div>
-            <div style={{ fontSize: 11, color: 'var(--cth-ink-700)', marginTop: -2 }}>{t(section.blurbKey)}</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {rows.map((t) => <ToolRow key={t.id} tool={t} onRan={onRan} />)}
-            </div>
-          </div>
-        );
-      })}
-          </div>
-        </details>
+      {toolTab === 'needed' ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {needed.map((tool) => <ToolRow key={tool.id} tool={tool} onRan={onRan} />)}
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {EXTRA_GROUPS.map((g) => {
+            const rows = optional.filter(g.has);
+            if (rows.length === 0) return null;
+            const open = rows.find((r) => r.id === openTool);
+            return (
+              <div key={g.title} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ fontFamily: 'var(--sf-font-title)', fontWeight: 900, fontSize: 15, color: 'var(--cth-ink-900)', marginTop: 4 }}>{g.title}</div>
+                <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${g.wide ? 230 : 170}px, 1fr))`, gap: 6 }}>
+                  {rows.map((tool) => (
+                    <ExtraTile key={tool.id} tool={tool} showWhy={g.wide} open={openTool === tool.id}
+                      onOpen={() => setOpenTool(openTool === tool.id ? null : tool.id)} onRan={onRan} />
+                  ))}
+                </div>
+                {open && <ToolRow tool={open} onRan={onRan} />}
+              </div>
+            );
+          })}
+        </div>
       )}
     </div>
   );

@@ -497,3 +497,6 @@ canvas, img, svg { image-rendering: pixelated; image-rendering: crisp-edges; }
 .sf-chip-btn.sf-mic-rec { background: #ff5d73; color: #fff; animation: sf-mic-blink 1s steps(2) infinite; }
 @keyframes sf-mic-blink { 50% { background: #c23a50; } }
 @media (prefers-reduced-motion: reduce) { .sf-chip-btn.sf-mic-rec { animation: none; } }
+
+/* SkillFloor HQ: the small Run key on an Extras tile. */
+.sf-send.sf-send-sm { font-size: 12px; padding: 2px 8px; margin: 0 2px 4px 2px; box-shadow: 0 0 0 2px var(--sf-line), 0 3px 0 2px var(--sf-line); }
