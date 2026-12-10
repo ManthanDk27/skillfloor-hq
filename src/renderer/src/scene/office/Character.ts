@@ -121,9 +121,6 @@ interface CharacterOptions {
   homePoint?: { x: number; y: number };
   /** False: never show the pulsing work glow (the Boss, Reviewer, Penny). */
   glow?: boolean;
-  /** Pixels of legs hidden while seated at `seatPose` where no chair or desk
-   *  front piece covers them (the meeting-room chairs). Default 0. */
-  seatCrop?: number;
 }
 
 export class Character {
@@ -131,7 +128,10 @@ export class Character {
   private readonly nameTagMode: 'atDesk' | 'never';
   private seatPose?: { x: number; y: number; z: number };
   private homePoint?: { x: number; y: number };
-  private seatCrop = 0;
+  /** Map px between floor 1 and floor 2 (0: one floor); the thought cloud's
+   *  area moves with the worker when it takes the stairs. */
+  static floorShift = 0;
+  private bubbleArea?: Readonly<{ x: number; y: number; w: number; h: number }>;
   /** True while `path` holds map px points (routes) rather than tiles. */
   private pathPx = false;
   private readonly glowAllowed: boolean;
@@ -220,7 +220,6 @@ export class Character {
     this.nameTagMode = options.nameTagMode ?? 'atDesk';
     this.seatPose = options.seatPose;
     this.homePoint = options.homePoint;
-    this.seatCrop = options.seatCrop ?? 0;
     Character.all.add(this);
     this.glowAllowed = options.glow !== false;
     this.mapRenderer = options.mapRenderer;
@@ -240,7 +239,8 @@ export class Character {
     // Keep the cloud inside the world — Michael's corner office would
     // otherwise push his bubble off the top/left map edge.
     const area = options.bubbleArea;
-    if (area) this.thoughtBubble.setBounds(area.w, area.h, area.x, area.y);
+    this.bubbleArea = area;
+    if (area) this.placeBubbleArea();
     else this.thoughtBubble.setBounds(
       this.mapRenderer.width * this.mapRenderer.tileSize,
       this.mapRenderer.height * this.mapRenderer.tileSize
@@ -352,12 +352,11 @@ export class Character {
 
   /** Move this worker's home to another seat (a freed desk), then walk there
    *  and sit. Same fields the constructor sets. */
-  reseat(seat: { seatTile: { x: number; y: number }; seatDirection: Direction; seatPose?: { x: number; y: number; z: number }; homePoint?: { x: number; y: number }; seatCrop?: number }, working: boolean): void {
+  reseat(seat: { seatTile: { x: number; y: number }; seatDirection: Direction; seatPose?: { x: number; y: number; z: number }; homePoint?: { x: number; y: number } }, working: boolean): void {
     this.deskTile = seat.seatTile;
     this.seatDirection = seat.seatDirection;
     this.seatPose = seat.seatPose;
     this.homePoint = seat.homePoint;
-    this.seatCrop = seat.seatCrop ?? 0;
     this.sitAtDesk(working);
   }
 
@@ -381,7 +380,7 @@ export class Character {
     const already = this.isSittingAtDesk();
     this.applySitPose(this.seatDirection);
     if (this.seatPose) {
-      this.sprite.setSeatedCrop(this.seatCrop);
+      this.sprite.setSeatedCrop(0);
       if (this.slide) this.sprite.setPosition(this.slide.fx, this.slide.fy); // keep easing
       else if (already) this.sprite.setPosition(this.seatPose.x, this.seatPose.y);
       else this.startSlide(this.px, this.py, this.seatPose.x, this.seatPose.y);
@@ -1084,6 +1083,14 @@ export class Character {
     }
   }
 
+  /** Keep the thought cloud inside the floor the worker is on. */
+  private placeBubbleArea(): void {
+    const a = this.bubbleArea;
+    if (!a) return;
+    const shift = Character.floorShift > 0 && this.px > a.x + a.w ? Character.floorShift : 0;
+    this.thoughtBubble.setBounds(a.w, a.h, a.x + shift, a.y);
+  }
+
   private updateWalk(dt: number): void {
     if (this.path.length === 0) {
       if (this.pendingSit) {
@@ -1120,6 +1127,15 @@ export class Character {
     // (up to a moment, so two people meeting head-on never freeze for good).
     const toPx = (p: { x: number; y: number }) => this.pathPx ? p : { x: p.x * ts + ts / 2, y: p.y * ts + ts };
     const next = toPx(this.path[0]);
+    // The stairs: floor 1's door and floor 2's are one doorway, so that step
+    // is a jump, not a walk across the gap between the floors.
+    if (Character.floorShift > 0 && Math.abs(next.x - this.px) > Character.floorShift / 2) {
+      this.px = next.x; this.py = next.y;
+      this.path.shift();
+      this.sprite.setPosition(this.px, this.py);
+      this.placeBubbleArea();
+      return;
+    }
     const hx = next.x - this.px, hy = next.y - this.py, hl = Math.hypot(hx, hy) || 1;
     // Someone standing still just ahead, or walking the same way just ahead.
     const blocked = [...Character.all].some((o) => {

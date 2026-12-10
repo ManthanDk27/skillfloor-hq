@@ -77,6 +77,26 @@ Q_REV.forEach((y, i) => { node(`qRev${i}`, Q_X, y); link(`g0_${y}`, `qRev${i}`);
 link('qBoss0', 'bossDoor');
 link('qRev0', 'revHall');
 
+// Floor 2 (office-floor2.png), drawn FLOOR2_X art px to the right of floor 1.
+// Its seven desk columns are reached from the bottom aisle; its door and
+// floor 1's are one doorway (the stairs): walking through it jumps floors.
+export const FLOOR2_X = 1672 + 240;
+export const COLS2 = [238, 442, 642, 842, 1040, 1239, 1438];
+export const CHAIR2 = [451, 581, 713];
+{
+  const X = FLOOR2_X, BOTTOM2 = 800, STAND2 = CHAIR2.map((y) => y + 45);
+  COLS2.forEach((cx, c) => {
+    const ys = [...STAND2, BOTTOM2];
+    ys.forEach((y) => node(`f2g${c}_${y}`, X + cx - 100, y));
+    link(...ys.map((y) => `f2g${c}_${y}`));
+    if (c > 0) link(`f2g${c - 1}_${BOTTOM2}`, `f2g${c}_${BOTTOM2}`);
+    STAND2.forEach((y, r) => { node(`f2s${c}${r}`, X + cx - 50, y); link(`f2g${c}_${y}`, `f2s${c}${r}`); });
+  });
+  node('door2', X + 805, 900); node('doorIn2', X + 805, BOTTOM2);
+  link('door2', 'doorIn2', `f2g3_${BOTTOM2}`); link('doorIn2', `f2g4_${BOTTOM2}`);
+  link('door', 'door2'); // the stairs
+}
+
 let pts: Record<string, Pt> = {};
 let adj = new Map<string, string[]>();
 

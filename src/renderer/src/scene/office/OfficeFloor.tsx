@@ -11,8 +11,7 @@ import { TiledMapRenderer } from './TiledMapRenderer';
 import { Camera } from './Camera';
 import { Character, paintCup } from './Character';
 import type { Direction } from './CharacterSprite';
-/** Legs hidden on a meeting-room chair (art px of the 32 px sprite). */
-const MEETING_LEG_CROP = 9;
+import { addFloorTwo, floor2X, floorAt, floorTwoSeats, floorTwoStaff } from './floorTwo';
 import { DeskScreen } from './DeskScreen';
 import { WorkScreen } from './officeAnims';
 import { getHabitPose } from './teamArt';
@@ -21,7 +20,7 @@ import { PennyBoard, type BoardMeter } from './pennyBoard';
 import { readTaskLedger, refreshTaskLedger, tasksOf } from '@/store/taskLedger';
 import { logFloorEvent } from '@/store/floorActivity';
 import { setOfficeRoutes, routePoint } from './officeRoutes';
-import { addOfficeFront, addOfficeDoors, meetingSeats, seatPoseAt, sharpenFloorTexts } from './officeFront';
+import { addOfficeFront, addOfficeDoors, seatPoseAt, sharpenFloorTexts } from './officeFront';
 import { MessageEnvelope, type MessageAct } from './MessageEnvelope';
 import { hexToNumber, DEFAULT_CHARACTER, castMemberFor } from './cast';
 import { subscribeAvatars } from './avatarRegistry';
@@ -217,6 +216,10 @@ export function OfficeFloor() {
   // (its art box, inside its own wall), fitted and centred; the rest is the floor's background.
   const appRef = useRef<Application | null>(null);
   const mountIdRef = useRef(0);
+  // SkillFloor: Floor 1 / Floor 2. The scene sets showFloorRef and reports back.
+  const [floor, setFloor] = useState<1 | 2>(1);
+  const [upCount, setUpCount] = useState(0);
+  const showFloorRef = useRef<((n: 1 | 2) => void) | null>(null);
   // Bumped when the WebGL context is evicted; a dep of the effect below, so the
   // whole scene is torn down and rebuilt through the existing mount path rather
   // than through a second, parallel recovery routine.
@@ -387,6 +390,9 @@ export function OfficeFloor() {
       // SkillFloor: the floor's signs use the app's bold font; load it before drawing them.
       try { await Promise.all([document.fonts.load('800 20px Inter'), document.fonts.load('600 20px Inter')]); } catch { /* fall back */ }
       await addOfficeFront(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
+      // SkillFloor: Floor 2 sits to the right of floor 1; the camera shows one at a time.
+      await addFloorTwo(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
+      Character.floorShift = floor2X(mapRenderer.width * mapRenderer.tileSize);
       const updateDoors = await addOfficeDoors(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
       // SkillFloor: Penny's token board on her desk front; the figures refresh once a minute.
       const pennyBoard = new PennyBoard(mapRenderer.width * mapRenderer.tileSize, 1672, 9001);
@@ -448,9 +454,22 @@ export function OfficeFloor() {
       console.log(`[OfficeFloor] map ${mapRenderer.width}x${mapRenderer.height}, ${tileCount} tile sprites rendered`);
 
       const camera = new Camera(world);
-      camera.setMapSize(mapRenderer.width * mapRenderer.tileSize, mapRenderer.height * mapRenderer.tileSize);
+      camera.setMapSize(Character.floorShift + theme.art.x + theme.art.w, mapRenderer.height * mapRenderer.tileSize);
       // Fit the art, so the outer wall meets the box's edges (themeRegistry art).
       camera.setArt(theme.art.x, theme.art.y, theme.art.w, theme.art.h);
+      // SkillFloor: which floor is shown. The switch above the floor calls this.
+      let shownFloor: 1 | 2 = 1;
+      const showFloor = (n: 1 | 2) => {
+        shownFloor = n;
+        const dx = n === 2 ? Character.floorShift : 0;
+        camera.setArt(theme.art.x + dx, theme.art.y, theme.art.w, theme.art.h);
+        camera.fitToScreen();
+        camera.snapToTarget();
+        drawSettledWhilePaused(app.ticker, camera, pausedRef.current); // a paused floor still shows the switch
+        setFloor(n);
+      };
+      showFloorRef.current = showFloor;
+      setFloor(1);
       camera.setViewSize(app.screen.width, app.screen.height);
       camera.fitToScreen();
 
@@ -509,11 +528,10 @@ export function OfficeFloor() {
           }
         }
       };
-      // SkillFloor: overflow goes to the meeting-room chairs (the old boardroom
-      // zone tiles no longer match the art and left extra workers on a wall).
-      const meetingSeatAt = new Map<number, ReturnType<typeof meetingSeats>[number]>();
-      for (const m of meetingSeats(mapRenderer.width * mapRenderer.tileSize)) {
-        meetingSeatAt.set(seatTiles.length, m); // its own seat even when two share a floor tile
+      // SkillFloor: workers past floor 1's desks go up to Floor 2's desks.
+      const floor2SeatAt = new Map<number, ReturnType<typeof floorTwoSeats>[number]>();
+      for (const m of floorTwoSeats(mapRenderer.width * mapRenderer.tileSize)) {
+        floor2SeatAt.set(seatTiles.length, m);
         seatTiles.push(mapRenderer.pixelToTile(m.walk.x, m.walk.y - 1));
       }
       void addZoneSeats;
@@ -1707,14 +1725,13 @@ export function OfficeFloor() {
           ?? mapRenderer.getSpawnPoint('entrance')
           ?? { x: 2, y: 2 };
         const mapW = mapRenderer.width * mapRenderer.tileSize;
-        const meeting = i != null ? meetingSeatAt.get(i) : undefined;
-        const pose = meeting?.pose ?? seatPoseAt(seatTile, mapW, mapRenderer.tileSize);
+        const up = i != null ? floor2SeatAt.get(i) : undefined;
+        const pose = up?.pose ?? seatPoseAt(seatTile, mapW, mapRenderer.tileSize);
         // Workers stand 50 art px left of the chair (preview 3), then slide in.
         const artK = mapW / 1672;
-        const homePoint = meeting ? meeting.walk : !isGod && pose ? { x: pose.x - 50 * artK, y: pose.z + 45 * artK } : undefined;
-        const seatDirection: Direction = isGod ? 'down' : meeting?.face ?? facingForSeat(seatTile);
-        // Meeting chairs have no front piece to hide the legs: crop them instead.
-        return { seatTile, meeting, pose, homePoint, seatDirection, seatCrop: meeting ? MEETING_LEG_CROP : 0 };
+        const homePoint = up ? up.walk : !isGod && pose ? { x: pose.x - 50 * artK, y: pose.z + 45 * artK } : undefined;
+        const seatDirection: Direction = isGod ? 'down' : up ? 'up' : facingForSeat(seatTile);
+        return { seatTile, pose, homePoint, seatDirection };
       };
 
       const addCharacter = async (agent: Agent) => {
@@ -1742,7 +1759,7 @@ export function OfficeFloor() {
           return;
         }
         const mapW = mapRenderer.width * mapRenderer.tileSize;
-        const { meeting, pose, homePoint } = seat;
+        const { pose, homePoint } = seat;
         const character = new Character({
           agentId: agent.id,
           displayName: agent.name,
@@ -1751,7 +1768,6 @@ export function OfficeFloor() {
           seatTile,
           // SkillFloor HQ: the Boss sits behind his desk facing the room.
           seatDirection: seat.seatDirection,
-          seatCrop: seat.seatCrop,
           spawnTile: agent.isGod ? seatTile : entrance, // captain starts at the reserved chair; others walk in
           glowColor: colors.accent[agent.accent] ?? hexToNumber(member.shirt),
           onClick: (id) => { useStore.getState().select(id); toggleCard(id); },
@@ -1768,7 +1784,7 @@ export function OfficeFloor() {
         // beside the monitor, exactly where the tileset's baked-in mug used
         // to sit before we cleared it (desks start clean now; cups only exist
         // where an agent actually carried one).
-        if (homePoint && pose && !meeting) {
+        if (homePoint && pose) {
           // Preview 3 workstation: its monitor types while the worker is busy.
           rt.screen = new WorkScreen(pose, mapW);
           charLayer.addChild(rt.screen.container);
@@ -1781,6 +1797,12 @@ export function OfficeFloor() {
         }
         runtimes.set(agent.id, rt);
         applyState(agent, rt, true);
+        reportFloors();
+      };
+      const reportFloors = () => {
+        let n = 0;
+        for (const r of runtimes.values()) if (r.seatIndex != null && floor2SeatAt.has(r.seatIndex)) n++;
+        setUpCount(n);
       };
 
       // SkillFloor HQ: the Reviewer and Penny are always in the office. They are
@@ -1816,6 +1838,35 @@ export function OfficeFloor() {
         }).catch(() => { /* a missing sheet just leaves the desk empty */ });
       }
 
+      // Floor 2's Manager and Penny: copies that only sit at their desks.
+      for (const { name, label, pose } of floorTwoStaff(mapRenderer.width * mapRenderer.tileSize)) {
+        const member = theme.cast.byName[name];
+        if (!member) continue;
+        void theme.cast.getFrames(name).then((frames) => {
+          if (mountIdRef.current !== mountId) return;
+          const ts2 = mapRenderer.tileSize;
+          const tile = mapRenderer.pixelToTile(pose.x, pose.z);
+          const c = new Character({
+            agentId: `staff2-${name}`,
+            displayName: label,
+            mapRenderer,
+            frames,
+            seatTile: tile,
+            spawnTile: tile,
+            seatDirection: 'down',
+            glowColor: hexToNumber(member.shirt),
+            bubbleArea: theme.art,
+            nameTagMode: 'never',
+            glow: false,
+            seatPose: pose,
+            homePoint: { x: tile.x * ts2 + ts2 / 2, y: tile.y * ts2 + ts2 },
+          });
+          c.show(charLayer);
+          c.sitAtDesk(false);
+          staff.push(c);
+        }).catch(() => { /* a missing sheet just leaves the desk empty */ });
+      }
+
       const removeCharacter = (id: string) => {
         const rt = runtimes.get(id);
         if (!rt) return;
@@ -1834,10 +1885,10 @@ export function OfficeFloor() {
         }
         if (rt.seatIndex != null) {
           seatClaims.delete(rt.seatIndex);
-          // A desk came free: the first worker in a meeting chair moves to it.
-          if (!meetingSeatAt.has(rt.seatIndex) && rt.seatIndex !== GOD_SEAT) {
+          // A floor 1 desk came free: the first worker on Floor 2 comes down to it.
+          if (!floor2SeatAt.has(rt.seatIndex) && rt.seatIndex !== GOD_SEAT) {
             const freed = rt.seatIndex;
-            const waiting = [...runtimes.values()].find((o) => o !== rt && o.seatIndex != null && meetingSeatAt.has(o.seatIndex));
+            const waiting = [...runtimes.values()].find((o) => o !== rt && o.seatIndex != null && floor2SeatAt.has(o.seatIndex));
             if (waiting) {
               seatClaims.delete(waiting.seatIndex!);
               seatClaims.add(freed);
@@ -1850,6 +1901,7 @@ export function OfficeFloor() {
               }
               const agent = useStore.getState().agents.find((a) => a.id === waiting.character.agentId);
               waiting.character.reseat(seat, agent?.status === 'working');
+              reportFloors();
             }
           }
         }
@@ -1857,6 +1909,7 @@ export function OfficeFloor() {
         if (rt.cafeSeat != null) breakChairs[rt.cafeSeat] = null;
         rt.screen?.destroy();
         runtimes.delete(id);
+        reportFloors();
         const c = rt.character;
         const gone = () => { leaving.delete(c); c.hide(0); setTimeout(() => c.destroy(), 700); };
         // SkillFloor: a worker who is still on the floor walks out of the door
@@ -2134,6 +2187,8 @@ export function OfficeFloor() {
           const rt = s.selectedId ? runtimes.get(s.selectedId) : undefined;
           if (rt) {
             const p = rt.character.getPixelPosition();
+            const f = floorAt(p.x, mapRenderer.width * mapRenderer.tileSize);
+            if (f !== shownFloor) showFloor(f);
             camera.nudgeToward(p.x, p.y);
           }
         }
@@ -2428,7 +2483,25 @@ export function OfficeFloor() {
     <FloorEdge fill="#dce8dc">
       {(inner) => {
         const r = fitRect(inner.w, inner.h, OFFICE_FLOOR.w, OFFICE_FLOOR.h);
-        return <div ref={hostRef} style={{ position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h, overflow: 'hidden', imageRendering: 'pixelated' }} />;
+        return (
+          <>
+            <div ref={hostRef} style={{ position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h, overflow: 'hidden', imageRendering: 'pixelated' }} />
+            <div role="group" aria-label="Floor" style={{ position: 'absolute', left: r.x + 8, top: r.y + r.h - 36, display: 'flex', gap: 2, padding: 2, borderRadius: 8, background: 'rgba(37,67,52,0.88)', border: '1px solid #f1b53d' }}>
+              {([1, 2] as const).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={floor === n}
+                  onClick={() => showFloorRef.current?.(n)}
+                  style={{ border: 0, borderRadius: 6, padding: '4px 10px', font: '700 12px Inter, "Segoe UI", sans-serif', cursor: 'pointer',
+                    background: floor === n ? '#f1b53d' : 'transparent', color: floor === n ? '#1d2b22' : '#fff' }}
+                >
+                  {n === 1 ? 'Floor 1' : `Floor 2${upCount ? ` (${upCount})` : ''}`}
+                </button>
+              ))}
+            </div>
+          </>
+        );
       }}
     </FloorEdge>
   );
