@@ -9,7 +9,6 @@ import { useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import brandLogo from '@brand/logo.png?url';
 import { OWN_FRAME } from '../design/windowChrome';
-import { Icon } from './Icon';
 
 export function WindowMenuButton() {
   const { t } = useTranslation();
@@ -22,24 +21,23 @@ export function WindowMenuButton() {
     // Answers when the menu closes.
     void window.cth.windowChrome.popupMenu(r.left, r.bottom).finally(() => setOpen(false));
   };
-  const pressed = open ? { background: 'var(--cth-cream-200)' } : {};
+  const pressed = open ? { boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)', background: 'var(--cth-paper-100)' } : {};
+  // SkillFloor HQ: the logo itself is the menu button; its outline shows on hover and while open.
   return (
-    <>
-      <img src={brandLogo} alt="SkillFloor HQ" style={{ width: 30, height: 30, display: 'block', imageRendering: 'pixelated', flexShrink: 0 }} />
-      <button
-        type="button"
-        // The app's own tip, left anchored at the bar's left end, not a native title: a native tooltip stayed up
-        // over the open menu and covered File (Windows runner, Kevin's gate of 674). No tip while the menu is open.
-        className={open ? 'cth-titlebar-nodrag' : 'cth-titlebar-nodrag cth-tip cth-tip-left'}
-        data-tip={label}
-        aria-label={label}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={pop}
-        style={{ display: 'inline-grid', placeItems: 'center', width: 28, height: 28, padding: 0, flexShrink: 0, background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)', border: 'none', cursor: 'pointer', color: 'var(--cth-ink-900)', ...pressed }}
-      >
-        <Icon name="sidebar" />
-      </button>
-    </>
+    <button
+      type="button"
+      // The app's own tip, left anchored at the bar's left end, not a native title: a native tooltip stayed up
+      // over the open menu and covered File. No tip while the menu is open.
+      className={open ? 'cth-titlebar-nodrag sf-logo-menu' : 'cth-titlebar-nodrag sf-logo-menu cth-tip cth-tip-left'}
+      data-tip={label}
+      aria-label={label}
+      aria-haspopup="menu"
+      aria-expanded={open}
+      onClick={pop}
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 38, padding: '0 6px 0 4px', flexShrink: 0, background: 'transparent', border: 'none', borderRadius: 8, cursor: 'pointer', color: 'var(--cth-ink-700)', ...pressed }}
+    >
+      <img src={brandLogo} alt="" style={{ width: 30, height: 30, display: 'block', imageRendering: 'pixelated' }} />
+      <span aria-hidden style={{ fontSize: 11, lineHeight: 1 }}>▾</span>
+    </button>
   );
 }
