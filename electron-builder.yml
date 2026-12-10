@@ -118,6 +118,17 @@ dmg:
 # ---- Windows ----
 win:
   icon: build/icon.ico
+  # The mic key's speech engine ships builds for every computer; keep only Windows x64 (~200 MB less).
+  # A platform `files` list replaces the top-level one, so that list is repeated here.
+  files:
+    - out/**
+    - package.json
+    - CHANGELOG.md
+    - THIRD-PARTY-NOTICES.txt
+    - "!**/*.{md,map,ts,tsx}"
+    - "!**/{.eslintrc,.prettierrc,tsconfig*.json,electron.vite.config.*}"
+    - "!**/node_modules/onnxruntime-node/bin/napi-v6/{darwin,linux}/**"
+    - "!**/node_modules/onnxruntime-node/bin/napi-v6/win32/arm64/**"
   target:
     - target: nsis
       arch: [x64]

@@ -9,7 +9,7 @@
 <a href="https://github.com/ManthanDk27/skillfloor-hq/releases/latest"><img src="https://img.shields.io/badge/Download-Windows-5E8C6A?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
 <a href="https://github.com/ManthanDk27/skillfloor-hq/releases/latest"><img src="https://img.shields.io/badge/Download-Mac%20(beta)-8A8A8A?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac, beta"></a>
 
-<img src="https://img.shields.io/badge/version-0.1.0-F1B53D?style=flat-square" alt="Version 0.1.0">
+<img src="https://img.shields.io/badge/version-0.2.0-F1B53D?style=flat-square" alt="Version 0.2.0">
 <img src="https://img.shields.io/badge/platform-Windows-5E8C6A?style=flat-square" alt="Platform: Windows">
 <img src="https://img.shields.io/badge/runs%20on-Claude%20Code-D97757?style=flat-square" alt="Runs on Claude Code">
 <img src="https://img.shields.io/badge/data%20collected-none-4F7DFF?style=flat-square" alt="No data collected">
