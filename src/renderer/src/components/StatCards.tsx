@@ -25,7 +25,7 @@ function Stat({ icon, label, value, sub, small, onClick, open }: {
 }) {
   const style = {
     height: CARD_H, minWidth: small ? 0 : 150, flexShrink: 0, display: 'flex', alignItems: 'center', gap: small ? 8 : 10,
-    padding: small ? '0 10px' : '0 12px', background: open ? '#F3F8F3' : '#FFFFFF', borderRadius: 'var(--cth-radius)',
+    padding: small ? '0 10px' : '0 12px', background: open ? 'var(--cth-cream-100)' : 'var(--cth-paper-100)', borderRadius: 'var(--cth-radius)',
     boxShadow: `inset 0 0 0 2px ${open ? 'var(--cth-primary)' : 'var(--cth-ink-300)'}`, border: 0,
     fontFamily: 'var(--cth-font-ui)', boxSizing: 'border-box' as const, textAlign: 'left' as const,
     cursor: onClick ? 'pointer' : 'default',
@@ -33,7 +33,7 @@ function Stat({ icon, label, value, sub, small, onClick, open }: {
   const body = (
     <>
       <span style={{
-        width: small ? 30 : 38, height: small ? 30 : 38, borderRadius: 19, background: '#E8F0E8', flexShrink: 0,
+        width: small ? 30 : 38, height: small ? 30 : 38, borderRadius: 19, background: 'var(--cth-mint-light)', flexShrink: 0,
         display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: small ? 15 : 18
       }}>{icon}</span>
       <span style={{ display: 'flex', flexDirection: 'column', gap: 1, whiteSpace: 'nowrap' }}>
@@ -56,7 +56,7 @@ function Pop({ anchor, title, children }: { anchor: HTMLElement | null; title: s
     <div role="dialog" aria-label={title} style={{
       position: 'fixed', bottom: window.innerHeight - r.top + 8, right: Math.max(8, window.innerWidth - r.right),
       width: 320, maxHeight: 360, overflowY: 'auto', zIndex: 50, padding: '12px 14px', boxSizing: 'border-box',
-      background: '#FFFFFF', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.18), inset 0 0 0 2px var(--cth-primary)',
+      background: 'var(--cth-paper-100)', borderRadius: 10, boxShadow: '0 6px 24px rgba(0,0,0,0.18), inset 0 0 0 2px var(--cth-primary)',
       fontFamily: 'var(--cth-font-ui)', fontSize: 13, color: 'var(--cth-ink-900)'
     }}>
       <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 8 }}>{title}</div>
@@ -75,7 +75,7 @@ function Bar({ label, m }: { label: string; m: Meter | null }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
         <b>{label}</b><span style={{ color: 'var(--cth-ink-500)' }}>{p == null ? 'not known yet' : `${p}% used${reset}`}</span>
       </div>
-      <div style={{ height: 8, borderRadius: 4, background: '#EEE', marginTop: 3 }}>
+      <div style={{ height: 8, borderRadius: 4, background: 'var(--cth-ink-100)', marginTop: 3 }}>
         <div style={{ width: `${p ?? 0}%`, height: 8, borderRadius: 4, background: colour }} />
       </div>
     </div>

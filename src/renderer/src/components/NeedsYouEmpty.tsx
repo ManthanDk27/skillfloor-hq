@@ -58,7 +58,7 @@ export function NeedsYouEmpty() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {stuck.map((a) => (
             <div key={a.id} style={{
-              display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', background: '#FFFFFF',
+              display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', background: 'var(--cth-paper-100)',
               borderRadius: 'var(--cth-radius)', boxShadow: 'inset 0 0 0 2px var(--cth-status-blocked)'
             }}>
               <span style={{ fontSize: 24 }}>🙋</span>
@@ -89,7 +89,7 @@ export function NeedsYouEmpty() {
         </div>
       </div>
       )}
-      <div style={{ background: '#FFFFFF', borderRadius: 'var(--cth-radius)', boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)', padding: '12px 14px' }}>
+      <div style={{ background: 'var(--cth-paper-100)', borderRadius: 'var(--cth-radius)', boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)', padding: '12px 14px' }}>
         <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--cth-ink-900)', marginBottom: 6 }}>Recent activity</div>
         {events.length === 0 && (
           <div style={{ fontSize: 13, color: 'var(--cth-ink-500)', padding: '6px 0' }}>

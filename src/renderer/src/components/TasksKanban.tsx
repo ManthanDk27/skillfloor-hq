@@ -285,7 +285,7 @@ export function TasksKanban() {
             {tasks.length ? `${done} of ${tasks.length} done · ${pct}%` : 'no tasks yet'}
           </span>
         </div>
-        <div style={{ marginTop: 8, height: 12, borderRadius: 6, background: '#FFFFFF', boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)', overflow: 'hidden' }}>
+        <div style={{ marginTop: 8, height: 12, borderRadius: 6, background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)', overflow: 'hidden' }}>
           <div style={{ width: `${pct}%`, height: '100%', background: 'var(--cth-primary)', borderRadius: 6, transition: 'width 400ms ease' }} />
         </div>
       </div>
@@ -353,7 +353,7 @@ function TaskRow({ task, assigneeName, character, accent, onOpen, onDismiss }: {
         title={t('kanban.openTaskDetails')}
         style={{
           flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px',
-          border: 'none', cursor: 'pointer', textAlign: 'left', background: '#FFFFFF',
+          border: 'none', cursor: 'pointer', textAlign: 'left', background: 'var(--cth-paper-100)',
           boxShadow: 'inset 0 0 0 2px var(--cth-ink-300)', borderRadius: 'var(--cth-radius)',
           fontFamily: 'var(--cth-font-ui)'
         }}
@@ -375,7 +375,7 @@ function TaskRow({ task, assigneeName, character, accent, onOpen, onDismiss }: {
             }}>{st.label}</span>
           </span>
           <span style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{assigneeName ?? t('kanban.unassigned')}</span>
-          <span style={{ height: 8, borderRadius: 4, background: '#E2EAE2', overflow: 'hidden', marginTop: 2 }}>
+          <span style={{ height: 8, borderRadius: 4, background: 'var(--cth-paper-200)', overflow: 'hidden', marginTop: 2 }}>
             <span style={{ display: 'block', width: `${st.fill}%`, height: '100%', borderRadius: 4, background: st.colour }} />
           </span>
         </span>

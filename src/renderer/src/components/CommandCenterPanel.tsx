@@ -58,10 +58,10 @@ interface GHIssue {
 /** SkillFloor HQ: the coloured box a tab's content sits in. */
 const TAB_BOX: Partial<Record<string, string>> = {
   terminal: '#121416',
-  tasks: '#DBECF6',
-  results: '#E4F1E6',
-  workers: '#E8E2F6',
-  human: '#FAE2DE'
+  tasks: 'var(--sf-tab-tasks)',
+  results: 'var(--sf-tab-results)',
+  workers: 'var(--sf-tab-workers)',
+  human: 'var(--sf-tab-human)'
 };
 function tabBox(tab: string): CSSProperties {
   const fill = TAB_BOX[tab];

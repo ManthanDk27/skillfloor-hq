@@ -123,6 +123,8 @@
 
   /* SkillFloor HQ sage: the one filled button colour, and the rounding and
      border weight every box shares. */
+  /* SkillFloor: the right panel's tab tints */
+  --sf-tab-tasks: #DBECF6; --sf-tab-results: #E4F1E6; --sf-tab-workers: #E8E2F6; --sf-tab-human: #FAE2DE;
   --cth-primary: #427054;
   --cth-primary-hover: #365E46;
   --cth-primary-text: #FFFFFF;
@@ -164,19 +166,20 @@
 :root[data-cth-theme='dark'] {
   /* Base surfaces — a graded elevation ramp, darkest where light mode was
      lightest. Neutral with a whisper of the brand's violet warmth. */
-  --cth-cream-50:  #1D2540;   /* app ground — dark, deliberately NOT black */
-  --cth-cream-100: #222B4A;
-  --cth-cream-200: #283257;
-  --cth-cream-300: #3A4672;
-  --cth-paper-100: #222B4A;   /* cards, inputs, terminals */
-  --cth-paper-200: #2C3760;
+  /* SkillFloor HQ: a dark forest green, the night version of the sage light theme. */
+  --cth-cream-50:  #131B17;   /* app ground — dark, deliberately NOT black */
+  --cth-cream-100: #17211C;
+  --cth-cream-200: #1C2822;
+  --cth-cream-300: #2D3F35;
+  --cth-paper-100: #1F2B25;   /* cards, inputs, terminals */
+  --cth-paper-200: #17211C;
 
   /* Ink → off-white text ramp (never #FFF — glare) */
-  --cth-ink-900: #EEF3F6;   /* 10.9-13.0:1 — primary text, warm off-white */
-  --cth-ink-700: #C3CBE0;   /*  7.0-8.3:1  — secondary text */
-  --cth-ink-500: #9AA4C4;   /*  4.9-5.8:1  — tertiary / hints */
-  --cth-ink-300: #6E7AA6;   /*  3.4-4.0:1  — BORDERS. must stay >= 3.0 */
-  --cth-ink-100: #3A4672;   /*  1.4-1.7:1  — dividers, meant to recede */
+  --cth-ink-900: #E9F2EB;   /* primary text, soft off-white */
+  --cth-ink-700: #C1D2C5;   /* secondary text */
+  --cth-ink-500: #95AC9C;   /* tertiary / hints */
+  --cth-ink-300: #62907A;   /* BORDERS. must stay >= 3.0 */
+  --cth-ink-100: #2D3F35;   /* dividers, meant to recede */
 
   /* Accents — one step lighter/softer than the light set so they read on dark
      without fluorescing */
@@ -188,7 +191,7 @@
      versions so light text (ink-900) stays readable on top. */
   --cth-coral-light: #3B2724;
   --cth-mint-light:  #1E3227;
-  --cth-sky-light:   #24385A;
+  --cth-sky-light:   #1F3640;
   --cth-lemon-light: #3D3622;
   --cth-lilac-light: #2B2740;
   --cth-peach-light: #352822;
@@ -209,9 +212,10 @@
   --cth-status-looping:    #D69A55;
   --cth-status-typing:     #CBA24A;
 
-  --cth-primary: #FFC54D;
-  --cth-primary-hover: #FFD47A;
-  --cth-primary-text: #1A1320;
+  --sf-tab-tasks: #18262B; --sf-tab-results: #17241C; --sf-tab-workers: #1E1C2B; --sf-tab-human: #2A1D1B;
+  --cth-primary: #6FB88B;
+  --cth-primary-hover: #86C9A0;
+  --cth-primary-text: #0F1712;
 
   /* Hard shadow reads as depth, not void */
   --cth-shadow-hard: 4px 4px 0 rgba(0, 0, 0, 0.45);

@@ -150,7 +150,7 @@ ${t.result ?? ''}`.toLowerCase().indexOf(base);
             <b style={{ fontSize: big ? 16 : 14 }}>{p.key}</b>
             <span style={MUTED}>· started {ago(p.started)}</span>
           </div>
-          <div style={{ height: 10, background: '#DCE8DE', borderRadius: 5, margin: '10px 0 6px', overflow: 'hidden' }}>
+          <div style={{ height: 10, background: 'var(--cth-ink-100)', borderRadius: 5, margin: '10px 0 6px', overflow: 'hidden' }}>
             <div style={{ height: '100%', width: `${Math.round((done / p.tasks.length) * 100)}%`, background: '#5E8C6A' }} />
           </div>
           <div style={MUTED}>{done} of {p.tasks.length} jobs done</div>
@@ -208,7 +208,7 @@ ${t.result ?? ''}`.toLowerCase().indexOf(base);
       {note && <div style={{ ...MUTED, fontSize: 11 }}>{note}</div>}
       {ran && (
         <div style={{ ...CARD, padding: 0, overflow: 'hidden' }}>
-          <div style={{ display: 'flex', alignItems: 'center', padding: '6px 10px', background: '#EEF4EF', fontSize: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', padding: '6px 10px', background: 'var(--cth-cream-100)', fontSize: 12 }}>
             <b style={{ flex: 1 }}>Output of {ran.name}</b>
             <button style={BTN} onClick={() => setRan(null)}>Close</button>
           </div>
@@ -223,15 +223,15 @@ ${t.result ?? ''}`.toLowerCase().indexOf(base);
 
 function Count({ n, label, color }: { n: number; label: string; color: string }) {
   return (
-    <div style={{ flex: 1, background: '#F6F9F6', border: '1px solid #D3E1D6', borderRadius: 6, padding: '6px 8px', fontSize: 12 }}>
+    <div style={{ flex: 1, background: 'var(--cth-cream-50)', border: '1px solid var(--cth-ink-100)', borderRadius: 6, padding: '6px 8px', fontSize: 12 }}>
       <b style={{ display: 'block', fontSize: 18, color }}>{n}</b>{label}
     </div>
   );
 }
 
-const CARD: CSSProperties = { background: '#fff', border: '2px solid #C5D7C9', borderRadius: 8, padding: 12 };
-const ROW: CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, background: '#fff', border: '1px solid #D3E1D6', borderRadius: 8, padding: '8px 10px' };
+const CARD: CSSProperties = { background: 'var(--cth-paper-100)', border: '2px solid var(--cth-ink-100)', borderRadius: 8, padding: 12 };
+const ROW: CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, background: 'var(--cth-paper-100)', border: '1px solid var(--cth-ink-100)', borderRadius: 8, padding: '8px 10px' };
 const MUTED: CSSProperties = { color: '#6B8474', fontSize: 12 };
 const H3: CSSProperties = { margin: 0, fontSize: 13, color: '#55705E', fontWeight: 700 };
-const BTN: CSSProperties = { font: '600 12px var(--cth-font-ui)', border: '2px solid #5E8C6A', color: '#2F5B3B', background: '#fff', borderRadius: 6, padding: '3px 8px', cursor: 'pointer', flexShrink: 0 };
+const BTN: CSSProperties = { font: '600 12px var(--cth-font-ui)', border: '2px solid #5E8C6A', color: 'var(--cth-primary)', background: 'var(--cth-paper-100)', borderRadius: 6, padding: '3px 8px', cursor: 'pointer', flexShrink: 0 };
 const BTN_MAIN: CSSProperties = { ...BTN, background: '#5E8C6A', color: '#fff' };

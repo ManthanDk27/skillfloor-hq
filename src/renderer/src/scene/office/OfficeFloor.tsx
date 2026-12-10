@@ -2489,7 +2489,7 @@ export function OfficeFloor() {
   }, [glGeneration, i18n.language]);
 
   return (
-    <FloorEdge fill="#dce8dc">
+    <FloorEdge fill="var(--cth-cream-200)">
       {(inner) => {
         const r = fitRect(inner.w, inner.h, OFFICE_FLOOR.w, OFFICE_FLOOR.h);
         return (

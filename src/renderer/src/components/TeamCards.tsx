@@ -52,7 +52,7 @@ export function TeamCards() {
             onClick={() => select(a.id)}
             style={{
               display: 'flex', gap: 12, padding: 12, textAlign: 'left', cursor: 'pointer',
-              border: 'none', background: '#FFFFFF', borderRadius: 'var(--cth-radius)',
+              border: 'none', background: 'var(--cth-paper-100)', borderRadius: 'var(--cth-radius)',
               boxShadow: a.id === selectedId ? 'inset 0 0 0 3px var(--cth-primary)' : 'inset 0 0 0 2px var(--cth-ink-300)',
               fontFamily: 'var(--cth-font-ui)'
             }}

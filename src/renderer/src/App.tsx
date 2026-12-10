@@ -506,6 +506,15 @@ export function App() {
         </button>
         <button
           className="cth-titlebar-nodrag cth-tip"
+          onClick={flipTheme}
+          data-tip={appThemeNow === 'dark' ? 'Light theme' : 'Dark theme'}
+          aria-label={appThemeNow === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          style={{ ...TOP_BUTTON, fontSize: 16 }}
+        >
+          {appThemeNow === 'dark' ? '☀' : '☾'}
+        </button>
+        <button
+          className="cth-titlebar-nodrag cth-tip"
           onClick={toggleFocusMode}
           data-tip={fullscreenAgentId ? 'Exit focus mode (Esc)' : 'Focus mode'}
           aria-label="Toggle focus mode"
