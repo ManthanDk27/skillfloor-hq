@@ -178,6 +178,14 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
   };
   // Skip the launch picker (#605, issue #595): default OFF, on the same draft,
   // so it takes effect on Save.
+  // SkillFloor HQ: the chat panel grows while you type in it.
+  const growSaved = cfgX.growChatOnType !== false;
+  const growOnType = draft.value<boolean>('growChatOnType', growSaved);
+  const toggleGrow = () => {
+    const next = !growOnType;
+    if (next === growSaved) draft.unstage(['growChatOnType']);
+    else draft.stage({ growChatOnType: next });
+  };
   const openLastHiveSaved = cfgX.openLastHiveOnLaunch !== false;
   const openLastHive = draft.value<boolean>('openLastHiveOnLaunch', openLastHiveSaved);
   const toggleOpenLastHive = () => {
@@ -653,6 +661,15 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           {t('settings.general.environment')}
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                          <div data-grow-chat style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                              <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>Bigger chat while typing</span>
+                              <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
+                                Click into Boss chat or a terminal and the panel grows to about half the window. Click the office or press Esc to shrink it.
+                              </span>
+                            </div>
+                            <PixelKey on={growOnType} label="Bigger chat while typing" onClick={toggleGrow} />
+                          </div>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                               <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>{t('settings.general.keepAwake')}</span>

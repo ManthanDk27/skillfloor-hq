@@ -192,7 +192,10 @@ export function App() {
     // harness agents — the user's global Claude theme is never touched.
     void window.cth.updateConfig({ terminalTheme: next });
   };
-  const sidebarWidth = useStore(s => s.sidebarWidth);
+  const savedSidebarWidth = useStore(s => s.sidebarWidth);
+  // SkillFloor HQ: while you type in the chat or terminal, the panel takes about
+  // half the window; clicking the office, Esc, or leaving the panel puts it back.
+  const [typing, setTyping] = useState(false);
   const setSidebarWidth = useStore(s => s.setSidebarWidth);
   const ideOpen = useStore(s => s.ideOpen);
 
@@ -217,6 +220,8 @@ export function App() {
   const [settingsSection, setSettingsSection] = useState<SettingsSection | undefined>(undefined);
   const [quitWarn, setQuitWarn] = useState<{ ptyCount: number } | null>(null);
   const [vpWidth, setVpWidth] = useState<number>(window.innerWidth);
+  const growOnType = config?.growChatOnType !== false;
+  const sidebarWidth = growOnType && typing ? Math.max(savedSidebarWidth, Math.min(Math.round(vpWidth * 0.48), vpWidth - 380)) : savedSidebarWidth;
 
   // Deep link into Settings from anywhere in the tree. Settings' open state is
   // local to App, so a nested control (e.g. "set it now" beside a disabled Talk
@@ -530,7 +535,7 @@ export function App() {
         gap: 0
       }}>
         <div style={{ flex: 1, minHeight: 0, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <div style={{ flex: 1, minHeight: 0, minWidth: 0, position: 'relative', background: 'var(--cth-paper-200)' }}>
+        <div onPointerDown={() => setTyping(false)} style={{ flex: 1, minHeight: 0, minWidth: 0, position: 'relative', background: 'var(--cth-paper-200)' }}>
           <Suspense fallback={<div style={{ width: '100%', height: '100%', background: 'var(--cth-cream-50)' }} />}>
             <OfficeFloor />
           </Suspense>
@@ -559,12 +564,20 @@ export function App() {
 
         <SidebarSplitter
           width={sidebarWidth}
-          onChange={setSidebarWidth}
+          // Dragging while grown keeps the size you dragged to.
+          onChange={(w) => { setTyping(false); setSidebarWidth(w); }}
           viewportWidth={vpWidth}
         />
 
-        <div style={{
-          width: sidebarWidth, flexShrink: 0,
+        <div
+          onFocus={(e) => { if (growOnType && e.target instanceof HTMLTextAreaElement) setTyping(true); }}
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null) && e.relatedTarget) setTyping(false); }}
+          onKeyDown={(e) => {
+            // Esc in the message box only: in the terminal it belongs to the agent.
+            if (e.key === 'Escape' && e.target instanceof HTMLTextAreaElement && !e.target.classList.contains('xterm-helper-textarea')) setTyping(false);
+          }}
+          style={{
+          width: sidebarWidth, flexShrink: 0, transition: 'width 200ms ease-out',
           minHeight: 0, display: 'flex', flexDirection: 'column'
         }}>
           {agent ? (

@@ -201,6 +201,8 @@ export interface HarnessConfig {
    *  without this every restart leaves the floor up but dead (#595). Ignored when
    *  harnessHome is unset: there is nothing to reopen, so the picker shows. */
   openLastHiveOnLaunch?: boolean;
+  /** SkillFloor HQ: the chat panel grows while you type in it (default on). */
+  growChatOnType?: boolean;
   /** SkillFloor HQ: the person's projects, each in its own office (hive home), so
    *  chats, tasks, workers, memory and skills never mix. `folder` is the code. */
   projects?: Array<{ name: string; home: string; folder: string; finished?: boolean }>;
