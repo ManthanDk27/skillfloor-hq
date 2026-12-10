@@ -458,7 +458,7 @@ canvas, img, svg { image-rendering: pixelated; image-rendering: crisp-edges; }
 
 /* SkillFloor HQ: the pixel edge colour (dark in light mode, a soft green in dark). */
 :root { --sf-line: #1a1320; }
-:root[data-cth-theme='dark'] { --sf-line: #5f7d6b; }
+:root[data-cth-theme='dark'] { --sf-line: #060a14; }
 
 /* SkillFloor HQ: the message box, its chunky Send key and the +files/+folder chips. */
 .cth-input.sf-compose { border-radius: 0 !important; box-shadow: 0 0 0 2px var(--sf-line) !important; }
@@ -484,3 +484,11 @@ canvas, img, svg { image-rendering: pixelated; image-rendering: crisp-edges; }
 .sf-lift:hover:not(:disabled) { transform: translateY(-3px); }
 .sf-chip-btn.sf-lift:hover { box-shadow: 0 0 0 2px var(--sf-line), 0 3px 0 2px var(--sf-line); }
 .sf-send.sf-lift:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--sf-line), 0 6px 0 2px var(--sf-line); }
+
+/* SkillFloor HQ: Space station colours for the top bar buttons and the Office status box. */
+:root[data-cth-theme='dark'] {
+  --sf-penny-bg: #FFB547; --sf-penny-edge: #FFB547; --sf-penny-ink: #1A1206;
+  --sf-limits-bg: #1E2F5C; --sf-limits-edge: #7AA7FF; --sf-limits-ink: #EAF2FF;
+  --sf-settings-bg: #7AA7FF; --sf-settings-edge: #7AA7FF; --sf-settings-ink: #06101C;
+  --sf-status-ok: #4F7DFF; --sf-status-bad: #B8324A;
+}

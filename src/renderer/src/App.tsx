@@ -153,9 +153,9 @@ function topPill(fill: string, edge: string, text: string): CSSProperties {
 }
 const PILL_NEW_BASE = topPill('var(--cth-primary)', 'var(--cth-primary)', 'var(--cth-primary-text)');
 const PILL_NEW: CSSProperties = { ...PILL_NEW_BASE, display: 'inline-flex', alignItems: 'center' };
-const PILL_PENNY = topPill('#F3E4BC', '#DCAB3C', '#5A400A');
-const PILL_LIMITS = topPill('#CFE5E9', '#4F9FAF', '#14464F');
-const PILL_SETTINGS = topPill('#F3DACA', '#D99168', '#6E381A');
+const PILL_PENNY = topPill('var(--sf-penny-bg, #F3E4BC)', 'var(--sf-penny-edge, #DCAB3C)', 'var(--sf-penny-ink, #5A400A)');
+const PILL_LIMITS = topPill('var(--sf-limits-bg, #CFE5E9)', 'var(--sf-limits-edge, #4F9FAF)', 'var(--sf-limits-ink, #14464F)');
+const PILL_SETTINGS = topPill('var(--sf-settings-bg, #F3DACA)', 'var(--sf-settings-edge, #D99168)', 'var(--sf-settings-ink, #6E381A)');
 
 export function App() {
   // Point every {{godName}} string at the orchestrator's real, renameable name.

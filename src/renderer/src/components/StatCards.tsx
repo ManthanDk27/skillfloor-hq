@@ -169,7 +169,7 @@ export function StatCards() {
         style={{
           height: CARD_H, minWidth: 180, flexShrink: 0, padding: '0 14px', boxSizing: 'border-box', border: 0,
           display: 'flex', alignItems: 'center', gap: 14, borderRadius: 'var(--cth-radius)', textAlign: 'left',
-          background: ok ? '#244834' : '#7A3A2E', fontFamily: 'var(--cth-font-ui)', cursor: ok ? 'default' : 'pointer'
+          background: ok ? 'var(--sf-status-ok, #244834)' : 'var(--sf-status-bad, #7A3A2E)', fontFamily: 'var(--cth-font-ui)', cursor: ok ? 'default' : 'pointer'
         }}>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 6, whiteSpace: 'nowrap' }}>
           <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 17, fontWeight: 900, color: '#FFFFFF' }}>Office status</span>

@@ -164,59 +164,51 @@
    to a narrow luminance band (0.36-0.44) so no single hue fluoresces against
    the black and colour never becomes the thing carrying the layout. */
 :root[data-cth-theme='dark'] {
-  /* Base surfaces — a graded elevation ramp, darkest where light mode was
-     lightest. Neutral with a whisper of the brand's violet warmth. */
-  /* SkillFloor HQ: a dark forest green, the night version of the sage light theme. */
-  --cth-cream-50:  #131B17;   /* app ground — dark, deliberately NOT black */
-  --cth-cream-100: #17211C;
-  --cth-cream-200: #1C2822;
-  --cth-cream-300: #2D3F35;
-  --cth-paper-100: #1F2B25;   /* cards, inputs, terminals */
-  --cth-paper-200: #17211C;
+  /* SkillFloor HQ: "Space station", night navy with mint and amber lights. */
+  --cth-cream-50:  #121A2E;   /* app ground */
+  --cth-cream-100: #162038;
+  --cth-cream-200: #1B2642;
+  --cth-cream-300: #2C3B63;
+  --cth-paper-100: #243256;   /* cards, inputs, terminals */
+  --cth-paper-200: #1B2642;
 
-  /* Ink → off-white text ramp (never #FFF — glare) */
-  --cth-ink-900: #E9F2EB;   /* primary text, soft off-white */
-  --cth-ink-700: #C1D2C5;   /* secondary text */
-  --cth-ink-500: #95AC9C;   /* tertiary / hints */
-  --cth-ink-300: #62907A;   /* BORDERS. must stay >= 3.0 */
-  --cth-ink-100: #2D3F35;   /* dividers, meant to recede */
+  /* Text, cool off-white (never #FFF, glare) */
+  --cth-ink-900: #EAF2FF;
+  --cth-ink-700: #BFCDEA;
+  --cth-ink-500: #9FB3D9;
+  --cth-ink-300: #6B84BD;   /* BORDERS. must stay >= 3.0 on the ground */
+  --cth-ink-100: #2C3B63;
 
-  /* Accents — one step lighter/softer than the light set so they read on dark
-     without fluorescing */
-  --cth-coral: #E08C82;       --cth-mint:  #74C096;
-  --cth-sky:   #8FCBEA;       --cth-lemon: #FFC54D;
-  --cth-lilac: #A896E3;       --cth-peach: #DFA57F;
+  /* Station lights */
+  --cth-coral: #FF7A8A;       --cth-mint:  #5EF0B0;
+  --cth-sky:   #7AA7FF;       --cth-lemon: #FFB547;
+  --cth-lilac: #B49BFF;       --cth-peach: #FF9F6B;
 
-  /* Accent "-light" fills double as chip/selection backgrounds — deep muted
-     versions so light text (ink-900) stays readable on top. */
-  --cth-coral-light: #3B2724;
-  --cth-mint-light:  #1E3227;
-  --cth-sky-light:   #1F3640;
-  --cth-lemon-light: #3D3622;
-  --cth-lilac-light: #2B2740;
-  --cth-peach-light: #352822;
+  /* Deep fills under light text */
+  --cth-coral-light: #3D2236;
+  --cth-mint-light:  #173A3A;
+  --cth-sky-light:   #1E2F5C;
+  --cth-lemon-light: #3B3324;
+  --cth-lilac-light: #2D2752;
+  --cth-peach-light: #3B2A2A;
 
-  /* Status — dark-tuned counterparts (same hue language) */
-  --cth-status-idle:     #6F6C77;
+  --cth-status-idle:     #7480A0;
   --cth-dot-idle:        var(--cth-status-idle);
-  --cth-status-thinking: #8FCBEA;
-  --cth-status-working:  #FFC54D;
+  --cth-status-thinking: #7AA7FF;
+  --cth-status-working:  #FFB547;
   --cth-dot-working:     var(--cth-status-working);
-  --cth-status-waiting:  #8095DC;
-  --cth-status-blocked:  #DF8078;
-  --cth-status-success:  #6FB88B;
-  /* The quietest status, but still a MARK the user must be able to find — at
-     the old #3D3C44 it measured 1.54:1 on the new ground and simply vanished. */
-  --cth-status-ghost:    #6C6A76;
-  --cth-status-compacting: #9D8BD2;
-  --cth-status-looping:    #D69A55;
-  --cth-status-typing:     #CBA24A;
+  --cth-status-waiting:  #8F9CFF;
+  --cth-status-blocked:  #FF5D73;
+  --cth-status-success:  #5EF0B0;
+  --cth-status-ghost:    #6E7896;
+  --cth-status-compacting: #B49BFF;
+  --cth-status-looping:    #FF9F6B;
+  --cth-status-typing:     #FFC56B;
 
-  --sf-tab-tasks: #18262B; --sf-tab-results: #17241C; --sf-tab-workers: #1E1C2B; --sf-tab-human: #2A1D1B;
-  --cth-primary: #6FB88B;
-  --cth-primary-hover: #86C9A0;
-  --cth-primary-text: #0F1712;
+  --sf-tab-tasks: #1C2C55; --sf-tab-results: #173A3A; --sf-tab-workers: #2D2752; --sf-tab-human: #3D2236;
+  --cth-primary: #5EF0B0;
+  --cth-primary-hover: #8AF5C8;
+  --cth-primary-text: #06101C;
 
-  /* Hard shadow reads as depth, not void */
-  --cth-shadow-hard: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  --cth-shadow-hard: 4px 4px 0 #060A14;
 }
