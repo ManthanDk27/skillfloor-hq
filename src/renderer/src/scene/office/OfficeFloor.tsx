@@ -397,6 +397,13 @@ export function OfficeFloor() {
       // SkillFloor: Penny's token board on her desk front; the figures refresh once a minute.
       const pennyBoard = new PennyBoard(mapRenderer.width * mapRenderer.tileSize, 1672, 9001);
       charLayer.addChild(pennyBoard.container);
+      // The same board on the front of Floor 2's reception desk.
+      const pennyBoard2 = new PennyBoard(mapRenderer.width * mapRenderer.tileSize, 1672, 9001);
+      {
+        const k2 = mapRenderer.width * mapRenderer.tileSize / 1672;
+        pennyBoard2.container.position.set(Character.floorShift + (837 - 1161) * k2, (188 - 250) * k2);
+      }
+      charLayer.addChild(pennyBoard2.container);
       const readPennyLimits = () => {
         void window.cth.usageLimits({ fresh: false }).then((snap) => {
           const claude = snap.engines.find((e) => e.engine === 'claude');
@@ -405,6 +412,7 @@ export function OfficeFloor() {
             return w ? { usedPercent: w.usedPercent, resetsAt: w.resetsAt } : null;
           };
           pennyBoard.set(pick('5h'), pick('weekly'));
+          pennyBoard2.set(pick('5h'), pick('weekly'));
         }, () => { /* keep the last figures */ });
       };
       readPennyLimits();
@@ -413,7 +421,7 @@ export function OfficeFloor() {
       // The Penny button in the top bar opens the same reset card.
       const onPennyButton = () => {
         if (mountIdRef.current !== mountId) { window.removeEventListener('skillfloor:penny', onPennyButton); return; }
-        pennyBoard.togglePop();
+        (shownFloor === 2 ? pennyBoard2 : pennyBoard).togglePop();
       };
       window.addEventListener('skillfloor:penny', onPennyButton);
       const pennyTimer = window.setInterval(() => {
@@ -2366,6 +2374,7 @@ export function OfficeFloor() {
         }
         for (const c of staff) { c.setBubbleZoom(zoom); c.update(dt); }
         pennyBoard.update(dt);
+        pennyBoard2.update(dt);
         for (const c of leaving) { c.setBubbleZoom(zoom); c.update(dt); }
         // Phase 3: no café, coffee or errand trips; workers stay at their desks.
         void updateCafeteria; void updateCoffeeRuns; void updateErrands;

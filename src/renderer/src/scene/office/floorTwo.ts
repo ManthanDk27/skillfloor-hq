@@ -36,7 +36,7 @@ export function floorTwoStaff(mapWidthPx: number): Array<{ name: 'angela' | 'tob
   const at = (x: number, y: number, z: number): Pose => ({ x: (FLOOR2_X + x) * k, y: y * k, z: z * k });
   return [
     { name: 'angela', label: 'Manager', pose: at(225, 213, 137) },
-    { name: 'toby', label: 'Penny', pose: at(837, 160, 100) },
+    { name: 'toby', label: 'Penny', pose: at(837, 184, 110) },
   ];
 }
 
@@ -66,7 +66,7 @@ export async function addFloorTwo(
   const pieces: Array<[number, number, number, number, number]> = [
     ...CHAIR2.flatMap((cy) => COLS2.map((cx): [number, number, number, number, number] => [cx - 29, cy - 3, 59, 67, cy + 61])),
     [124, 194, 211, 124, 318],  // the Manager's desk
-    [695, 140, 281, 112, 252],  // Penny's reception desk
+    [695, 157, 281, 95, 252],   // Penny's reception desk, from the counter's back edge
   ];
   for (const [x, y, w, h, depth] of pieces) {
     const s = new Sprite(new Texture({ source: tex.source, frame: new Rectangle(x, y, w, h) }));
