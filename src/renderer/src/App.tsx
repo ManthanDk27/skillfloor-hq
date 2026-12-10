@@ -469,9 +469,10 @@ export function App() {
         <span style={{ fontFamily: 'var(--cth-font-ui)', fontWeight: 800, fontSize: 16, color: 'var(--cth-ink-900)' }}>
           SkillFloor HQ
         </span>
-        {godAgent?.cwd && (
+        {(config?.registeredRepos?.length || godAgent?.cwd) && (
           <span style={{ color: 'var(--cth-ink-500)' }}>
-            Project: {godAgent.cwd.split(/[\\/]/).filter(Boolean).pop()}
+            {/* The newest project; the Boss's own folder only before there is one. */}
+            Project: {(config?.registeredRepos?.at(-1) ?? godAgent?.cwd ?? '').split(/[\\/]/).filter(Boolean).pop()}
           </span>
         )}
         <button
