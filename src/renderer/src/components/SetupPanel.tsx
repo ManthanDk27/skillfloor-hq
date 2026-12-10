@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon';
+import { AppIcon } from './AppIcon';
 import { useStore } from '@/store/store';
 import { setupPrompt, type ToolStatus, type ToolKind } from '../../../shared/toolCatalog';
 import { PixelButton } from './PixelButton';
@@ -64,8 +65,9 @@ function ToolRow({ tool }: { tool: ToolStatus }) {
       background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <AppIcon id={tool.id} size={26} />
         <span style={{ fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 14, flex: 1, minWidth: 0 }}>
-          {tool.label.toUpperCase()}
+          {tool.label.charAt(0).toUpperCase() + tool.label.slice(1)}
         </span>
         {tool.essential && !tool.found && (
           <span style={{ fontSize: 10, color: 'var(--cth-ink-700)', flexShrink: 0 }}>{t('setupPanel.recommended')}</span>

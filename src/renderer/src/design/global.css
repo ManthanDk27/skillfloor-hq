@@ -438,3 +438,6 @@ canvas, img, svg { image-rendering: pixelated; image-rendering: crisp-edges; }
 /* SkillFloor HQ: the logo menu button shows its outline on hover. */
 .sf-logo-menu:hover { box-shadow: inset 0 0 0 1px var(--cth-ink-300); background: var(--cth-paper-100) !important; }
 .sf-project-row > button[role='menuitem']:hover { background: var(--cth-cream-200) !important; }
+
+/* SkillFloor HQ: the OpenAI logo file is black; light it in the dark theme. */
+:root[data-cth-theme='dark'] .sf-app-icon-openai { filter: invert(1); }

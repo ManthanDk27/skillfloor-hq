@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { HarnessConfig, AgentProvider } from '@/store/config';
-import { ProviderLogo } from './ProviderLogo';
+import { AppIcon } from './AppIcon';
 import { OSS_BLOG_LINKS } from '@shared/ossModels';
 import { settingsKit } from './settings/classicChrome';
 import { useConfigValue } from './settings/SettingsFrame';
@@ -68,7 +68,7 @@ export function AiEnginesSettings({ config }: { config: HarnessConfig }) {
         {CLIS.map((c) => (
           <div key={c.id} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <label style={{ ...labelStyle, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <ProviderLogo provider={c.id} size={12} /> {c.label}
+              <AppIcon id={c.id} size={20} /> {c.label}
             </label>
             <div style={{ display: 'flex', gap: 6 }}>
               <input
