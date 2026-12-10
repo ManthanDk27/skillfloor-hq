@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { floorPowerPreference, recordFloorRenderer } from '../graphicsProbe';
-import { Application, Container, Graphics, Sprite, Ticker, Texture } from 'pixi.js';
+import { Application, Container, Graphics, Ticker, Texture } from 'pixi.js';
 // PixiJS uses new Function() internally, blocked by Electron CSP — this patches it.
 import 'pixi.js/unsafe-eval';
 import { useStore, type Agent } from '@/store/store';
@@ -12,27 +12,6 @@ import { Camera } from './Camera';
 import { Character, paintCup } from './Character';
 import type { Direction } from './CharacterSprite';
 import { addFloorTwo, floor2X, floorAt, floorTwoSeats, floorTwoStaff } from './floorTwo';
-import { appTheme, onAppThemeChange } from '@/design/theme';
-/** Night: a blue multiply over both floors in the dark theme, under the signs,
- *  names and thought clouds so those stay readable. */
-const NIGHT_TINT = 0x56648f;
-const NIGHT_Z = 8990;
-/** A warm desk-lamp pool, made once: a soft round glow, brightest in the middle. */
-let lampTexture: Texture | null = null;
-function warmGlow(): Texture {
-  if (lampTexture) return lampTexture;
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d')!;
-  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grad.addColorStop(0, 'rgba(255,196,120,0.95)');
-  grad.addColorStop(0.45, 'rgba(255,170,90,0.45)');
-  grad.addColorStop(1, 'rgba(255,150,70,0)');
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 128, 128);
-  lampTexture = Texture.from(c);
-  return lampTexture;
-}
 import { DeskScreen } from './DeskScreen';
 import { WorkScreen } from './officeAnims';
 import { getHabitPose } from './teamArt';
@@ -111,8 +90,6 @@ interface Runtime {
   prevCarrying?: string;
   prevPrompt?: string;
   brk?: CafeBreak;
-  /** SkillFloor: the warm lamp on this worker's desk, lit at night while seated. */
-  lamp?: Sprite;
   /** This desk's monitor overlay — lit while its agent is seated. */
   screen?: DeskScreen | WorkScreen;
   /** Walking a fresh coffee from the break room home to the desk. */
@@ -416,53 +393,6 @@ export function OfficeFloor() {
       // SkillFloor: Floor 2 sits to the right of floor 1; the camera shows one at a time.
       await addFloorTwo(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
       Character.floorShift = floor2X(mapRenderer.width * mapRenderer.tileSize);
-      const night = new Graphics()
-        .rect(0, 0, Character.floorShift + mapRenderer.width * mapRenderer.tileSize, mapRenderer.height * mapRenderer.tileSize)
-        .fill(NIGHT_TINT);
-      night.blendMode = 'multiply';
-      night.zIndex = NIGHT_Z;
-      night.eventMode = 'none';
-      night.alpha = appTheme() === 'dark' ? 1 : 0;
-      night.visible = night.alpha > 0;
-      charLayer.addChild(night);
-      // Night lights that are always on after dark: a ceiling light filling the
-      // Boss's and the Managers' offices, and Penny's desk lamp, on both floors.
-      // [centre x, centre y, width, height, strength] in art px; floor 2 is shifted.
-      const staffLights: Sprite[] = [];
-      {
-        const k = mapRenderer.width * mapRenderer.tileSize / 1672;
-        const F2 = Character.floorShift / k;
-        const spots: Array<[number, number, number, number, number]> = [
-          [250, 235, 600, 440, 0.5],        // floor 1: the Boss's office
-          [175, 640, 420, 400, 0.5],        // floor 1: the Manager's office
-          [1163, 205, 280, 180, 0.65],      // floor 1: Penny's desk lamp
-          [F2 + 215, 215, 470, 400, 0.5],   // floor 2: the Manager's office
-          [F2 + 837, 180, 320, 180, 0.65],  // floor 2: Penny's desk lamp
-        ];
-        for (const [x, y, w, h, strength] of spots) {
-          const l = new Sprite(warmGlow());
-          l.anchor.set(0.5);
-          l.position.set(x * k, y * k);
-          l.width = w * k; l.height = h * k;
-          l.blendMode = 'add';
-          l.zIndex = NIGHT_Z + 1;
-          l.eventMode = 'none';
-          (l as Sprite & { strength?: number }).strength = strength;
-          l.alpha = night.alpha * strength;
-          l.visible = l.alpha > 0.005;
-          charLayer.addChild(l);
-          staffLights.push(l);
-        }
-      }
-      const offTheme = onAppThemeChange(() => {
-        if (mountIdRef.current !== mountId) { offTheme(); return; }
-        // A paused floor draws no frames to fade in: switch at once and redraw.
-        if (pausedRef.current) {
-          night.alpha = appTheme() === 'dark' ? 1 : 0; night.visible = night.alpha > 0;
-          for (const l of staffLights) { l.alpha = night.alpha * ((l as Sprite & { strength?: number }).strength ?? 0.5); l.visible = l.alpha > 0.005; }
-          drawSettledWhilePaused(app.ticker, camera, true);
-        }
-      });
       const updateDoors = await addOfficeDoors(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
       // SkillFloor: Penny's token board on her desk front; the figures refresh once a minute.
       const pennyBoard = new PennyBoard(mapRenderer.width * mapRenderer.tileSize, 1672, 9001);
@@ -1797,24 +1727,6 @@ export function OfficeFloor() {
         }
       });
 
-      // The warm lamp pool over a worker's desk (seat pose in map px).
-      const placeLamp = (rt: Runtime, pose: { x: number; z: number }) => {
-        const k = mapRenderer.width * mapRenderer.tileSize / 1672;
-        if (!rt.lamp) {
-          rt.lamp = new Sprite(warmGlow());
-          rt.lamp.anchor.set(0.5);
-          rt.lamp.blendMode = 'add';
-          rt.lamp.zIndex = NIGHT_Z + 1; // above the night, below signs and names
-          rt.lamp.eventMode = 'none';
-          rt.lamp.alpha = 0;
-          rt.lamp.visible = false;
-          charLayer.addChild(rt.lamp);
-        }
-        rt.lamp.position.set(pose.x, pose.z - 22 * k);
-        rt.lamp.width = 230 * k;
-        rt.lamp.height = 150 * k;
-      };
-
       // Everything a worker needs to sit at seat `i` (map px).
       const seatInfo = (i: number | null, isGod: boolean) => {
         const seatTile: Tile = (i != null ? seatTiles[i] : undefined)
@@ -1884,7 +1796,6 @@ export function OfficeFloor() {
           // Preview 3 workstation: its monitor types while the worker is busy.
           rt.screen = new WorkScreen(pose, mapW);
           charLayer.addChild(rt.screen.container);
-          placeLamp(rt, pose);
         } else if (mapRenderer.gidAt('furniture-above', seatTile.x, seatTile.y - 2) === theme.monitor.offTopLeftGid) {
           const top = { x: seatTile.x, y: seatTile.y - 2 };
           rt.screen = new DeskScreen(mapRenderer, top, theme.monitor);
@@ -1995,7 +1906,6 @@ export function OfficeFloor() {
                 waiting.screen?.destroy();
                 waiting.screen = new WorkScreen(seat.pose, mapRenderer.width * mapRenderer.tileSize);
                 charLayer.addChild(waiting.screen.container);
-                placeLamp(waiting, seat.pose);
               }
               const agent = useStore.getState().agents.find((a) => a.id === waiting.character.agentId);
               waiting.character.reseat(seat, agent?.status === 'working');
@@ -2006,7 +1916,6 @@ export function OfficeFloor() {
         cancelTrip(id);
         if (rt.cafeSeat != null) breakChairs[rt.cafeSeat] = null;
         rt.screen?.destroy();
-        rt.lamp?.destroy();
         runtimes.delete(id);
         reportFloors();
         const c = rt.character;
@@ -2466,23 +2375,6 @@ export function OfficeFloor() {
         for (const c of staff) { c.setBubbleZoom(zoom); c.update(dt); }
         pennyBoard.update(dt);
         pennyBoard2.update(dt);
-        // Lights down / up over about a second when the theme flips.
-        const nightWant = appTheme() === 'dark' ? 1 : 0;
-        if (night.alpha !== nightWant) {
-          night.alpha += Math.sign(nightWant - night.alpha) * Math.min(Math.abs(nightWant - night.alpha), dt / 1.2);
-          night.visible = night.alpha > 0;
-          for (const l of staffLights) { l.alpha = night.alpha * ((l as Sprite & { strength?: number }).strength ?? 0.5); l.visible = l.alpha > 0.005; }
-        }
-        // Desk lamps: on at night while the worker sits at its desk.
-        for (const rt of runtimes.values()) {
-          const l = rt.lamp;
-          if (!l) continue;
-          const want = night.alpha * (rt.character.isSittingAtDesk() ? 0.55 : 0);
-          if (l.alpha !== want) {
-            l.alpha += Math.sign(want - l.alpha) * Math.min(Math.abs(want - l.alpha), dt / 0.8);
-            l.visible = l.alpha > 0.005;
-          }
-        }
         for (const c of leaving) { c.setBubbleZoom(zoom); c.update(dt); }
         // Phase 3: no café, coffee or errand trips; workers stay at their desks.
         void updateCafeteria; void updateCoffeeRuns; void updateErrands;
