@@ -201,6 +201,9 @@ export interface HarnessConfig {
    *  without this every restart leaves the floor up but dead (#595). Ignored when
    *  harnessHome is unset: there is nothing to reopen, so the picker shows. */
   openLastHiveOnLaunch?: boolean;
+  /** SkillFloor HQ: the person's projects, each in its own office (hive home), so
+   *  chats, tasks, workers, memory and skills never mix. `folder` is the code. */
+  projects?: Array<{ name: string; home: string; folder: string; finished?: boolean }>;
   /** Folders the user registered during onboarding (used as quick-picks). */
   registeredRepos: string[];
   /** When true, new agents are spawned with --permission-mode bypassPermissions. */

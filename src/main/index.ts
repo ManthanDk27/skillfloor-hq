@@ -5474,12 +5474,13 @@ ipcMain.handle('config:changeHome', async (_evt, payload: unknown) => {
   const p = (payload ?? {}) as { newHome?: unknown; mode?: unknown };
   if (typeof p.newHome !== 'string' || !p.newHome) return { ok: false, error: 'invalid newHome' };
   const mode: 'move' | 'fresh' = p.mode === 'fresh' ? 'fresh' : 'move';
-  // expandTilde BEFORE resolve: both UI callers feed a folder-dialog result
-  // (always absolute), but the hive picker's recents list can serve a literal
-  // "~/…" persisted by a pre-#140 build — resolve() would anchor that at cwd
-  // and the app would relaunch against a real directory named "~". Same
-  // defence-in-depth-at-the-consumer rule as expandTilde's own doc.
-  const newHome = resolve(expandTilde(p.newHome));
+  return switchHomeTo(p.newHome, mode);
+});
+
+/** Stop everything bound to this office, then restart the app on `rawHome`
+ *  ('move' copies the data there first). Shared by Settings and the project switcher. */
+async function switchHomeTo(rawHome: string, mode: 'move' | 'fresh'): Promise<{ ok: boolean; error?: string }> {
+  const newHome = resolve(expandTilde(rawHome));
   const oldRaw = readConfig().harnessHome;
   const oldHome = oldRaw ? resolve(oldRaw) : null;
 
@@ -5558,6 +5559,76 @@ ipcMain.handle('config:changeHome', async (_evt, payload: unknown) => {
   app.relaunch();
   app.exit(0);
   return { ok: true as const }; // unreachable (process exits) — typed for the renderer
+}
+
+// ─── IPC: SkillFloor HQ project switcher ─────────────────────────────────────
+type ProjectEntry = { name: string; home: string; folder: string; finished?: boolean };
+/** The project list; the first time, the office already in use becomes the first project. */
+function projectList(): ProjectEntry[] {
+  const cfg = readConfig();
+  if (cfg.projects?.length) return cfg.projects;
+  if (!cfg.harnessHome) return [];
+  const folder = cfg.registeredRepos?.at(-1) ?? '';
+  const name = (folder || cfg.harnessHome).split(/[\\/]/).filter(Boolean).pop() ?? 'My office';
+  const seeded = [{ name, home: resolve(cfg.harnessHome), folder }];
+  writeConfig({ projects: seeded });
+  return seeded;
+}
+ipcMain.handle('projects:list', () => {
+  const list = projectList();
+  const home = readConfig().harnessHome;
+  return { current: home ? resolve(home) : null, projects: list };
+});
+ipcMain.handle('projects:switch', async (_evt, home: unknown) => {
+  if (typeof home !== 'string') return { ok: false, error: 'invalid project' };
+  const target = projectList().find((p) => resolve(p.home) === resolve(home));
+  if (!target) return { ok: false, error: 'That project is not in the list.' };
+  if (target.finished) writeConfig({ projects: projectList().map((p) => p === target ? { ...p, finished: false } : p) });
+  return switchHomeTo(target.home, 'fresh');
+});
+ipcMain.handle('projects:finish', (_evt, req: unknown) => {
+  const r = (req ?? {}) as { home?: unknown; finished?: unknown };
+  if (typeof r.home !== 'string') return { ok: false };
+  const home = resolve(r.home);
+  writeConfig({ projects: projectList().map((p) => resolve(p.home) === home ? { ...p, finished: r.finished === true } : p) });
+  return { ok: true };
+});
+ipcMain.handle('projects:create', async (_evt, req: unknown) => {
+  const r = (req ?? {}) as { name?: unknown; git?: unknown };
+  const name = typeof r.name === 'string'
+    ? r.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim().replace(/\s+/g, '-').replace(/[. ]+$/, '')
+    : '';
+  if (!name || name === '.' || name === '..' || name.length > 80) {
+    return { ok: false as const, error: 'Give the project a name (letters, numbers, dashes).' };
+  }
+  const list = projectList();
+  if (list.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
+    return { ok: false as const, error: `You already have a project called "${name}". Pick another name.` };
+  }
+  // Its own office beside the others; the code sits where the Boss makes projects.
+  const home = join(homedir(), 'SkillFloor Projects', name);
+  const folder = join(home, 'hive', 'projects', name);
+  try {
+    if (existsSync(home) && readdirSync(home).length > 0) {
+      return { ok: false as const, error: `There is already a folder called "${name}" in SkillFloor Projects. Pick another name.` };
+    }
+    mkdirSync(folder, { recursive: true });
+  } catch (e) {
+    return { ok: false as const, error: `Could not make the folder: ${(e as Error).message}` };
+  }
+  if (r.git === true) {
+    await new Promise<void>((done) => {
+      try {
+        const g = spawn('git', ['init', '-q'], { cwd: folder, windowsHide: true });
+        g.on('error', () => done());
+        g.on('exit', () => done());
+      } catch { done(); }
+    });
+  }
+  try { writeFileSync(join(home, 'hive', 'office-project.json'), JSON.stringify({ name, folder }, null, 2)); } catch { /* the Boss still finds hive/projects */ }
+  const repos = readConfig().registeredRepos ?? [];
+  writeConfig({ projects: [...list, { name, home, folder }], registeredRepos: repos.includes(folder) ? repos : [...repos, folder] });
+  return switchHomeTo(home, 'fresh');
 });
 
 

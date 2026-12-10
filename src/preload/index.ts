@@ -300,6 +300,9 @@ export interface HarnessConfig {
   /** Skip the launch-time hive picker and reopen harnessHome (#595). Mirrors
    *  main + renderer HarnessConfig. */
   openLastHiveOnLaunch?: boolean;
+  /** SkillFloor HQ: the person's projects, each in its own office (hive home), so
+   *  chats, tasks, workers, memory and skills never mix. `folder` is the code. */
+  projects?: Array<{ name: string; home: string; folder: string; finished?: boolean }>;
   registeredRepos: string[];
   autoMode: boolean;
   /** May the orchestrator start agents on its own? Default false. Mirrors
@@ -873,6 +876,17 @@ const api = {
   createProject: (req: { name: string; parent?: string; git: boolean }): Promise<
     { ok: true; path: string; git: boolean; config: HarnessConfig } | { ok: false; error: string }
   > => ipcRenderer.invoke('project:create', req),
+  /** SkillFloor HQ: the project switcher. Each project is its own office; switching
+   *  and creating stop this office and restart the app on the other one. */
+  projects: {
+    list: (): Promise<{ current: string | null; projects: Array<{ name: string; home: string; folder: string; finished?: boolean }> }> =>
+      ipcRenderer.invoke('projects:list'),
+    create: (req: { name: string; git: boolean }): Promise<{ ok: boolean; error?: string }> =>
+      ipcRenderer.invoke('projects:create', req),
+    switchTo: (home: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('projects:switch', home),
+    setFinished: (home: string, finished: boolean): Promise<{ ok: boolean }> =>
+      ipcRenderer.invoke('projects:finish', { home, finished })
+  },
 
   // ─── Terminal.app ────────────────────────────────────────────────────────
   openTerminalAt: (cwd: string): Promise<{ ok: boolean; error?: string }> =>

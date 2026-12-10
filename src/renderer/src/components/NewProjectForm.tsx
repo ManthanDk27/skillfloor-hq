@@ -8,9 +8,11 @@ export interface NewProjectFormProps {
   onCancel?: () => void;
   /** Label of the main button. */
   createLabel?: string;
+  /** SkillFloor HQ: make the project its own office and open it (the app restarts). */
+  office?: boolean;
 }
 
-export function NewProjectForm({ onCreated, onCancel, createLabel = 'Create project' }: NewProjectFormProps) {
+export function NewProjectForm({ onCreated, onCancel, createLabel = 'Create project', office = false }: NewProjectFormProps) {
   const [name, setName] = useState('');
   const [parent, setParent] = useState('');
   const [git, setGit] = useState(true);
@@ -34,6 +36,13 @@ export function NewProjectForm({ onCreated, onCancel, createLabel = 'Create proj
   const create = async () => {
     if (!cleanName) { setError('Give the project a name.'); return; }
     setBusy(true); setError(undefined);
+    if (office) {
+      // On success the app restarts on the new project, so only a failure comes back.
+      const made = await window.cth.projects.create({ name: cleanName, git });
+      setBusy(false);
+      if (!made.ok) setError(made.error ?? 'Could not make the project.');
+      return;
+    }
     const res = await window.cth.createProject({ name: cleanName, parent, git });
     setBusy(false);
     if (!res.ok) { setError(res.error); return; }
@@ -53,12 +62,12 @@ export function NewProjectForm({ onCreated, onCancel, createLabel = 'Create proj
           style={INPUT}
         />
       </label>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+      {!office && <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <code style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 12, color: 'var(--cth-ink-500)', wordBreak: 'break-all' }}>
           {parent}{cleanName ? `${sep}${cleanName}` : ''}
         </code>
         <button type="button" onClick={changePlace} style={LINK}>Change place</button>
-      </div>
+      </div>}
       <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, color: 'var(--cth-ink-900)' }}>
         <input type="checkbox" checked={git} onChange={() => setGit(!git)} style={{ accentColor: 'var(--cth-lemon)' }} />
         Keep a history of changes (git), so you can undo anything
@@ -67,7 +76,7 @@ export function NewProjectForm({ onCreated, onCancel, createLabel = 'Create proj
       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
         {onCancel && <button type="button" onClick={onCancel} style={GHOST} disabled={busy}>Cancel</button>}
         <button type="button" onClick={create} style={{ ...PRIMARY, opacity: busy || !cleanName ? 0.45 : 1, cursor: busy || !cleanName ? 'default' : 'pointer' }} disabled={busy || !cleanName}>
-          {busy ? 'Making the folder…' : createLabel}
+          {busy ? (office ? 'Opening the new project…' : 'Making the folder…') : createLabel}
         </button>
       </div>
     </div>

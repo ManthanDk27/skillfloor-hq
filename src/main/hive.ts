@@ -2707,11 +2707,19 @@ export class HiveManager {
     // never reached a running prompt. The switch itself is explained instead.
     // A new install has no project folder, and the orchestrator's
     // first prompt stopped there. It makes one in the hive.
+    // SkillFloor HQ: an office made for one project (office-project.json, written by
+    // the project switcher) keeps every job in that project's folder.
+    let officeProject: { name?: string; folder?: string } = {};
+    try { officeProject = JSON.parse(readFileSync(inRoot('office-project.json'), 'utf8')) as typeof officeProject; } catch { /* the first office has none */ }
+    const officeProjectLine = meta.isGod && officeProject.name && officeProject.folder
+      ? `THIS OFFICE'S PROJECT: this office works on one project, "${officeProject.name}", in ${officeProject.folder}. Every job, temp and file goes in that folder ("cwd"), and every task card title starts with "${officeProject.name}: ". Do not make other project folders; the human switches offices for other projects.`
+      : '';
     const projectsLine = meta.isGod
       ? `PROJECT FOLDERS: a new install has no project folder, and that never stops you. When the work has no folder yet, make one under ${inRoot('projects')}: \`mkdir -p ${inRoot('projects')}/<short-name>\`, then name that folder in the "cwd" of the temp or the lasting agent you start for it. Any folder under ${inRoot('projects')} is accepted, and made when it is not there. Do not ask the human to add a project first.`
       : '';
     const tempCwdWords = `; on this computer a folder under ${inRoot('projects')} is made for it when it is not there, and a temp that names none while this computer has no project folder works in ${inRoot('projects')}/<its id>`;
     const spawnLines = meta.isGod ? [
+      ...(officeProjectLine ? [officeProjectLine] : []),
       ...(projectsLine ? [projectsLine] : []),
       `STARTING A TEMP: write ONE JSON file into ${inRoot('spawn-requests')}/<id>.json with "objective" (the job) and "cwd" (the repo it runs in${tempCwdWords}). Optional: "cloneOf" (an agent id: the temp is a copy of that agent, on its branch, with its engine, skills and connections, and it reads that agent's Rules; you cannot be cloned), "name", "command" (overrides the provider default), "provider" (picks its CLI when "command" is omitted), "model", "isolate" (default true: its own git worktree), "tokenCap", "slack" ({channel, thread_ts}: its replies and failures go to that thread), "character" and "accent" (its look on the floor). The harness starts the temp with id worker-<id>, files the request under spawn-requests/.done/ when it starts or .failed/ with a reason, briefs it with the objective, the memory index and its capabilities, and tears it down when it reports done. A temp is for one job.`,
       'SKILLFLOOR RESULTS: every new request is a project with a short folder name in lower case (for example "todo-app"). All its files go in that folder inside the office folder, and every task card title starts with it: "todo-app: login page". The Results tab reads both.',

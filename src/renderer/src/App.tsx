@@ -33,6 +33,7 @@ import { GlyphSprite } from '@/components/RoleGlyph';
 import { LimitsChip } from '@/components/limits/LimitsChip';
 import { BuildingScreen } from '@/components/BuildingScreen';
 import { NewProjectForm } from '@/components/NewProjectForm';
+import { ProjectSwitcher } from '@/components/ProjectSwitcher';
 import { showToast } from '@/components/toast';
 import { SettingsModal, type Section as SettingsSection } from '@/components/SettingsModal';
 import { INTEGRATIONS_EVENT } from '@/components/integrations/integrationsNav';
@@ -469,25 +470,11 @@ export function App() {
         <WindowMenuButton />
         {/* The name in the logo's own lettering. */}
         <img src={brandWordmark} alt="SkillFloor HQ" style={{ height: 34, display: 'block', flexShrink: 0 }} />
-        {(() => {
-          // The newest project; the Boss's own folder only before there is one.
-          const projectPath = config?.registeredRepos?.at(-1) ?? godAgent?.cwd ?? '';
-          const projectName = projectPath.split(/[\\/]/).filter(Boolean).pop();
-          return projectName ? (
-            <span
-              title={projectPath}
-              style={{
-                marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 8, maxWidth: 360,
-                padding: '4px 14px', borderRadius: 999, background: 'var(--cth-paper-100)',
-                border: '2px solid var(--cth-ink-900)', boxShadow: '0 2px 0 var(--cth-ink-900)'
-              }}
-            >
-              <span aria-hidden>{'📁'}</span>
-              <span style={{ color: 'var(--cth-ink-500)', fontWeight: 600 }}>Project</span>
-              <span style={{ color: 'var(--cth-ink-900)', fontWeight: 800, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{projectName}</span>
-            </span>
-          ) : null;
-        })()}
+        {/* The project switcher: each project is its own office. */}
+        <ProjectSwitcher
+          fallbackName={(config?.registeredRepos?.at(-1) ?? godAgent?.cwd ?? '').split(/[\\/]/).filter(Boolean).pop()}
+          onNewProject={() => setNewProjectOpen(true)}
+        />
         <button
           className="cth-titlebar-nodrag"
           onClick={() => setNewProjectOpen(true)}
@@ -691,8 +678,10 @@ export function App() {
             style={{ width: 520, maxWidth: '92vw', background: 'var(--cth-cream-100)', border: '2px solid var(--cth-cream-300)', borderRadius: 10, padding: 22, display: 'flex', flexDirection: 'column', gap: 14 }}
           >
             <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 11, color: 'var(--cth-lemon)' }}>Start a new project</div>
-            <p style={{ margin: 0, fontSize: 14, color: 'var(--cth-ink-700)' }}>Give it a name. The app makes an empty folder for it and adds it to your projects.</p>
+            <p style={{ margin: 0, fontSize: 14, color: 'var(--cth-ink-700)' }}>Give it a name. It gets its own office: its own Boss chat, tasks, workers and skills. The project open now is stopped and saved, and the app reopens on the new one.</p>
             <NewProjectForm
+              office
+              createLabel="Create and open"
               onCancel={() => setNewProjectOpen(false)}
               onCreated={(path, next) => {
                 setConfig(next);

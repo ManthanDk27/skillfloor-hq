@@ -76,6 +76,9 @@ export interface HarnessConfig {
   /** Skip the launch-time hive picker and reopen harnessHome (#595). Default
    *  false. Mirrors src/main/config.ts. */
   openLastHiveOnLaunch?: boolean;
+  /** SkillFloor HQ: the person's projects, each in its own office (hive home), so
+   *  chats, tasks, workers, memory and skills never mix. `folder` is the code. */
+  projects?: Array<{ name: string; home: string; folder: string; finished?: boolean }>;
   registeredRepos: string[];
   autoMode: boolean;
   /** May the orchestrator ("Michael") spin up agents on its own? Default FALSE,
