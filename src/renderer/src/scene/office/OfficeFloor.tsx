@@ -12,6 +12,11 @@ import { Camera } from './Camera';
 import { Character, paintCup } from './Character';
 import type { Direction } from './CharacterSprite';
 import { addFloorTwo, floor2X, floorAt, floorTwoSeats, floorTwoStaff } from './floorTwo';
+import { appTheme, onAppThemeChange } from '@/design/theme';
+/** Night: a blue multiply over both floors in the dark theme, under the signs,
+ *  names and thought clouds so those stay readable. */
+const NIGHT_TINT = 0x56648f;
+const NIGHT_Z = 8990;
 import { DeskScreen } from './DeskScreen';
 import { WorkScreen } from './officeAnims';
 import { getHabitPose } from './teamArt';
@@ -393,6 +398,20 @@ export function OfficeFloor() {
       // SkillFloor: Floor 2 sits to the right of floor 1; the camera shows one at a time.
       await addFloorTwo(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
       Character.floorShift = floor2X(mapRenderer.width * mapRenderer.tileSize);
+      const night = new Graphics()
+        .rect(0, 0, Character.floorShift + mapRenderer.width * mapRenderer.tileSize, mapRenderer.height * mapRenderer.tileSize)
+        .fill(NIGHT_TINT);
+      night.blendMode = 'multiply';
+      night.zIndex = NIGHT_Z;
+      night.eventMode = 'none';
+      night.alpha = appTheme() === 'dark' ? 1 : 0;
+      night.visible = night.alpha > 0;
+      charLayer.addChild(night);
+      const offTheme = onAppThemeChange(() => {
+        if (mountIdRef.current !== mountId) { offTheme(); return; }
+        // A paused floor draws no frames to fade in: switch at once and redraw.
+        if (pausedRef.current) { night.alpha = appTheme() === 'dark' ? 1 : 0; night.visible = night.alpha > 0; drawSettledWhilePaused(app.ticker, camera, true); }
+      });
       const updateDoors = await addOfficeDoors(charLayer, mapRenderer.width * mapRenderer.tileSize, loadTexture);
       // SkillFloor: Penny's token board on her desk front; the figures refresh once a minute.
       const pennyBoard = new PennyBoard(mapRenderer.width * mapRenderer.tileSize, 1672, 9001);
@@ -2375,6 +2394,12 @@ export function OfficeFloor() {
         for (const c of staff) { c.setBubbleZoom(zoom); c.update(dt); }
         pennyBoard.update(dt);
         pennyBoard2.update(dt);
+        // Lights down / up over about a second when the theme flips.
+        const nightWant = appTheme() === 'dark' ? 1 : 0;
+        if (night.alpha !== nightWant) {
+          night.alpha += Math.sign(nightWant - night.alpha) * Math.min(Math.abs(nightWant - night.alpha), dt / 1.2);
+          night.visible = night.alpha > 0;
+        }
         for (const c of leaving) { c.setBubbleZoom(zoom); c.update(dt); }
         // Phase 3: no café, coffee or errand trips; workers stay at their desks.
         void updateCafeteria; void updateCoffeeRuns; void updateErrands;

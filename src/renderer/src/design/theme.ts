@@ -61,6 +61,12 @@ export function toggleAppTheme(): AppTheme {
   return next;
 }
 
+/** Call `fn` on every theme change; returns the unsubscribe. */
+export function onAppThemeChange(fn: () => void): () => void {
+  subscribers.add(fn);
+  return () => { subscribers.delete(fn); };
+}
+
 export function useAppTheme(): AppTheme {
   return useSyncExternalStore(
     (onChange) => {
