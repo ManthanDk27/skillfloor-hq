@@ -119,7 +119,8 @@ SkillFloor HQ is made by **Manthan Dakkhankar**. All of its pixel art (the offic
 characters, the logo and the icons), its design and its SkillFloor features are original to
 this project. See [`LICENSE-ASSETS`](./LICENSE-ASSETS).
 
-The source code is [MIT](./LICENSE).
+The source code is [MIT](./LICENSE). The mic key uses Transformers.js, ONNX Runtime and
+OpenAI's Whisper model; their licences are in [`THIRD-PARTY-NOTICES.txt`](./THIRD-PARTY-NOTICES.txt).
 
 SkillFloor HQ started from *Munder Difflin* by Chaitanya Giri (MIT). Parts of its engine for
 running agents are still inside, and its copyright notice is kept in the licence. Thank you,
