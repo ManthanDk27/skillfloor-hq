@@ -36,7 +36,7 @@ export function UpdatesSection() {
           }}>
             {view.headline}
           </span>
-          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>
+          <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
             {view.detail}
           </span>
         </div>
@@ -78,7 +78,7 @@ export function UpdatesSection() {
           {notes.map((line, i) => (
             <li key={i} style={{
               display: 'flex', gap: 6,
-              fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)'
+              fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)'
             }}>
               <span aria-hidden style={{ color: 'var(--cth-ink-300)' }}>•</span>
               <span>{line}</span>

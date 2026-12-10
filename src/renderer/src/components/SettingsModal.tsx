@@ -1221,7 +1221,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             padding: '12px 16px', background: 'var(--cth-cream-200)', borderBottom: '2px solid var(--cth-cream-300)'
           }}>
-            <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 11, color: 'var(--cth-lemon)' }}>{modalTitle}</span>
+            <span style={{ fontFamily: 'var(--cth-font-ui)', fontWeight: 800, fontSize: 18, color: 'var(--cth-ink-900)' }}>{modalTitle}</span>
             <button
               type="button"
               aria-label="Close settings"

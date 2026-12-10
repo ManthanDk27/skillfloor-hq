@@ -104,6 +104,8 @@ export const settingsKit: SettingsChrome = {
   pane: {
     flex: 1, minWidth: 0, overflowY: 'auto', overflowX: 'hidden',
     padding: '20px 24px',
+    // SkillFloor HQ: every setting one step bigger and a little heavier; thin small text read faint on Windows.
+    zoom: 1.12, fontWeight: 500,
     display: 'flex', flexDirection: 'column', gap: 20
   },
   footer: {
