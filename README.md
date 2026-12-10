@@ -19,15 +19,6 @@
 
 <img src="./docs/screenshots/office-dark.png" alt="The SkillFloor HQ office at night: the Boss in his office, the Manager at her desk, Penny counting tokens, and rows of desks waiting for workers" width="100%">
 
-## 🎬 See it in action
-
-<!-- VIDEO: replace this block with the demo video (drag the .mp4 into a GitHub edit of this file). -->
-<div align="center">
-
-**The demo video is coming soon.** ⭐ Star the repo to see it first.
-
-</div>
-
 ## Why you'll love it
 
 - 🏢 **A real office, not a chat window.** The Boss plans, workers sit at their desks and type,
