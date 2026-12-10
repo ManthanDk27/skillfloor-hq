@@ -109,7 +109,15 @@ export function StatCards() {
   const done = all.filter((x) => x.status === 'done');
   const tokens = agents.reduce((n, a) => n + (a.contextTokens ?? 0), 0);
   const stuck = agents.filter((a) => a.status === 'blocked');
-  const ok = stuck.length === 0;
+  // The safety line: while it is down, workers run unchecked and uncounted, so say so.
+  const [hooksUp, setHooksUp] = useState(true);
+  useEffect(() => {
+    const check = (): void => { void window.cth.hooksUp().then(setHooksUp); };
+    check();
+    const id = window.setInterval(check, 10_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const ok = stuck.length === 0 && hooksUp;
 
   const [open, setOpen] = useState<'tasks' | 'penny' | null>(null);
   const tasksRef = useRef<HTMLDivElement>(null);
@@ -165,7 +173,7 @@ export function StatCards() {
         type="button"
         disabled={ok}
         onClick={goToNeed}
-        title={ok ? undefined : 'Show what is needed'}
+        title={ok ? undefined : hooksUp ? 'Show what is needed' : 'The app cannot reach its safety line, often because an old copy of the app is still closing. It keeps retrying.'}
         style={{
           height: CARD_H, minWidth: 180, flexShrink: 0, padding: '0 14px', boxSizing: 'border-box', border: 0,
           display: 'flex', alignItems: 'center', gap: 14, borderRadius: 'var(--cth-radius)', textAlign: 'left',
@@ -175,9 +183,9 @@ export function StatCards() {
           <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 17, fontWeight: 900, color: '#FFFFFF' }}>Office status</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: ok ? '#C8F0D2' : '#FFD9D2' }}>
             <span style={{ width: 10, height: 10, borderRadius: 5, background: ok ? '#6EDC8C' : '#FF8A78' }} />
-            {ok ? 'All good' : stuck.length === 1 ? `${stuck[0].name} needs you` : `${stuck.length} workers need you`}
+            {ok ? 'All good' : !hooksUp ? 'Safety checks off' : stuck.length === 1 ? `${stuck[0].name} needs you` : `${stuck.length} workers need you`}
           </span>
-          {!ok && <span style={{ fontSize: 11, color: '#FFD9D2' }}>click to see what</span>}
+          {!ok && <span style={{ fontSize: 11, color: '#FFD9D2' }}>{hooksUp ? 'click to see what' : 'reconnecting… costs not counted'}</span>}
         </span>
         <span style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 40, marginLeft: 'auto' }}>
           {[18, 28, 40].map((h) => <span key={h} style={{ width: 10, height: h, borderRadius: 3, background: ok ? '#78AA8C' : '#C9877B' }} />)}

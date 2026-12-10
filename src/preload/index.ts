@@ -1358,6 +1358,8 @@ const api = {
     ipcRenderer.on('hive:message', listener);
     return () => ipcRenderer.removeListener('hive:message', listener);
   },
+  /** SkillFloor HQ: true while the safety line (hook pipe) is up. */
+  hooksUp: (): Promise<boolean> => ipcRenderer.invoke('hooks:up').then((v) => v !== false, () => true),
   /** 0.5.8: the needs a fix notices no floor has shown yet; taking them clears them. */
   hiveTakeDegraded: (): Promise<Array<{ agentId: string; name: string; reason: string; message: string }>> =>
     ipcRenderer.invoke('hive:takeDegraded').then((v) => (Array.isArray(v) ? v : []), () => []),

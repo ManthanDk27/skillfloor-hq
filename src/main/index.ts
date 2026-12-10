@@ -5057,6 +5057,8 @@ ipcMain.handle('analytics:messageSent', (_evt, surface: unknown) => {
 // 0.5.8: the needs a fix notices this computer's agents raised that no floor has shown yet (a stop while the window sat
 // at the sign in door). Taking them clears them, so each is shown once (degradedPending.ts).
 ipcMain.handle('hive:takeDegraded', () => hive.takeDegraded());
+// SkillFloor HQ: whether the safety line (hook pipe) is up, for the Office status box.
+ipcMain.handle('hooks:up', () => hookServer.health().listening);
 
 // Resolve a pasted Claude session id to the cwd it originally ran in, so the Add
 // Agent dialog can auto-fill the folder for a resume (#2 zero-step resume). Reads
