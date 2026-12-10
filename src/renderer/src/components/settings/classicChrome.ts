@@ -71,18 +71,19 @@ export const settingsKit: SettingsChrome = {
     padding: '6px 8px 4px',
     background: 'var(--cth-paper-100)',
     border: 'none',
-    boxShadow: 'inset 0 0 0 1px var(--cth-ink-100)',
+    boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)',
     fontFamily: 'var(--cth-font-ui)',
-    fontSize: 13,
+    fontSize: 14,
     color: 'var(--cth-ink-900)',
     outline: 'none'
   },
+  // SkillFloor HQ: field labels in the readable body face, not 8px pixel caps.
   label: {
-    fontFamily: 'var(--cth-font-display)',
-    fontSize: 8,
-    lineHeight: '12px',
-    color: 'var(--cth-ink-700)',
-    textTransform: 'uppercase'
+    fontFamily: 'var(--cth-font-ui)',
+    fontSize: 12,
+    lineHeight: '16px',
+    fontWeight: 700,
+    color: 'var(--cth-ink-900)'
   },
   navColumn: {
     width: 210, flexShrink: 0,
@@ -97,7 +98,7 @@ export const settingsKit: SettingsChrome = {
     background: active ? 'var(--cth-cream-300)' : 'transparent',
     boxShadow: active ? 'inset 3px 0 0 var(--cth-lemon)' : 'none',
     color: active ? 'var(--cth-ink-900)' : 'var(--cth-ink-700)',
-    fontFamily: 'var(--cth-font-ui)', fontWeight: 600, fontSize: 14,
+    fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 15,
     cursor: 'pointer'
   }),
   pane: {
@@ -164,7 +165,7 @@ export const settingsKit: SettingsChrome = {
     flexShrink: 0
   },
   dangerHead: {
-    fontFamily: 'var(--cth-font-display)', fontSize: 10, lineHeight: '14px',
+    fontFamily: 'var(--cth-font-ui)', fontWeight: 800, fontSize: 15, lineHeight: '20px',
     color: 'var(--cth-status-blocked)'
   },
   errorText: { fontSize: 12, lineHeight: '18px', color: 'var(--cth-status-blocked)' }

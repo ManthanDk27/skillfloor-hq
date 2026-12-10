@@ -24,6 +24,9 @@ import { PixelButton } from './PixelButton';
 import { ToolVersionNotice } from './ToolVersionNotice';
 import { BooCopied } from './season/Kit';
 
+/** SkillFloor HQ: the only tools the app needs. */
+const NEEDED = ['engine:claude', 'git'];
+
 const SECTIONS: { kind: ToolKind; titleKey: string; blurbKey: string }[] = [
   { kind: 'prerequisite', titleKey: 'setupPanel.sections.prerequisites.title', blurbKey: 'setupPanel.sections.prerequisites.blurb' },
   { kind: 'memory', titleKey: 'setupPanel.sections.memory.title', blurbKey: 'setupPanel.sections.memory.blurb' },
@@ -35,7 +38,7 @@ function StatusChip({ tool }: { tool: ToolStatus }) {
   const ready = tool.found;
   return (
     <span style={{
-      fontFamily: 'var(--cth-font-display)', fontSize: 9, letterSpacing: 0.5,
+      fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 13, letterSpacing: 0.5,
       padding: '2px 6px', flexShrink: 0, whiteSpace: 'nowrap',
       background: ready ? 'var(--cth-mint-light)' : 'var(--cth-cream-200)',
       boxShadow: `inset 0 0 0 1px ${ready ? 'var(--cth-mint)' : 'var(--cth-ink-300)'}`,
@@ -61,11 +64,11 @@ function ToolRow({ tool }: { tool: ToolStatus }) {
       background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ fontFamily: 'var(--cth-font-display)', fontSize: 11, flex: 1, minWidth: 0 }}>
+        <span style={{ fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 14, flex: 1, minWidth: 0 }}>
           {tool.label.toUpperCase()}
         </span>
         {tool.essential && !tool.found && (
-          <span style={{ fontSize: 10, color: 'var(--cth-ink-500)', flexShrink: 0 }}>{t('setupPanel.recommended')}</span>
+          <span style={{ fontSize: 10, color: 'var(--cth-ink-700)', flexShrink: 0 }}>{t('setupPanel.recommended')}</span>
         )}
         <StatusChip tool={tool} />
       </div>
@@ -75,7 +78,7 @@ function ToolRow({ tool }: { tool: ToolStatus }) {
       {/* Found: show WHERE, so a "ready" claim is verifiable rather than trusted. */}
       {tool.found && tool.path && (
         <div style={{
-          fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-500)',
+          fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-700)',
           wordBreak: 'break-all'
         }}>
           {tool.path}{tool.detail ? ` · ${tool.detail}` : ''}
@@ -105,7 +108,7 @@ function ToolRow({ tool }: { tool: ToolStatus }) {
       )}
 
       {(tool.note || tool.docsUrl) && (
-        <div style={{ fontSize: 11, color: 'var(--cth-ink-500)', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ fontSize: 11, color: 'var(--cth-ink-700)', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {tool.note && <span>{tool.note}</span>}
           {tool.docsUrl && (
             <a
@@ -135,13 +138,12 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
   }, []);
   useEffect(() => { void refresh(); }, [refresh]);
 
-  // Only ESSENTIALS are handed to Michael. Installing all eight engine CLIs
-  // because they happen to be listed would be a wild overreach of one click.
-  const missingEssential = useMemo(
-    () => (tools ?? []).filter((t) => !t.found && t.essential),
-    [tools]
-  );
-  const readyCount = (tools ?? []).filter((t) => t.found).length;
+  // SkillFloor HQ: only Claude Code and Git are needed; everything else is optional
+  // and folded away. Only what is needed is handed to the Boss to install.
+  const needed = useMemo(() => (tools ?? []).filter((t) => NEEDED.includes(t.id)), [tools]);
+  const missingEssential = useMemo(() => needed.filter((t) => !t.found), [needed]);
+  const readyCount = needed.filter((t) => t.found).length;
+  const optional = (tools ?? []).filter((t) => !NEEDED.includes(t.id));
 
   const askMichael = () => {
     if (missingEssential.length === 0) return;
@@ -156,11 +158,11 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 200 }}>
-          <div style={{ fontFamily: 'var(--cth-font-display)', fontSize: 12 }}>{t('setupPanel.title')}</div>
-          <div style={{ fontSize: 12, color: 'var(--cth-ink-500)', marginTop: 2 }}>
+          <div style={{ fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 15 }}>{t('setupPanel.title')}</div>
+          <div style={{ fontSize: 12, color: 'var(--cth-ink-700)', marginTop: 2 }}>
             {tools === null
               ? t('setupPanel.checking')
-              : t('setupPanel.summary', { ready: readyCount, total: tools.length, missing: missingEssential.length })}
+              : `Needed: ${readyCount} of ${needed.length} ready.${missingEssential.length ? '' : ' You are all set.'}`}
           </div>
         </div>
         <PixelButton variant="ghost" onClick={() => void refresh()} disabled={busy}>
@@ -187,22 +189,36 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
         </PixelButton>
       </div>
 
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 14, color: 'var(--cth-ink-900)' }}>Needed</div>
+        {needed.map((tool) => <ToolRow key={tool.id} tool={tool} />)}
+      </div>
+
+      {optional.length > 0 && (
+        <details style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <summary style={{ cursor: 'pointer', fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 14, color: 'var(--cth-ink-900)' }}>
+            Optional extras ({optional.filter((x) => x.found).length} of {optional.length} installed). Not needed to use the app.
+          </summary>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 10 }}>
       {SECTIONS.map((section) => {
-        const rows = (tools ?? []).filter((t) => t.kind === section.kind);
+        const rows = optional.filter((t) => t.kind === section.kind);
         if (rows.length === 0) return null;
         return (
           <div key={section.kind} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div style={{
-              fontFamily: 'var(--cth-font-display)', fontSize: 10, letterSpacing: 0.5,
-              color: 'var(--cth-ink-500)', textTransform: 'uppercase'
+              fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 13, letterSpacing: 0.5,
+              color: 'var(--cth-ink-700)', textTransform: 'uppercase'
             }}>{t(section.titleKey)}</div>
-            <div style={{ fontSize: 11, color: 'var(--cth-ink-500)', marginTop: -2 }}>{t(section.blurbKey)}</div>
+            <div style={{ fontSize: 11, color: 'var(--cth-ink-700)', marginTop: -2 }}>{t(section.blurbKey)}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {rows.map((t) => <ToolRow key={t.id} tool={t} />)}
             </div>
           </div>
         );
       })}
+          </div>
+        </details>
+      )}
     </div>
   );
 }

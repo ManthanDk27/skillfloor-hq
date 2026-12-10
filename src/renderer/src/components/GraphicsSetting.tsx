@@ -78,7 +78,7 @@ export function GraphicsSetting() {
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>{t('settings.general.graphics')}</span>
-          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>{t('settings.general.graphicsDesc')}</span>
+          <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>{t('settings.general.graphicsDesc')}</span>
         </div>
         <div aria-label={t('settings.general.graphics')} style={{ display: 'inline-flex', gap: 4, flexShrink: 0 }}>
           {GRAPHICS_MODES.map((m) => (

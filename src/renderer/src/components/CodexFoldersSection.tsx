@@ -17,8 +17,8 @@ import { PixelButton } from './PixelButton';
 
 const POLL_MS = 5000;
 
-const heading: CSSProperties = { fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px', color: 'var(--cth-ink-500)', textTransform: 'uppercase' };
-const desc: CSSProperties = { fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' };
+const heading: CSSProperties = { fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)', textTransform: 'uppercase' };
+const desc: CSSProperties = { fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' };
 const row: CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '8px 10px',
   boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)', background: 'var(--cth-cream-100)',
@@ -76,7 +76,7 @@ export function CodexFoldersSection() {
                   // The entry's own folder only when it is not the key itself, as in a temp's worktree.
                   <div key={e.folder} style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                     {!(w.loads.length === 1 && e.folder === w.folder) && (
-                      <span dir="ltr" style={{ ...mono, fontSize: 11, color: 'var(--cth-ink-500)', marginTop: 2 }}>{e.folder}</span>
+                      <span dir="ltr" style={{ ...mono, fontSize: 11, color: 'var(--cth-ink-700)', marginTop: 2 }}>{e.folder}</span>
                     )}
                     <span dir="ltr" style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 10px', fontSize: 11.5, color: 'var(--cth-ink-700)' }}>
                       {e.files.length

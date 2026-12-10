@@ -20,10 +20,10 @@ const TIER_NOTE: Record<McpTier, [string, string]> = {
 };
 
 const labelStyle: React.CSSProperties = {
-  fontFamily: 'var(--cth-font-display)',
-  fontSize: 8,
-  lineHeight: '12px',
-  color: 'var(--cth-ink-500)',
+  fontFamily: 'var(--cth-font-ui)', fontWeight: 700,
+  fontSize: 13,
+  lineHeight: '18px',
+  color: 'var(--cth-ink-700)',
   textTransform: 'uppercase'
 };
 
@@ -54,7 +54,7 @@ export function McpDefaultsSettings({ config }: McpDefaultsSettingsProps) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div>
         <div style={{ ...labelStyle, marginBottom: 6 }}>{t('mcpDefaults.title', 'Default MCP servers')}</div>
-        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>
           {t('mcpDefaults.desc', 'These servers are merged into each new agent\'s session settings. Safe servers are on by default; write and secret servers are off until you consent. Changes take effect the next time an agent starts; running agents are not affected.')}
         </span>
       </div>
@@ -67,7 +67,7 @@ export function McpDefaultsSettings({ config }: McpDefaultsSettingsProps) {
           <div key={tier} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               <span style={{
-                fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
+                fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 13, lineHeight: '18px',
                 color: isConsent ? '#6E1423' : 'var(--cth-ink-500)',
                 textTransform: 'uppercase'
               }}>
@@ -98,11 +98,11 @@ export function McpDefaultsSettings({ config }: McpDefaultsSettingsProps) {
                           marginLeft: 6,
                           fontFamily: 'var(--cth-font-mono)',
                           fontSize: 11,
-                          color: 'var(--cth-ink-500)',
+                          color: 'var(--cth-ink-700)',
                           fontWeight: 400
                         }}>{entry.id}</code>
                       </span>
-                      <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)', wordBreak: 'break-word' }}>
+                      <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)', wordBreak: 'break-word' }}>
                         {entry.description}
                       </span>
                     </div>
@@ -117,9 +117,9 @@ export function McpDefaultsSettings({ config }: McpDefaultsSettingsProps) {
                           : 'var(--cth-cream-200)',
                         boxShadow: `inset 0 0 0 1px ${on ? 'var(--cth-ink-900)' : 'var(--cth-ink-700)'}`,
                         border: 'none',
-                        fontFamily: 'var(--cth-font-display)',
-                        fontSize: 8,
-                        lineHeight: '14px',
+                        fontFamily: 'var(--cth-font-ui)', fontWeight: 700,
+                        fontSize: 13,
+                        lineHeight: '18px',
                         color: 'var(--cth-ink-900)',
                         cursor: 'pointer',
                         textTransform: 'uppercase'

@@ -28,7 +28,7 @@ export interface ResponseStyleSectionProps {
 const noteStyle: React.CSSProperties = {
   fontSize: 11,
   lineHeight: '15px',
-  color: 'var(--cth-ink-500)'
+  color: 'var(--cth-ink-700)'
 };
 
 export function ResponseStyleSection({ config }: ResponseStyleSectionProps) {
@@ -60,7 +60,7 @@ export function ResponseStyleSection({ config }: ResponseStyleSectionProps) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <div style={labelStyle}>{t('responseStyle.title')}</div>
-        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>
           {t('responseStyle.desc')}
         </span>
       </div>
@@ -124,7 +124,7 @@ export function ResponseStyleSection({ config }: ResponseStyleSectionProps) {
           start of an agent, and the line under it says so. */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 6 }}>
         <span style={labelStyle}>{t('responseStyle.claudeStyleLabel')}</span>
-        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>{t('responseStyle.claudeStyleDesc')}</span>
+        <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' }}>{t('responseStyle.claudeStyleDesc')}</span>
         <select
           aria-label={t('responseStyle.claudeStyleLabel')}
           value={currentStyle}

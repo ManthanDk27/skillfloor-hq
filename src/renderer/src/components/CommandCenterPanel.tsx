@@ -281,8 +281,8 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
               flex: '0 0 auto', padding: '10px 8px 7px',
               // SkillFloor HQ: plain text tabs, a gold underline on the open one.
               borderBottom: tab === tabDef.key ? '3px solid var(--cth-lemon)' : '3px solid transparent',
-              color: tab === tabDef.key ? 'var(--cth-ink-900)' : 'var(--cth-ink-500)',
-              fontFamily: 'var(--cth-font-ui)', fontWeight: tab === tabDef.key ? 700 : 500, fontSize: 13
+              color: tab === tabDef.key ? 'var(--cth-ink-900)' : 'var(--cth-ink-700)',
+              fontFamily: 'var(--cth-font-ui)', fontWeight: tab === tabDef.key ? 800 : 600, fontSize: 14
             }}
           >
             {t(tabDef.labelKey)}

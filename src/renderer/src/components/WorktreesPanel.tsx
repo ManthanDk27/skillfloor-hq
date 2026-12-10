@@ -109,7 +109,7 @@ export function WorktreesPanel() {
   const measured = (rows ?? []).filter((r) => typeof sizes[r.path] === 'number');
   const total = measured.reduce((n, r) => n + (sizes[r.path] as number), 0);
   const count = rows?.length ?? 0;
-  const muted = { fontSize: 12, lineHeight: '18px', color: 'var(--cth-ink-500)' } as const;
+  const muted = { fontSize: 12, lineHeight: '18px', color: 'var(--cth-ink-700)' } as const;
 
   return (
     <div data-worktrees-panel style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -167,9 +167,9 @@ export function WorktreesPanel() {
             <div data-worktree-state style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 12px', fontSize: 12, lineHeight: '18px' }}>
               {row.live && <span style={{ color: 'var(--cth-ink-900)', fontWeight: 600 }}>{t('settings.worktrees.live')}</span>}
               {notWorktree
-                ? <span style={{ color: 'var(--cth-ink-500)' }}>{t('settings.worktrees.notWorktree')}</span>
+                ? <span style={{ color: 'var(--cth-ink-700)' }}>{t('settings.worktrees.notWorktree')}</span>
                 : w === undefined
-                  ? <span style={{ color: 'var(--cth-ink-500)' }}>{t('settings.worktrees.checking')}</span>
+                  ? <span style={{ color: 'var(--cth-ink-700)' }}>{t('settings.worktrees.checking')}</span>
                   : worktreeWorkLines(w).map((l) => (
                     <span key={l.key} style={{ color: l.risky ? 'var(--cth-status-blocked)' : 'var(--cth-ink-500)' }}>
                       {t(`settings.worktrees.${l.key}`, { count: l.count, base: l.base })}

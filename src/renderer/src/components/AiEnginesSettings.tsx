@@ -29,15 +29,15 @@ const CLIS: Array<{ id: AgentProvider; label: string; hint: string }> = [
 ];
 
 const labelStyle: CSSProperties = {
-  fontFamily: 'var(--cth-font-display)',
-  fontSize: 8,
-  lineHeight: '12px',
+  fontFamily: 'var(--cth-font-ui)', fontWeight: 700,
+  fontSize: 13,
+  lineHeight: '18px',
   color: 'var(--cth-ink-700)',
   textTransform: 'uppercase'
 };
 const headStyle: CSSProperties = {
-  fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
-  color: 'var(--cth-ink-500)', textTransform: 'uppercase', marginBottom: 2
+  fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 13, lineHeight: '18px',
+  color: 'var(--cth-ink-700)', textTransform: 'uppercase', marginBottom: 2
 };
 const linkStyle: CSSProperties = { color: 'var(--cth-ink-900)', textDecoration: 'underline', cursor: 'pointer' };
 
