@@ -39,7 +39,7 @@ export function SkillsSection() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 220 }}>
-          <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--cth-ink-900)' }}>{onCount} of {rows.length} skills on</div>
+          <div style={{ fontFamily: 'var(--sf-font-title)', fontSize: 18, fontWeight: 900, color: 'var(--cth-ink-900)' }}>{onCount} of {rows.length} skills on</div>
           <div style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)', marginTop: 2 }}>
             Skills only use tokens when a worker uses them. Turn off the ones you don't need.
             Only this project changes, from each worker's next start.
@@ -53,7 +53,7 @@ export function SkillsSection() {
         if (list.length === 0) return null;
         return (
           <div key={group} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--cth-ink-900)' }}>{title}</div>
+            <div style={{ fontFamily: 'var(--sf-font-title)', fontSize: 17, fontWeight: 900, color: 'var(--cth-ink-900)' }}>{title}</div>
             <div style={{ fontSize: 13, color: 'var(--cth-ink-700)', marginTop: -4 }}>{blurb}</div>
             {list.map((r) => (
               <div key={r.id} style={{
@@ -61,7 +61,7 @@ export function SkillsSection() {
                 background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)'
               }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--cth-ink-900)' }}>{r.name}</div>
+                  <div style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, fontWeight: 800, color: 'var(--cth-ink-900)' }}>{r.name}</div>
                   <div style={{
                     fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)',
                     overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical'

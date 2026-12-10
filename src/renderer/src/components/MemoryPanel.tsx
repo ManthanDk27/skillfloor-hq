@@ -78,26 +78,16 @@ export function MemoryPanel() {
 
   const canSearch = !!status?.available && !!status?.enabled;
 
+  // SkillFloor HQ: the Memory key now sits beside the Floor switch (OfficeFloor) and opens this.
+  useEffect(() => {
+    const onOpen = () => { setOpen(true); refreshStatus(); };
+    window.addEventListener('sf:open-memory', onOpen);
+    return () => window.removeEventListener('sf:open-memory', onOpen);
+  });
+
   return (
     <div style={{ position: 'absolute', bottom: 12, left: 12, width: open ? 380 : 'auto', zIndex: 40 }}>
-      {!open ? (
-        <button
-          onClick={() => { setOpen(true); refreshStatus(); }}
-          title={t('memoryPanel.openTitle')}
-          style={{
-            padding: '5px 10px 3px',
-            background: active ? 'var(--cth-lemon-light)' : 'var(--cth-cream-200)',
-            boxShadow: 'inset 0 0 0 1.5px var(--cth-ink-500)',
-            fontFamily: 'var(--cth-font-ui)',
-            fontSize: 12,
-            color: 'var(--cth-ink-900)',
-            cursor: 'pointer',
-            border: 'none'
-          }}
-        >
-          {pill}
-        </button>
-      ) : (
+      {!open ? null : (
         <PixelPanel variant="dialog" title={t('memoryPanel.title')} noPadding>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 14 }}>
 

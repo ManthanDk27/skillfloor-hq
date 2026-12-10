@@ -370,7 +370,7 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
         <textarea
           ref={boxRef}
           dir={rtl ? 'auto' : undefined}
-          className="cth-input"
+          className="cth-input sf-compose"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKey}
@@ -406,19 +406,15 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, rowGap: 6, flexWrap: 'wrap', minWidth: 0 }}>
           <span style={{ flex: 1 }} />
           {attachWants(window.cth.platform).map((w) => (
-            <PixelButton key={w} variant="secondary" size="sm" onClick={() => { void pickFiles(w); }}>
-              <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
-                <Icon name="plus" /> {t(w === 'folders' ? 'queueComposer.folder' : 'queueComposer.files')}
-              </span>
-            </PixelButton>
+            <button key={w} type="button" className="sf-chip-btn" onClick={() => { void pickFiles(w); }}>
+              <Icon name="plus" /> {t(w === 'folders' ? 'queueComposer.folder' : 'queueComposer.files')}
+            </button>
           ))}
           {/* Halloween (Track W4a): Send is a candle. */}
-          <PixelButton variant="primary" size="sm" onClick={queueIt} disabled={!canSend} dataAttrs={{ 'data-cth-ignite': '1' }} style={{ position: 'relative' }}>
-            <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
-              {t('commandBar.send')} <Icon name="arrow-right" />
-            </span>
+          <button type="button" className="sf-send" onClick={queueIt} disabled={!canSend} data-cth-ignite="1">
+            {t('commandBar.send')} <Icon name="arrow-right" />
             <Ignite />
-          </PixelButton>
+          </button>
         </div>
       </div>
     </div>

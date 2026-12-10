@@ -655,7 +655,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.general.keepAwake')}</span>
+                              <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>{t('settings.general.keepAwake')}</span>
                               <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
                                 {t('settings.general.keepAwakeDesc')}
                               </span>
@@ -664,7 +664,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.general.simpleMode')}</span>
+                              <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>{t('settings.general.simpleMode')}</span>
                               <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
                                 {t('settings.general.simpleModeDesc')}
                               </span>
@@ -683,7 +683,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                           <div data-open-last-hive style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.general.openLastHive')}</span>
+                              <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>{t('settings.general.openLastHive')}</span>
                               <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
                                 {t('settings.general.openLastHiveDesc')}
                               </span>
@@ -700,7 +700,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           <GraphicsSetting />
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
+                              <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>
                                 {t('settings.general.arabicTerminal')}
                               </span>
                               <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
@@ -738,7 +738,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.general.language')}</span>
+                            <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>{t('settings.general.language')}</span>
                             <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
                               {t('settings.general.languageDesc')}
                             </span>
@@ -765,7 +765,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>
                               {t('settings.general.desktopNotifications')}
                             </span>
                             <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
@@ -785,7 +785,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div data-auto-compact style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>
                               {t('settings.general.autoCompact')}
                             </span>
                             <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
@@ -804,7 +804,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>
                               {t('settings.general.updateNotice', { defaultValue: 'Update notices' })}
                             </span>
                             <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
@@ -911,7 +911,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>
                               {autoModeOn ? t('settings.autonomy.autoOn') : t('settings.autonomy.autoOff')}
                             </span>
                             <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
@@ -929,7 +929,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>
                               Who can add agents
                             </span>
                             <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
@@ -950,7 +950,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
+                            <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>
                               {t('settings.autonomy.lasting', { god: godName })}
                             </span>
                             <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
@@ -1021,7 +1021,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.autonomy.hardStop')}</span>
+                              <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>{t('settings.autonomy.hardStop')}</span>
                               <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
                                 {t('settings.autonomy.hardStopDesc')}
                               </span>
@@ -1074,7 +1074,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.memory.crossSession')}</span>
+                            <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>{t('settings.memory.crossSession')}</span>
                             <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
                               {t('settings.memory.crossSessionDesc')}
                             </span>
@@ -1092,7 +1092,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         {memStatus?.available && semMemOn && (
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 12 }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('memoryPanel.searchLanguage')}</span>
+                              <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>{t('memoryPanel.searchLanguage')}</span>
                               <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>{t('settings.memory.modelDesc')}</span>
                             </div>
                             <select
@@ -1108,7 +1108,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         )}
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 12 }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                            <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.memory.folder')}</span>
+                            <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 15, lineHeight: '20px', fontWeight: 800, color: 'var(--cth-ink-900)' }}>{t('settings.memory.folder')}</span>
                             <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)', fontFamily: memFolder ? 'var(--cth-font-mono)' : undefined, overflowWrap: 'anywhere' }}>
                               {memFolder ? memFolder.replace(/^\/Users\/[^/]+/, '~') : t('settings.memory.noFolder')}
                             </span>
@@ -1208,7 +1208,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             padding: '12px 16px', background: 'var(--cth-cream-200)', borderBottom: '2px solid var(--cth-cream-300)'
           }}>
-            <span style={{ fontFamily: 'var(--cth-font-ui)', fontWeight: 800, fontSize: 18, color: 'var(--cth-ink-900)' }}>{modalTitle}</span>
+            <span style={{ fontFamily: 'var(--sf-font-title)', fontWeight: 900, fontSize: 20, color: 'var(--cth-ink-900)' }}>{modalTitle}</span>
             <button
               type="button"
               aria-label="Close settings"

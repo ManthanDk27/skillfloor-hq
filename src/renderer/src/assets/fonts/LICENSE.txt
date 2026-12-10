@@ -1,10 +1,15 @@
 Bundled fonts and their licenses
 ================================
 
-SkillFloor HQ ships three font files inside the application bundle, in
-src/renderer/src/assets/fonts/. They are NOT ours. All three are licensed under
+SkillFloor HQ ships four font files inside the application bundle, in
+src/renderer/src/assets/fonts/. They are NOT ours. All four are licensed under
 the SIL Open Font License, Version 1.1, whose full text follows the attributions
 below. The OFL requires this notice to travel with every copy of the software.
+
+  nunito-var.ttf
+    Nunito (variable, all weights), used for titles, tabs and names
+    Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+    https://fonts.google.com/specimen/Nunito
 
   press-start-2p-latin-400.woff2
     Press Start 2P (latin subset, weight 400)

@@ -113,15 +113,21 @@ export function BossChat({ agent }: { agent: Agent }) {
         )}
         {rows.map((r) => r.kind === 'me' ? (
           <div key={r.id} style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <div style={{ ...BUBBLE, background: 'var(--cth-mint-light)', color: 'var(--cth-ink-900)', borderRadius: '12px 12px 3px 12px' }}>{r.text}</div>
+            <div style={{ maxWidth: '85%', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+              <div style={{ fontFamily: 'var(--sf-font-title)', fontWeight: 900, fontSize: 14, color: 'var(--cth-ink-900)', marginBottom: 4 }}>You</div>
+              <div style={{ ...BUBBLE, maxWidth: '100%', background: 'var(--cth-mint-light)' }}>{r.text}</div>
+            </div>
           </div>
         ) : r.kind === 'boss' ? (
-          <div key={r.id} style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-            <img src={bossPortraitUrl} alt="Boss" style={{ width: 30, height: 30, objectFit: 'contain', flexShrink: 0 }} />
-            <div style={{ ...BUBBLE, whiteSpace: 'normal', overflowWrap: 'break-word', overflowX: 'auto' }}><MarkdownPreview source={r.text} variant="card" /></div>
+          <div key={r.id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+            <img src={bossPortraitUrl} alt="Boss" style={{ width: 36, height: 36, objectFit: 'contain', flexShrink: 0, background: 'var(--cth-lemon-light, #f3e4bc)', boxShadow: '0 0 0 2px var(--sf-line)', marginTop: 20 }} />
+            <div style={{ maxWidth: '85%', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+              <div style={{ fontFamily: 'var(--sf-font-title)', fontWeight: 900, fontSize: 14, color: 'var(--cth-ink-900)', marginBottom: 4 }}>Boss</div>
+              <div style={{ ...BUBBLE, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'break-word', overflowX: 'auto' }}><MarkdownPreview source={r.text} variant="card" /></div>
+            </div>
           </div>
         ) : r.kind === 'note' ? (
-          <div key={r.id} style={{ marginLeft: 38, display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <div key={r.id} style={{ marginLeft: 46, display: 'flex', flexDirection: 'column', gap: 3 }}>
             {r.notes.map((n, i) => (
               <div key={i} style={{ fontSize: 12, color: 'var(--cth-ink-700)' }}>
                 📨 <b>{nameOf(n.from)}</b> {ACT_WORDS[n.act] ?? 'sent a note'}{n.subject ? `: ${n.subject}` : ''}
@@ -129,8 +135,11 @@ export function BossChat({ agent }: { agent: Agent }) {
             ))}
           </div>
         ) : (
-          <div key={r.id} style={{ marginLeft: 38, fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-500)' }}>
-            <span style={{ color: 'var(--cth-lemon)' }}>●</span> {summarize(r.tools)}
+          <div key={r.id} style={{ marginLeft: 46 }}>
+            <span style={{
+              display: 'inline-block', fontFamily: 'var(--sf-font-title)', fontWeight: 800, fontSize: 12.5, color: 'var(--cth-ink-900)',
+              background: 'var(--sf-tab-workers)', boxShadow: '0 0 0 2px var(--sf-line)', padding: '1px 8px'
+            }}>{summarize(r.tools)}</span>
           </div>
         ))}
       </div>
@@ -154,8 +163,9 @@ const ACT_WORDS: Record<string, string> = {
 };
 
 const BUBBLE: React.CSSProperties = {
+  // SkillFloor HQ: pixel bubbles, a dark edge and a small hard shadow, like the Skills keys.
   maxWidth: '85%', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
-  background: 'var(--cth-paper-100)', color: 'var(--cth-ink-900)', border: 'var(--cth-edge)',
-  borderRadius: '12px 12px 12px 3px', padding: '9px 11px', fontSize: 13, lineHeight: '19px',
+  background: 'var(--cth-paper-100)', color: 'var(--cth-ink-900)', border: '2px solid var(--sf-line)',
+  boxShadow: '3px 3px 0 var(--sf-line)', borderRadius: 0, padding: '9px 12px', fontSize: 14, lineHeight: '21px',
   fontFamily: 'var(--cth-font-ui)'
 };

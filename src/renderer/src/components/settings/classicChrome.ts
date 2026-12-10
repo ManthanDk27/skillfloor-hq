@@ -57,7 +57,7 @@ export interface SettingsChrome {
  */
 // SkillFloor HQ: plain sentence-case headings in the body face.
 const CLASSIC_HEAD: CSSProperties = {
-  fontFamily: 'var(--cth-font-ui)', fontSize: 16, lineHeight: '22px', fontWeight: 800,
+  fontFamily: 'var(--sf-font-title)', fontSize: 18, lineHeight: '24px', fontWeight: 900,
   color: 'var(--cth-ink-900)', marginBottom: 10
 };
 
@@ -98,7 +98,7 @@ export const settingsKit: SettingsChrome = {
     background: active ? 'var(--cth-cream-300)' : 'transparent',
     boxShadow: active ? 'inset 3px 0 0 var(--cth-lemon)' : 'none',
     color: active ? 'var(--cth-ink-900)' : 'var(--cth-ink-700)',
-    fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 15,
+    fontFamily: 'var(--sf-font-title)', fontWeight: 800, fontSize: 16,
     cursor: 'pointer'
   }),
   pane: {
@@ -169,7 +169,7 @@ export const settingsKit: SettingsChrome = {
     flexShrink: 0
   },
   dangerHead: {
-    fontFamily: 'var(--cth-font-ui)', fontWeight: 800, fontSize: 15, lineHeight: '20px',
+    fontFamily: 'var(--sf-font-title)', fontWeight: 900, fontSize: 17, lineHeight: '22px',
     color: 'var(--cth-status-blocked)'
   },
   errorText: { fontSize: 12, lineHeight: '18px', color: 'var(--cth-status-blocked)' }

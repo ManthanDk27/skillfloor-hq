@@ -63,9 +63,8 @@ export function PixelPanel({
             padding: '6px 12px 4px',
             background: accent ? `var(--cth-${accent})` : 'var(--cth-cream-200)',
             color: 'var(--cth-ink-900)',
-            fontFamily: 'var(--cth-font-display)',
-            fontSize: 'var(--cth-text-display-md)',
-            lineHeight: 'var(--cth-lh-display-md)',
+            // SkillFloor HQ: titles in the rounder bold face, not the tiny pixel font.
+            fontFamily: 'var(--sf-font-title)', fontWeight: 900, fontSize: 17, lineHeight: '24px',
             boxShadow: 'inset 0 -1px 0 var(--cth-ink-900)'
           }}
         >

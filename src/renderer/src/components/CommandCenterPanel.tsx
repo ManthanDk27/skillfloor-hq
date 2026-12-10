@@ -189,7 +189,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
             wide buttons — everything here is single-line by construction. */}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{
-            fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 16, lineHeight: '20px', color: 'var(--cth-ink-900)',
+            fontFamily: 'var(--sf-font-title)', fontWeight: 900, fontSize: 18, lineHeight: '22px', color: 'var(--cth-ink-900)',
             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
           }}>{agent.name}</div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 1, minWidth: 0 }}>
@@ -283,7 +283,7 @@ export function CommandCenterPanel({ agent, fullscreen = false }: { agent: Agent
               // SkillFloor HQ: plain text tabs, a gold underline on the open one.
               borderBottom: tab === tabDef.key ? '3px solid var(--cth-lemon)' : '3px solid transparent',
               color: tab === tabDef.key ? 'var(--cth-ink-900)' : 'var(--cth-ink-700)',
-              fontFamily: 'var(--cth-font-ui)', fontWeight: tab === tabDef.key ? 800 : 600, fontSize: 14
+              fontFamily: 'var(--sf-font-title)', fontWeight: tab === tabDef.key ? 900 : 700, fontSize: 15
             }}
           >
             {t(tabDef.labelKey)}

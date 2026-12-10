@@ -2495,19 +2495,26 @@ export function OfficeFloor() {
         return (
           <>
             <div ref={hostRef} style={{ position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h, overflow: 'hidden', imageRendering: 'pixelated' }} />
-            <div role="group" aria-label="Floor" style={{ position: 'absolute', left: r.x + 8, top: r.y + r.h - 36, display: 'flex', gap: 2, padding: 2, borderRadius: 8, background: 'rgba(37,67,52,0.88)', border: '1px solid #f1b53d' }}>
-              {([1, 2] as const).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={floor === n}
-                  onClick={() => showFloorRef.current?.(n)}
-                  style={{ border: 0, borderRadius: 6, padding: '4px 10px', font: '700 12px Inter, "Segoe UI", sans-serif', cursor: 'pointer',
-                    background: floor === n ? '#f1b53d' : 'transparent', color: floor === n ? '#1d2b22' : '#fff' }}
-                >
-                  {n === 1 ? 'Floor 1' : `Floor 2${upCount ? ` (${upCount})` : ''}`}
-                </button>
-              ))}
+            {/* SkillFloor HQ: pixel Floor switch and the Memory key beside it. */}
+            <div style={{ position: 'absolute', left: r.x + 8, top: r.y + r.h - 40, display: 'flex', gap: 10, alignItems: 'center' }}>
+              <div role="group" aria-label="Floor" style={{ display: 'flex', boxShadow: '0 0 0 2px #1a1320', background: '#4a3d52' }}>
+                {([1, 2] as const).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={floor === n}
+                    onClick={() => showFloorRef.current?.(n)}
+                    style={{ border: 0, padding: '5px 11px', fontFamily: 'var(--sf-font-title)', fontWeight: 900, fontSize: 13, cursor: 'pointer',
+                      background: floor === n ? '#f6d365' : 'transparent', color: floor === n ? '#412402' : '#f4e7c8' }}
+                  >
+                    {n === 1 ? 'Floor 1' : `Floor 2${upCount ? ` (${upCount})` : ''}`}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="sf-memory-key" title="Search the shared memory your agents build up"
+                onClick={() => window.dispatchEvent(new Event('sf:open-memory'))}>
+                🧠 Memory
+              </button>
             </div>
           </>
         );

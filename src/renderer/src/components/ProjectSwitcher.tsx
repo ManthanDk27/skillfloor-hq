@@ -53,7 +53,7 @@ export function ProjectSwitcher({ fallbackName, onNewProject }: { fallbackName?:
       >
         <span aria-hidden>{'📁'}</span>
         <span style={{ color: 'var(--cth-ink-500)', fontWeight: 600 }}>Project</span>
-        <span style={{ color: 'var(--cth-ink-900)', fontWeight: 800, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+        <span style={{ fontFamily: 'var(--sf-font-title)', color: 'var(--cth-ink-900)', fontWeight: 900, fontSize: 16, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
         <span aria-hidden style={{ fontSize: 11, color: 'var(--cth-ink-700)' }}>{'▾'}</span>
       </button>
       {open && (

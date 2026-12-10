@@ -40,3 +40,14 @@
   font-display: swap;
   src: url('../assets/fonts/jetbrains-mono-latin-var.woff2') format('woff2');
 }
+
+/* SkillFloor HQ: the rounder bold face for titles, tabs and names (OFL, see assets/fonts/LICENSE.txt).
+   Long text stays in Inter. */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('../assets/fonts/nunito-var.ttf') format('truetype');
+}
+:root { --sf-font-title: 'Nunito', var(--cth-font-ui); }

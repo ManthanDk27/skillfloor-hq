@@ -38,8 +38,8 @@ function Stat({ icon, label, value, sub, small, onClick, open }: {
         display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: small ? 15 : 18
       }}>{icon}</span>
       <span style={{ display: 'flex', flexDirection: 'column', gap: 1, whiteSpace: 'nowrap' }}>
-        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--cth-ink-500)' }}>{label}</span>
-        <span style={{ fontSize: small ? 14 : 15, fontWeight: 800, color: 'var(--cth-ink-900)' }}>{value}</span>
+        <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 13, fontWeight: 800, color: 'var(--cth-ink-700)' }}>{label}</span>
+        <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: small ? 15 : 17, fontWeight: 900, color: 'var(--cth-ink-900)' }}>{value}</span>
         <span style={{ fontSize: 11, color: 'var(--cth-ink-500)' }}>{sub}</span>
       </span>
     </>
@@ -67,7 +67,7 @@ function Pop({ anchor, title, children, board, onClose }: {
       fontFamily: 'var(--cth-font-ui)', fontSize: 13, color: 'var(--cth-ink-900)'
     }}>
       <div style={{
-        fontSize: board ? 17 : 14, fontWeight: 800, marginBottom: board ? 0 : 8,
+        fontFamily: 'var(--sf-font-title)', fontSize: board ? 19 : 15, fontWeight: 900, marginBottom: board ? 0 : 8,
         display: 'flex', alignItems: 'center', gap: 8, padding: board ? '12px 14px 4px' : 0
       }}>
         <span style={{ flex: 1 }}>{title}</span>
@@ -172,7 +172,7 @@ export function StatCards() {
           background: ok ? '#244834' : '#7A3A2E', fontFamily: 'var(--cth-font-ui)', cursor: ok ? 'default' : 'pointer'
         }}>
         <span style={{ display: 'flex', flexDirection: 'column', gap: 6, whiteSpace: 'nowrap' }}>
-          <span style={{ fontSize: 15, fontWeight: 800, color: '#FFFFFF' }}>Office status</span>
+          <span style={{ fontFamily: 'var(--sf-font-title)', fontSize: 17, fontWeight: 900, color: '#FFFFFF' }}>Office status</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: ok ? '#C8F0D2' : '#FFD9D2' }}>
             <span style={{ width: 10, height: 10, borderRadius: 5, background: ok ? '#6EDC8C' : '#FF8A78' }} />
             {ok ? 'All good' : stuck.length === 1 ? `${stuck[0].name} needs you` : `${stuck.length} workers need you`}
