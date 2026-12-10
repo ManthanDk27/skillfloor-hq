@@ -13,10 +13,10 @@ const GROUPS: Array<{ group: OfficeSkillGroup; title: string; blurb: string }> =
 ];
 
 /** The pixel ON/OFF key: a chunky cap on a lilac base, pressed down while clicked. */
-export function PixelKey({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
+export function PixelKey({ on, onClick, label, disabled }: { on: boolean; onClick: () => void; label?: string; disabled?: boolean }) {
   return (
-    <button type="button" className={`sf-key ${on ? 'sf-key-on' : 'sf-key-off'}`} onClick={onClick}
-      aria-pressed={on} aria-label={`${label}: ${on ? 'on' : 'off'}`}>
+    <button type="button" className={`sf-key ${on ? 'sf-key-on' : 'sf-key-off'}`} onClick={onClick} disabled={disabled}
+      aria-pressed={on} aria-label={label ? `${label}: ${on ? 'on' : 'off'}` : (on ? 'On' : 'Off')}>
       <span className="sf-key-cap">{on ? 'ON' : 'OFF'}</span>
     </button>
   );

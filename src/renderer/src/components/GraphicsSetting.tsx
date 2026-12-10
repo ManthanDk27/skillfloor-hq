@@ -8,6 +8,7 @@
  * it names what is ACTUALLY drawing (shared/graphicsMode.ts renderingState):
  * the graphics card by name, or the processor, and says so when it fell back.
  */
+import { settingsKit } from './settings/classicChrome';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GRAPHICS_MODES, renderingState, type GraphicsMode, type GraphicsStatusView, type RenderingState } from '@shared/graphicsMode';
@@ -74,17 +75,17 @@ export function GraphicsSetting() {
   const restartPending = !!status && status.applied !== status.stored;
 
   return (
-    <div data-graphics-setting style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <div data-graphics-setting style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>{t('settings.general.graphics')}</span>
+          <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.general.graphics')}</span>
           <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>{t('settings.general.graphicsDesc')}</span>
         </div>
-        <div aria-label={t('settings.general.graphics')} style={{ display: 'inline-flex', gap: 4, flexShrink: 0 }}>
+        <div aria-label={t('settings.general.graphics')} style={{ display: 'inline-flex', gap: 8, flexShrink: 0, padding: 2 }}>
           {GRAPHICS_MODES.map((m) => (
-            <PixelButton key={m} variant={shown === m ? 'primary' : 'secondary'} size="sm" dataAttrs={{ 'data-graphics-mode': m }} onClick={() => choose(m)}>
+            <button key={m} type="button" data-graphics-mode={m} aria-pressed={shown === m} style={settingsKit.chip(shown === m)} onClick={() => choose(m)}>
               {label(m)}
-            </PixelButton>
+            </button>
           ))}
         </div>
       </div>

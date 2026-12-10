@@ -209,7 +209,7 @@ export function SetupPanel({ onDone }: { onDone?: () => void } = {}) {
           <div key={section.kind} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div style={{
               fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 13, letterSpacing: 0.5,
-              color: 'var(--cth-ink-700)', textTransform: 'uppercase'
+              color: 'var(--cth-ink-700)'
             }}>{t(section.titleKey)}</div>
             <div style={{ fontSize: 11, color: 'var(--cth-ink-700)', marginTop: -2 }}>{t(section.blurbKey)}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

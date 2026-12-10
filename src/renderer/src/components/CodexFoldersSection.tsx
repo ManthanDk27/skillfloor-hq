@@ -17,7 +17,7 @@ import { PixelButton } from './PixelButton';
 
 const POLL_MS = 5000;
 
-const heading: CSSProperties = { fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)', textTransform: 'uppercase' };
+const heading: CSSProperties = { fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' };
 const desc: CSSProperties = { fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-700)' };
 const row: CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '8px 10px',

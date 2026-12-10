@@ -6,6 +6,7 @@
  * Only Codex agents are listed, and nothing is drawn when there is none. The switch acts at once and is not part
  * of the page's Save: on, the next mine pass writes codex-memory.md; off, main removes it now.
  */
+import { PixelKey } from './SkillsSection';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { HarnessConfig } from '@/store/config';
@@ -54,15 +55,7 @@ export function CodexMemorySwitches({ config }: { config: HarnessConfig }) {
               <span style={{ fontSize: 11.5, color: 'var(--cth-ink-700)' }}>{isOn ? t('settings.memory.codex.on') : t('settings.memory.codex.off')}</span>
             </span>
             <span style={{ opacity: busy === a.id ? 0.5 : 1 }}>
-              <PixelButton
-                variant={isOn ? 'primary' : 'secondary'}
-                size="sm"
-                disabled={busy === a.id}
-                onClick={() => flip(a.id, !isOn)}
-                title={`${a.name}: ${isOn ? t('common.on') : t('common.off')}`}
-              >
-                {isOn ? t('common.on') : t('common.off')}
-              </PixelButton>
+              <PixelKey on={isOn} label={a.name} disabled={busy === a.id} onClick={() => flip(a.id, !isOn)} />
             </span>
           </div>
         );

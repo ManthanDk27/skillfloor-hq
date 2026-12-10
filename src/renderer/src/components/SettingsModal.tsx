@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
+import { PixelKey } from './settings/SkillsSection';
 import { SkillsSection } from './settings/SkillsSection';
 import { useTranslation } from 'react-i18next';
 import { agentModels, type HarnessConfig } from '@/store/config';
@@ -652,27 +653,23 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           {t('settings.general.environment')}
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                               <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.general.keepAwake')}</span>
                               <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
                                 {t('settings.general.keepAwakeDesc')}
                               </span>
                             </div>
-                            <PixelButton variant={keepAwake ? 'primary' : 'secondary'} size="sm" onClick={toggleKeepAwake}>
-                              {keepAwake ? t('common.on') : t('common.off')}
-                            </PixelButton>
+                            <PixelKey on={!!(keepAwake)} label="" onClick={toggleKeepAwake} />
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                               <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.general.simpleMode')}</span>
                               <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
                                 {t('settings.general.simpleModeDesc')}
                               </span>
                             </div>
-                            <PixelButton variant={simpleMode ? 'primary' : 'secondary'} size="sm" onClick={toggleSimpleMode}>
-                              {simpleMode ? t('common.on') : t('common.off')}
-                            </PixelButton>
+                            <PixelKey on={!!(simpleMode)} label="" onClick={toggleSimpleMode} />
                           </div>
                         </div>
                       </div>
@@ -684,16 +681,14 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                       <div>
                         <div style={sectionHead}>Start-up and display</div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                          <div data-open-last-hive style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                          <div data-open-last-hive style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                               <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.general.openLastHive')}</span>
                               <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
                                 {t('settings.general.openLastHiveDesc')}
                               </span>
                             </div>
-                            <PixelButton variant={openLastHive ? 'primary' : 'secondary'} size="sm" onClick={toggleOpenLastHive}>
-                              {openLastHive ? t('common.on') : t('common.off')}
-                            </PixelButton>
+                            <PixelKey on={!!(openLastHive)} label="" onClick={toggleOpenLastHive} />
                           </div>
                           <label style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13, color: 'var(--cth-ink-900)' }}>
                             Sleep agents after inactivity (minutes)
@@ -703,7 +698,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           </label>
                           {/* Graphics: Auto, GPU or CPU only, from the next start. */}
                           <GraphicsSetting />
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                               <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
                                 {t('settings.general.arabicTerminal')}
@@ -717,7 +712,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                 </span>
                               )}
                             </div>
-                            <PixelButton variant={arabicTerminal ? 'primary' : 'secondary'} size="sm" onClick={() => {
+                            <PixelKey on={arabicTerminal} onClick={() => {
                                 const next = !arabicTerminal;
                                 setArabicTerminalEnabled(next);
                                 setArabicTerminal(next);
@@ -725,9 +720,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                                 // Reach the terminals that are already open, the
                                 // same way a language switch does.
                                 notifyArabicTerminalChangeAll();
-                              }}>
-                              {arabicTerminal ? t('common.on') : t('common.off')}
-                            </PixelButton>
+                              }} />
                           </div>
                         </div>
                       </div>
@@ -743,7 +736,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         <div style={sectionHead}>
                           {t('settings.general.language')}
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                             <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.general.language')}</span>
                             <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
@@ -770,7 +763,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         <div style={sectionHead}>
                           {t('settings.general.notifications')}
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                             <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
                               {t('settings.general.desktopNotifications')}
@@ -779,9 +772,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                               {t('settings.general.desktopNotificationsDesc')}
                             </span>
                           </div>
-                          <PixelButton variant={notifications ? 'primary' : 'secondary'} size="sm" onClick={toggleNotifications}>
-                            {notifications ? t('common.on') : t('common.off')}
-                          </PixelButton>
+                          <PixelKey on={!!(notifications)} label="" onClick={toggleNotifications} />
                         </div>
                       </div>
 
@@ -792,7 +783,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         <div style={sectionHead}>
                           {t('settings.general.maintenance')}
                         </div>
-                        <div data-auto-compact style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                        <div data-auto-compact style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                             <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
                               {t('settings.general.autoCompact')}
@@ -801,9 +792,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                               {t('settings.general.autoCompactDesc')}
                             </span>
                           </div>
-                          <PixelButton variant={autoCompactOn ? 'primary' : 'secondary'} size="sm" onClick={toggleAutoCompact}>
-                            {autoCompactOn ? t('common.on') : t('common.off')}
-                          </PixelButton>
+                          <PixelKey on={!!(autoCompactOn)} label="" onClick={toggleAutoCompact} />
                         </div>
                       </div>
                     </>
@@ -813,7 +802,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                     <>
                       <div style={{ height: 1, background: 'var(--cth-ink-300)' }} />
                       <div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                             <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
                               {t('settings.general.updateNotice', { defaultValue: 'Update notices' })}
@@ -824,9 +813,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                               })}
                             </span>
                           </div>
-                          <PixelButton variant={autoUpdateOn ? 'primary' : 'secondary'} size="sm" onClick={toggleAutoUpdate}>
-                            {autoUpdateOn ? t('common.on') : t('common.off')}
-                          </PixelButton>
+                          <PixelKey on={!!(autoUpdateOn)} label="" onClick={toggleAutoUpdate} />
                         </div>
                       </div>
                     </>
@@ -922,7 +909,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         <div style={sectionHead}>
                           {t('settings.autonomy.autonomy')}
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                             <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
                               {autoModeOn ? t('settings.autonomy.autoOn') : t('settings.autonomy.autoOff')}
@@ -940,7 +927,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                       <div style={{ height: 1, background: 'var(--cth-ink-300)', margin: '12px 0' }} />
 
                       <div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                             <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
                               Who can add agents
@@ -961,7 +948,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
 
                       {/* Lasting agents: their own switch, off until the person turns it on. */}
                       <div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                             <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>
                               {t('settings.autonomy.lasting', { god: godName })}
@@ -984,15 +971,13 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           {t('settings.autonomy.breaker')}
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                             <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                               <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
                                 {t('settings.autonomy.breakerDesc')}
                               </span>
                             </span>
-                            <PixelButton variant={brkEnabled ? 'primary' : 'secondary'} size="sm" onClick={() => { setBrkEnabled(!brkEnabled); }}>
-                              {brkEnabled ? t('common.on') : t('common.off')}
-                            </PixelButton>
+                            <PixelKey on={brkEnabled} onClick={() => { setBrkEnabled(!brkEnabled); }} />
                           </div>
                         </div>
                       </div>
@@ -1034,7 +1019,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                               />
                             </label>
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                               <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.autonomy.hardStop')}</span>
                               <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
@@ -1087,7 +1072,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                         <div style={sectionHead}>
                           {t('settings.memory.semanticMemory')}
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', background: 'var(--cth-paper-100)', boxShadow: 'inset 0 0 0 1px var(--cth-ink-300)' }}>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                             <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 700, color: 'var(--cth-ink-900)' }}>{t('settings.memory.crossSession')}</span>
                             <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--cth-ink-700)' }}>
@@ -1096,9 +1081,7 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
                             {memState && <span data-testid="memory-state" style={{ fontSize: 12, color: 'var(--cth-ink-500)' }}>{memState}</span>}
-                            <PixelButton variant={semMemOn ? 'primary' : 'secondary'} size="sm" onClick={toggleSemMem} disabled={memStatus ? !memStatus.available : false}>
-                              {semMemOn ? t('common.on') : t('common.off')}
-                            </PixelButton>
+                            <PixelKey on={!!(semMemOn)} label="" onClick={toggleSemMem} disabled={memStatus ? !memStatus.available : false} />
                           </div>
                         </div>
                         {memStatus && !memStatus.available && (

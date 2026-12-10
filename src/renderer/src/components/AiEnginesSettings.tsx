@@ -32,12 +32,11 @@ const labelStyle: CSSProperties = {
   fontFamily: 'var(--cth-font-ui)', fontWeight: 700,
   fontSize: 13,
   lineHeight: '18px',
-  color: 'var(--cth-ink-700)',
-  textTransform: 'uppercase'
+  color: 'var(--cth-ink-700)'
 };
 const headStyle: CSSProperties = {
   fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 13, lineHeight: '18px',
-  color: 'var(--cth-ink-700)', textTransform: 'uppercase', marginBottom: 2
+  color: 'var(--cth-ink-700)', marginBottom: 2
 };
 const linkStyle: CSSProperties = { color: 'var(--cth-ink-900)', textDecoration: 'underline', cursor: 'pointer' };
 

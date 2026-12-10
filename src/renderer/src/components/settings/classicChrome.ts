@@ -57,7 +57,7 @@ export interface SettingsChrome {
  */
 // SkillFloor HQ: plain sentence-case headings in the body face.
 const CLASSIC_HEAD: CSSProperties = {
-  fontFamily: 'var(--cth-font-ui)', fontSize: 15, lineHeight: '20px', fontWeight: 700,
+  fontFamily: 'var(--cth-font-ui)', fontSize: 16, lineHeight: '22px', fontWeight: 800,
   color: 'var(--cth-ink-900)', marginBottom: 10
 };
 
@@ -130,14 +130,16 @@ export const settingsKit: SettingsChrome = {
     display: 'flex', flexDirection: 'column', gap: 3,
     textAlign: 'left',
     padding: '10px 12px',
-    background: 'var(--cth-paper-100)', border: 'none',
-    boxShadow: `inset 0 0 0 1px ${selected ? 'var(--cth-ink-900)' : 'var(--cth-ink-300)'}`
+    background: selected ? 'var(--cth-mint-light)' : 'var(--cth-paper-100)', border: 'none', cursor: 'pointer',
+    boxShadow: selected ? '0 0 0 2px #1a1320, 3px 3px 0 2px #1a1320' : 'inset 0 0 0 1px var(--cth-ink-300)'
   }),
+  // SkillFloor HQ: pixel choice chips, like the Skills keys: dark edge, the picked one green.
   chip: (selected) => ({
-    padding: '3px 8px 1px', border: 'none', cursor: 'pointer',
-    fontFamily: 'var(--cth-font-ui)', fontSize: 12, color: 'var(--cth-ink-900)',
-    background: selected ? 'var(--cth-sky-light)' : 'var(--cth-cream-100)',
-    boxShadow: `inset 0 0 0 1px ${selected ? 'var(--cth-ink-500)' : 'var(--cth-ink-100)'}`
+    padding: '4px 10px', border: 'none', cursor: 'pointer',
+    fontFamily: 'var(--cth-font-ui)', fontSize: 13, fontWeight: 700,
+    color: selected ? '#fff' : 'var(--cth-ink-900)',
+    background: selected ? '#4caf50' : 'var(--cth-paper-100)',
+    boxShadow: '0 0 0 2px #1a1320'
   }),
   infoBtn: (open) => ({
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',

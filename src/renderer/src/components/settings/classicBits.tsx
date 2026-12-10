@@ -5,6 +5,7 @@
  * Pixel component or Classic tokens only: square corners, every border a 1px
  * inset shadow, colour in a badge's dot and never in the text.
  */
+import { PixelKey } from './SkillsSection';
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PixelButton } from '../PixelButton';
@@ -40,19 +41,14 @@ export const classicCodeBox: CSSProperties = {
 /** The Classic small caps: a heading or a field label. */
 export const classicLabel: CSSProperties = {
   fontFamily: 'var(--cth-font-display)', fontSize: 8, lineHeight: '12px',
-  color: 'var(--cth-ink-700)', textTransform: 'uppercase'
+  color: 'var(--cth-ink-700)'
 };
 
 /* ---- controls ---------------------------------------------------------------- */
 
 /** On and off, as Classic Settings draws it: a small button that says which. */
 export function OnOff({ on, onChange, disabled, label }: { on: boolean; onChange: (next: boolean) => void; disabled?: boolean; label?: string }) {
-  const { t } = useTranslation();
-  return (
-    <PixelButton variant={on ? 'primary' : 'secondary'} size="sm" disabled={disabled} title={label} onClick={() => onChange(!on)} dataAttrs={{ 'data-on': on ? 'true' : 'false' }}>
-      {on ? t('common.on') : t('common.off')}
-    </PixelButton>
-  );
+  return <PixelKey on={on} disabled={disabled} label={label} onClick={() => onChange(!on)} />;
 }
 
 /** A plain tag: a count, a state word, a place. `accent` is the lemon ring. */

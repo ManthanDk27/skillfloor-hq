@@ -21,8 +21,8 @@ export function UpdatesSection() {
   return (
     <div>
       <div style={{
-        fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 13, lineHeight: '18px',
-        color: 'var(--cth-ink-700)', textTransform: 'uppercase', marginBottom: 10
+        fontFamily: 'var(--cth-font-ui)', fontWeight: 800, fontSize: 16, lineHeight: '22px',
+        color: 'var(--cth-ink-900)', marginBottom: 10
       }}>
         {t('updatesSection.title')}
       </div>

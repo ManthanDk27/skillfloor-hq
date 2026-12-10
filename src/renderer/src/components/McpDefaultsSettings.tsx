@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PixelKey } from './settings/SkillsSection';
 import { AppIcon } from './AppIcon';
 import { useTranslation } from 'react-i18next';
 import type { HarnessConfig } from '@/store/config';
@@ -24,8 +25,7 @@ const labelStyle: React.CSSProperties = {
   fontFamily: 'var(--cth-font-ui)', fontWeight: 700,
   fontSize: 13,
   lineHeight: '18px',
-  color: 'var(--cth-ink-700)',
-  textTransform: 'uppercase'
+  color: 'var(--cth-ink-700)'
 };
 
 export function McpDefaultsSettings({ config }: McpDefaultsSettingsProps) {
@@ -69,8 +69,7 @@ export function McpDefaultsSettings({ config }: McpDefaultsSettingsProps) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               <span style={{
                 fontFamily: 'var(--cth-font-ui)', fontWeight: 700, fontSize: 13, lineHeight: '18px',
-                color: isConsent ? '#6E1423' : 'var(--cth-ink-500)',
-                textTransform: 'uppercase'
+                color: isConsent ? '#6E1423' : 'var(--cth-ink-500)'
               }}>
                 {t(TIER_LABEL[tier][0], TIER_LABEL[tier][1])}
               </span>
@@ -108,27 +107,7 @@ export function McpDefaultsSettings({ config }: McpDefaultsSettingsProps) {
                         {entry.description}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => { void toggle(entry.id); }}
-                      style={{
-                        flexShrink: 0,
-                        padding: '3px 10px 1px',
-                        background: on
-                          ? (isConsent ? 'var(--cth-coral-light, #f6d3c4)' : 'var(--cth-lemon)')
-                          : 'var(--cth-cream-200)',
-                        boxShadow: `inset 0 0 0 1px ${on ? 'var(--cth-ink-900)' : 'var(--cth-ink-700)'}`,
-                        border: 'none',
-                        fontFamily: 'var(--cth-font-ui)', fontWeight: 700,
-                        fontSize: 13,
-                        lineHeight: '18px',
-                        color: 'var(--cth-ink-900)',
-                        cursor: 'pointer',
-                        textTransform: 'uppercase'
-                      }}
-                    >
-                      {on ? t('common.on') : t('common.off')}
-                    </button>
+                    <PixelKey on={on} label={entry.label} onClick={() => { void toggle(entry.id); }} />
                   </div>
                 );
               })}
