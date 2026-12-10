@@ -1,4 +1,5 @@
 import type { IntegrationActivityItem, IntegrationActivityKey } from '../shared/integrationActivity';
+import type { OfficeSkillRow } from '../shared/officeSkills';
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron';
 import type { AttachWant } from '../shared/attachDialog';
 import type { AgentProvider } from '../shared/agentProvider';
@@ -1213,6 +1214,11 @@ const api = {
   }> => ipcRenderer.invoke('models:catalog', force),
   /** Skills already installed for the coding agents on this machine. */
   skillsLocal: (cwd?: string): Promise<LocalSkill[]> => ipcRenderer.invoke('skills:local', cwd),
+  officeSkills: {
+    list: (): Promise<OfficeSkillRow[]> => ipcRenderer.invoke('officeSkills:list'),
+    set: (id: string, on: boolean): Promise<OfficeSkillRow[]> => ipcRenderer.invoke('officeSkills:set', id, on),
+    reset: (): Promise<OfficeSkillRow[]> => ipcRenderer.invoke('officeSkills:reset')
+  },
   /** The browsable skills catalog (cached; `force` re-fetches). */
   skillsCatalog: (force?: boolean): Promise<{
     skills: CatalogSkill[]; fetchedAt: number; stale: boolean; error?: string;

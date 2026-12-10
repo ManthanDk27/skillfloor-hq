@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
+import { SkillsSection } from './settings/SkillsSection';
 import { useTranslation } from 'react-i18next';
 import { agentModels, type HarnessConfig } from '@/store/config';
 import { useStore } from '@/store/store';
@@ -65,18 +66,18 @@ function clearLocalState(): void {
    footer are all DEFINED ONCE, in settings/classicChrome.ts, so no tab looks
    subtly unlike its neighbours. */
 
-export type Section = 'General' | 'Prerequisites' | 'Agents & Models' | 'Autonomy & Budgets' | 'Integrations' | 'MCP Servers' | 'Voice' | 'Memory & Knowledge' | 'Advanced';
+export type Section = 'General' | 'Prerequisites' | 'Agents & Models' | 'Autonomy & Budgets' | 'Integrations' | 'MCP Servers' | 'Voice' | 'Memory & Knowledge' | 'Skills' | 'Advanced';
 /* Integrations is ONE section of Settings: the Integrations screen, with its
    own draft and its own Save. */
 // SkillFloor HQ: three tabs. General (everyday), Team & spending (shown under the
 // 'Autonomy & Budgets' id), Advanced (everything a normal user never needs).
-const NAV_SECTIONS: Section[] = ['General', 'Autonomy & Budgets', 'Advanced'];
-const NAV_LABELS: Partial<Record<Section, string>> = { 'General': 'General', 'Autonomy & Budgets': 'Team & spending', 'Advanced': 'Advanced' };
+const NAV_SECTIONS: Section[] = ['General', 'Autonomy & Budgets', 'Skills', 'Advanced'];
+const NAV_LABELS: Partial<Record<Section, string>> = { 'General': 'General', 'Autonomy & Budgets': 'Team & spending', 'Skills': 'Skills', 'Advanced': 'Advanced' };
 /** Old section ids (deep links from elsewhere) land on the tab that holds them now. */
 const TAB_OF: Record<Section, Section> = {
   'General': 'General', 'Prerequisites': 'General', 'Integrations': 'General', 'Voice': 'General',
   'Agents & Models': 'Autonomy & Budgets', 'Autonomy & Budgets': 'Autonomy & Budgets', 'Memory & Knowledge': 'Autonomy & Budgets',
-  'MCP Servers': 'Advanced', 'Advanced': 'Advanced'
+  'MCP Servers': 'Advanced', 'Skills': 'Skills', 'Advanced': 'Advanced'
 };
 /** i18n key for each nav section's label — the Section values themselves stay
  *  as stable identifiers (tab state, deep links). */
@@ -89,7 +90,8 @@ const NAV_SECTION_KEYS: Record<Section, string> = {
   'MCP Servers': 'settings.nav.mcpServers',
   'Voice': 'settings.nav.voice',
   'Advanced': 'settings.agentsModels.advanced',
-  'Memory & Knowledge': 'settings.nav.memoryKnowledge'
+  'Memory & Knowledge': 'settings.nav.memoryKnowledge',
+  'Skills': 'Skills'
 };
 
 export function SettingsModal({ config, onClose, initialSection }: SettingsModalProps) {
@@ -614,6 +616,8 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                     shrink to the row's width instead of growing to its content's
                     min-content (which would push a horizontal scrollbar). */}
                 <div style={pane}>
+
+                  {activeSection === 'Skills' && <SkillsSection />}
 
                   {/* GENERAL */}
                   {activeSection === 'General' && (

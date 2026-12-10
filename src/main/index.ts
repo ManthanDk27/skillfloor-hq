@@ -1,5 +1,6 @@
 // First, for its side effect: the office's data folder is registered before any
 // other module here is evaluated (src/core/paths.ts).
+import { officeSkillList, setOfficeSkill, resetOfficeSkills } from './officeSkills';
 import './electronPaths';
 import { AgentDemand } from '../core/agentDemand';
 import { localDemandAllowed } from '../shared/localDemand';
@@ -5827,6 +5828,19 @@ ipcMain.handle('hive:agentDirectory', () => {
 });
 
 ipcMain.handle('tools:status', () => readToolsStatus(memory));
+// SkillFloor HQ: Settings > Skills, saved per office (main/officeSkills.ts).
+ipcMain.handle('officeSkills:list', () => officeSkillList(readConfig().harnessHome));
+ipcMain.handle('officeSkills:set', (_evt, id: unknown, on: unknown) => {
+  const home = readConfig().harnessHome;
+  if (!home || typeof id !== 'string' || typeof on !== 'boolean') return officeSkillList(home);
+  setOfficeSkill(home, id, on);
+  return officeSkillList(home);
+});
+ipcMain.handle('officeSkills:reset', () => {
+  const home = readConfig().harnessHome;
+  if (home) resetOfficeSkills(home);
+  return officeSkillList(home);
+});
 ipcMain.handle('skills:local', (_evt, cwd: unknown): LocalSkill[] => {
   const cfg = readConfig();
   const cwds = [...(typeof cwd === 'string' && cwd ? [cwd] : []), ...(cfg.registeredRepos ?? [])];
