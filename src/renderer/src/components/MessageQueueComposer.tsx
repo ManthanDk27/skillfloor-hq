@@ -3,6 +3,7 @@ import { StuckQueueNotice } from './StuckQueueNotice';
 import { useTranslation } from 'react-i18next';
 import { attachmentsFromPaste } from './pasteAttachments';
 import { PixelButton } from './PixelButton';
+import { MicKey } from './MicKey';
 import { Icon } from './Icon';
 import { useStore, type Agent, type QueuedMessage } from '@/store/store';
 import { clearTerminalDraft, dismissTerminalPicker, terminalAutomationBlockFor, terminalScreenLines } from './terminalPool';
@@ -410,6 +411,7 @@ export function MessageQueueComposer({ agent }: MessageQueueComposerProps) {
               <Icon name="plus" /> {t(w === 'folders' ? 'queueComposer.folder' : 'queueComposer.files')}
             </button>
           ))}
+          <MicKey onText={(said) => { setText(text.trim() ? `${text.replace(/\s+$/, '')} ${said}` : said); boxRef.current?.focus(); }} />
           {/* Halloween (Track W4a): Send is a candle. */}
           <button type="button" className="sf-send" onClick={queueIt} disabled={!canSend} data-cth-ignite="1">
             {t('commandBar.send')} <Icon name="arrow-right" />

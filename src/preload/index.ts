@@ -1203,6 +1203,16 @@ const api = {
   /** Which external tools (uv, mempalace, git, each agent engine) are actually
    *  present on this machine, with a platform-resolved install command each. */
   toolsStatus: (): Promise<ToolStatus[]> => ipcRenderer.invoke('tools:status'),
+  /** SkillFloor HQ: the 🎤 key. */
+  speech: {
+    mic: (on: boolean): Promise<boolean> => ipcRenderer.invoke('speech:mic', on),
+    transcribe: (samples: Float32Array): Promise<{ ok: true; text: string } | { ok: false; error: string }> => ipcRenderer.invoke('speech:transcribe', samples),
+    onProgress: (cb: (pct: number) => void): (() => void) => {
+      const h = (_e: unknown, pct: number) => cb(pct);
+      ipcRenderer.on('speech:progress', h);
+      return () => { ipcRenderer.removeListener('speech:progress', h); };
+    }
+  },
   runToolInstall: (id: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('tools:runInstall', id),
   /** Settings hero payload — plan + sponsor, fetched from the repo and cached. */
   heroPayload: (force?: boolean): Promise<{ hero: HeroPayload; fetchedAt: number; stale: boolean }> =>

@@ -1,6 +1,10 @@
 // First, for its side effect: the office's data folder is registered before any
 // other module here is evaluated (src/core/paths.ts).
 import { runToolInstall } from './runInstall';
+import { transcribe } from './speech';
+
+/** SkillFloor HQ: the 🎤 key is recording (the page says so before asking for the mic). */
+let speechMicOn = false;
 import { officeSkillList, setOfficeSkill, resetOfficeSkills, inspectSkillFolder, addSkillFromFolder, noteAddedHere } from './officeSkills';
 import './electronPaths';
 import { AgentDemand } from '../core/agentDemand';
@@ -4312,7 +4316,7 @@ function createWindow(opts: { floor?: boolean } = {}): BrowserWindow {
   // session at start() before getUserMedia, off at stop()) is on. Every other
   // permission keeps the app's prior permissive behavior (e.g. clipboard for
   // xterm/editor copy must keep working).
-  const micFeatureLive = (): boolean => readConfig().realtimeVoiceEnabled === true;
+  const micFeatureLive = (): boolean => readConfig().realtimeVoiceEnabled === true || speechMicOn;
   const ses = win.webContents.session;
   ses.setPermissionRequestHandler((_wc, permission, callback, details) => {
     if (permission === 'media') {
@@ -5829,6 +5833,10 @@ ipcMain.handle('hive:agentDirectory', () => {
 });
 
 ipcMain.handle('tools:status', () => readToolsStatus(memory));
+// SkillFloor HQ: the 🎤 key (main/speech.ts). The mic is allowed only while it records.
+ipcMain.handle('speech:mic', (_evt, on: unknown) => { speechMicOn = on === true; return speechMicOn; });
+ipcMain.handle('speech:transcribe', (evt, samples: unknown) =>
+  transcribe(samples, (pct) => { if (!evt.sender.isDestroyed()) evt.sender.send('speech:progress', pct); }));
 // SkillFloor HQ: Settings > Tools "Run" (main/runInstall.ts). Only an id crosses.
 ipcMain.handle('tools:runInstall', (_evt, id: unknown) => runToolInstall(id));
 // SkillFloor HQ: Settings > Skills, saved per office (main/officeSkills.ts).

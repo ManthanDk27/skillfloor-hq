@@ -492,3 +492,8 @@ canvas, img, svg { image-rendering: pixelated; image-rendering: crisp-edges; }
   --sf-settings-bg: #7AA7FF; --sf-settings-edge: #7AA7FF; --sf-settings-ink: #06101C;
   --sf-status-ok: #4F7DFF; --sf-status-bad: #B8324A;
 }
+
+/* SkillFloor HQ: the 🎤 key while it records. */
+.sf-chip-btn.sf-mic-rec { background: #ff5d73; color: #fff; animation: sf-mic-blink 1s steps(2) infinite; }
+@keyframes sf-mic-blink { 50% { background: #c23a50; } }
+@media (prefers-reduced-motion: reduce) { .sf-chip-btn.sf-mic-rec { animation: none; } }
