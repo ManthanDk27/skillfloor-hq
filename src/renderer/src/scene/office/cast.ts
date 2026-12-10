@@ -3,8 +3,8 @@
 // Both the static portraits (cards / picker) and the in-scene walking sprites are
 // fully custom-drawn from the same per-character recipes in portraitArt.ts:
 // the scene sprite reuses the portrait's exact head/face/clothing and adds legs,
-// so an agent on the office floor looks identical to its card. The LimeZu base
-// sheets are no longer used for the cast. See assets/ATTRIBUTION.md.
+// so an agent on the office floor looks identical to its card. All of the cast
+// art is original to SkillFloor HQ; see LICENSE-ASSETS.
 //
 // A `custom:<id>` or `preset:<n>` character goes through the same path: the
 // painter resolves the name to a recipe, so the floor never has to know which

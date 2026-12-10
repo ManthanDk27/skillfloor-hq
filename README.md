@@ -71,14 +71,17 @@ npm run dist:win   # make the Windows installer in dist/
 Ideas and bug reports are welcome in [Issues](https://github.com/ManthanDk27/skillfloor-hq/issues).
 For code, start with [`CONTRIBUTING.md`](./CONTRIBUTING.md) and keep `npm run typecheck` passing.
 
-## License and credits
+## Credits
 
-The source code is [MIT](./LICENSE). SkillFloor HQ began as a fork of *Munder Difflin* by
-Chaitanya Giri, whose copyright notice is kept in the licence.
+SkillFloor HQ is made by **Manthan Dakkhankar**. All of its pixel art (the office, the
+characters, the logo and the icons), its design and its SkillFloor features are original to
+this project. See [`LICENSE-ASSETS`](./LICENSE-ASSETS).
 
-The office pixel art is **Modern Interiors** by [LimeZu](https://limezu.itch.io/moderninteriors),
-used under its licence, which requires this credit. It is not covered by the MIT licence; see
-[`LICENSE-ASSETS`](./LICENSE-ASSETS).
+The source code is [MIT](./LICENSE).
+
+SkillFloor HQ started from *Munder Difflin* by Chaitanya Giri (MIT). Parts of its engine for
+running agents are still inside, and its copyright notice is kept in the licence. Thank you,
+Chaitanya.
 
 Built with [Electron](https://www.electronjs.org/), [Pixi.js](https://pixijs.com/),
 [xterm.js](https://xtermjs.org/) and [node-pty](https://github.com/microsoft/node-pty).

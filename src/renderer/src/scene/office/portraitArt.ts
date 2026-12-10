@@ -7,8 +7,7 @@
 // A custom avatar (`custom:<id>`, looked up in avatarRegistry) and a preset
 // (`preset:<n>`, generated from a seed) go through exactly the same functions.
 // Both the static portraits in the UI and the in-scene walking sprites (cast.ts)
-// come out of this module; the LimeZu sheets have not drawn the cast since
-// 2026-08-20.
+// come out of this module. No third-party sprite sheets are used.
 //
 // BYTE FOR BYTE. The recipe grew for the sprite editor: face shape, eye style,
 // nose, eye and lip colour, two skins, four hair styles and fourteen garments.
